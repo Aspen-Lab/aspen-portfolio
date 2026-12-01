@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "building": "Building Axel",
     "available": "Available",
     "work": "Work",
     "about": "About",
@@ -7,6 +8,7 @@
     "contact": "Contact"
   },
   "Hero": {
+    "intro": "Founding Design Engineer at Axel.",
     "eyebrow": "Founding Design Engineer at Axel (YC W19) · Bellevue, WA",
     "name": "Aspen W.",
     "motto": "Interaction lets limited attention control ever more complex tools.",

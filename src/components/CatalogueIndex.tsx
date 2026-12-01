@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { memo, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
@@ -8,15 +8,8 @@ import { useInView } from "motion/react";
 import { StageMedia } from "./CatalogueMedia";
 import styles from "./CatalogueIndex.module.css";
 
-/* The catalogue: one wide stage on top and a dock of icons under it
-   (Aspen, 2026-10-25: 「显示区域这么大横向的肯定是上下结构 icon + 选中出文字
-   来点 motion」). Each entry is an icon (its cover as a small squircle);
-   the chosen one opens into a white pill with its name, and the stage
-   crossfades to its cover. It plays through the entries on its own while
-   it is in view: a ring closes around the chosen icon as its turn runs,
-   and the next one takes the stage when the ring closes (an
-   animationend, so a paused ring is a paused catalogue: pointer over
-   it, focus inside, out of view, or reduced motion). */
+/* A project stage and a dock of named projects. Selection is explicit so
+   readers can take their time with each project's details. */
 
 export type CatalogueCover = {
   src: string;
@@ -40,6 +33,7 @@ export type CatalogueRow = {
   external?: boolean;
   name: string;
   sub?: string | null;
+  summary?: string;
   /** The mono line under the subtitle. */
   meta?: ReactNode;
   /** The figure on the row's right: a year, a status. */
@@ -50,48 +44,19 @@ export type CatalogueRow = {
 };
 
 
-/* Which entry the plate shows (Aspen: 「hover看图体验很卡」). It used to be
-   state at the top, so every row the pointer crossed re-rendered every
-   row and every picture, the hidden phone previews included. It lives in
-   a small store instead, and each piece asks only "is it me?": a change
-   re-renders the two rows and two layers that swapped, and the readout.
-   A row holds the pointer for a beat (DWELL) before it takes the plate,
-   so a quick sweep crossfades once, from where it began to where it
-   stopped, instead of strobing through every row on the way. Keyboard
-   focus takes the plate at once. */
-const DWELL = 70;
-
 function createActive() {
   let value = 0;
-  let pending = -1;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
-  const set = (next: number) => {
-    clearTimeout(timer);
-    pending = -1;
-    if (next === value) return;
-    value = next;
-    listeners.forEach((listener) => listener());
-  };
   return {
     get: () => value,
-    set,
-    enter(next: number) {
-      clearTimeout(timer);
-      pending = next;
-      timer = setTimeout(() => set(next), DWELL);
+    set(next: number) {
+      if (next === value) return;
+      value = next;
+      listeners.forEach((listener) => listener());
     },
-    leave(prev: number) {
-      if (pending !== prev) return;
-      clearTimeout(timer);
-      pending = -1;
-    },
-    dispose: () => clearTimeout(timer),
     subscribe(listener: () => void) {
       listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+      return () => { listeners.delete(listener); };
     },
   };
 }
@@ -137,27 +102,25 @@ function StageLink({ rows, active, cn }: { rows: CatalogueRow[]; active: Active;
   );
 }
 
-/* A dock entry: the icon, and the name that opens beside it when chosen */
-const DockItem = memo(function DockItem({ row, i, active, onTurnEnd }: {
+/* Each entry stays named while the selected one is highlighted. */
+const DockItem = memo(function DockItem({ row, i, active, panelId }: {
   row: CatalogueRow;
   i: number;
   active: Active;
-  onTurnEnd: () => void;
+  panelId: string;
 }) {
   const on = useIsActive(active, i);
   return (
     <button
       type="button"
       role="tab"
+      id={`${panelId}-tab-${i}`}
+      aria-controls={panelId}
       aria-selected={on}
       aria-label={row.name}
       tabIndex={on ? 0 : -1}
       className={styles.item}
       data-on={on}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") active.enter(i);
-      }}
-      onPointerLeave={() => active.leave(i)}
       onFocus={() => active.set(i)}
       onClick={() => active.set(i)}
     >
@@ -168,24 +131,18 @@ const DockItem = memo(function DockItem({ row, i, active, onTurnEnd }: {
           <span className={styles.initial}>{row.name.slice(0, 1)}</span>
         )}
       </span>
-      <span className={styles.label} aria-hidden={!on}>
+      <span className={styles.label} aria-hidden>
         <span>{row.name}</span>
       </span>
-      {/* Its turn: fills while it is on the stage, then hands over */}
-      {on && (
-        <svg className={styles.turn} viewBox="0 0 56 56" aria-hidden>
-          <circle cx="28" cy="28" r="25" onAnimationEnd={onTurnEnd} />
-        </svg>
-      )}
     </button>
   );
 });
 
-function Caption({ rows, active }: { rows: CatalogueRow[]; active: Active }) {
+function Caption({ rows, active, cn, panelId }: { rows: CatalogueRow[]; active: Active; cn: boolean; panelId: string }) {
   const index = useActiveIndex(active);
   const current = rows[index] ?? rows[0];
   return (
-    <div className={styles.caption}>
+    <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-tab-${index}`} className={styles.caption}>
       <div key={current.key} className={styles.captionCopy}>
         <p className={styles.sub}>{current.sub ?? current.name}</p>
         <p className={styles.readout}>
@@ -193,6 +150,12 @@ function Caption({ rows, active }: { rows: CatalogueRow[]; active: Active }) {
           <span aria-hidden> · </span>
           {current.readout[1]}
         </p>
+        {current.summary && <p className={styles.summary}>{current.summary}</p>}
+        {current.href && (current.external ? (
+          <a className={styles.view} href={current.href} target="_blank" rel="noreferrer">{cn ? "查看项目" : "View project"}</a>
+        ) : (
+          <Link className={styles.view} href={current.href}>{cn ? "查看项目" : "View project"}</Link>
+        ))}
       </div>
     </div>
   );
@@ -201,17 +164,14 @@ function Caption({ rows, active }: { rows: CatalogueRow[]; active: Active }) {
 export function CatalogueIndex({ rows }: { rows: CatalogueRow[] }) {
   const cn = useLocale() === "cn";
   const [active] = useState(createActive);
-  useEffect(() => active.dispose, [active]);
-  const root = useRef<HTMLDivElement>(null);
+  const panelId = useId();
   const plate = useRef<HTMLDivElement>(null);
   const warm = useInView(plate, { once: true, margin: "400px 0px" });
   const seen = useInView(plate, { amount: 0.15 });
-  const seenWell = useInView(plate, { amount: 0.45 });
   if (!rows.length) return null;
-  const next = () => active.set((active.get() + 1) % rows.length);
 
   return (
-    <div ref={root} className={styles.catalogue} data-inview={seenWell}>
+    <div className={styles.catalogue}>
       {/* ── The stage ── */}
       <div ref={plate} className={`group/preview ${styles.stage}`}>
         <div className={styles.layers}>
@@ -224,12 +184,23 @@ export function CatalogueIndex({ rows }: { rows: CatalogueRow[] }) {
 
       {/* ── The dock and the chosen entry's words ── */}
       <div className={styles.bar}>
-        <div className={styles.dock} role="tablist" aria-label={cn ? "选择项目" : "Choose a project"}>
+        <div className={styles.dock} role="tablist" aria-label={cn ? "选择项目" : "Choose a project"} onKeyDown={(event) => {
+          const index = active.get();
+          let next = index;
+          if (event.key === "ArrowRight") next = (index + 1) % rows.length;
+          else if (event.key === "ArrowLeft") next = (index - 1 + rows.length) % rows.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = rows.length - 1;
+          else return;
+          event.preventDefault();
+          active.set(next);
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+        }}>
           {rows.map((row, i) => (
-            <DockItem key={row.key} row={row} i={i} active={active} onTurnEnd={next} />
+            <DockItem key={row.key} row={row} i={i} active={active} panelId={panelId} />
           ))}
         </div>
-        <Caption rows={rows} active={active} />
+        <Caption rows={rows} active={active} cn={cn} panelId={panelId} />
       </div>
     </div>
   );

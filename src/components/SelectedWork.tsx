@@ -29,6 +29,7 @@ export function SelectedWork() {
       href: `/work/${p.slug}`,
       name,
       sub,
+      summary: t(`projects.${p.slug}.summary`),
       // The role alone: the category is said once, on the plate readout.
       meta: role,
       right: p.year,

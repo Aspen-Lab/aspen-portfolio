@@ -139,15 +139,16 @@ export function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-40 h-28 sm:h-20 transition-[background-color,backdrop-filter] duration-300 ease-out ${
+      className={`sticky top-0 z-40 h-28 lg:h-20 transition-[background-color,backdrop-filter] duration-300 ease-out ${
         lifted ? "bar-lifted" : "bg-transparent"
       }`}
     >
-      <div className="container-fluid grid h-full grid-rows-[44px_44px] content-center items-center gap-y-2 sm:flex sm:justify-between sm:gap-6">
-        <div className="flex min-w-0 items-center justify-between gap-4 sm:justify-start sm:gap-5">
+      <div className="container-fluid grid h-full grid-rows-[44px_44px] content-center items-center gap-y-2 lg:flex lg:justify-between lg:gap-6">
+        <div className={styles.identity}>
           <Link
             href="/"
-            className="group flex min-h-11 items-center gap-3 shrink-0 whitespace-nowrap touch-manipulation font-display text-[18px] sm:text-[20px] tracking-[-0.01em] text-ink"
+            aria-label="Aspen Lab"
+            className={`group flex min-h-11 items-center gap-3 shrink-0 whitespace-nowrap touch-manipulation font-display text-[18px] sm:text-[20px] tracking-[-0.01em] text-ink ${styles.brand}`}
           >
             <Logo />
           </Link>
@@ -163,11 +164,16 @@ export function Nav() {
                 <path className={styles.pin} d="M16 22.5 C16 22.5 10.6 17 10.6 12.6 A5.4 5.4 0 1 1 21.4 12.6 C21.4 17 16 22.5 16 22.5 Z M16 10.4 A2.2 2.2 0 1 0 16 14.8 A2.2 2.2 0 1 0 16 10.4 Z" />
               </svg>
             </span>
-            {th("location")}
+            <span className={styles.locationFull}>{th("location")}</span>
+            <span className={styles.locationShort} aria-hidden>Bellevue</span>
           </Link>
+          <span className={styles.building}>
+            <span className={styles.sparkle} aria-hidden>✦</span>
+            {t("building")}
+          </span>
         </div>
 
-        <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
+        <div className="flex min-w-0 items-center justify-between gap-2 lg:justify-start">
           <nav
             ref={navRef}
             className={styles.pages}

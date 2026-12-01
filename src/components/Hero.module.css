@@ -1,53 +1,54 @@
-/* The home hero as a poster (Aspen, 2026-10-24/25/26): Aspen's motto as
-   a quote, the two words (smaller: 「Design Engineer 标题小一些」) with
-   Aspen's face between them in the logo's aspen leaf, then the trust
-   badges as real UI (the "One leverage force" pill is gone). Shorter than the
-   screen, the words smaller and more open (「矮一些 间距宽一些」), and
-   nothing set small (「千万不要用小字」): 17px is the smallest text here. */
+/* A fine, static grain over a soft graphite glow gives the dark surface
+   depth without competing with the words or adding motion. */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero::before {
+  background: radial-gradient(ellipse 65% 70% at 78% 40%, rgba(150, 164, 170, 0.11), transparent 70%);
+}
+.hero::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.75'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.11;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to bottom, transparent, black 12%, black 80%, transparent);
+}
 .poster { position: relative; padding-top: 56px; padding-bottom: 72px; }
 
-/* The motto as a quote: the words in the display face with the opening
-   mark hung outside the text edge, then the name */
-.quote { margin: 0; }
 .words {
-  max-width: 30ch;
+  position: relative;
+  z-index: 1;
+  max-width: 24ch;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(24px, 2.1vw, 32px);
-  line-height: 1.3;
+  font-size: clamp(36px, 4.2vw, 64px);
+  line-height: 1.15;
   letter-spacing: -0.015em;
   color: var(--color-ink);
   text-wrap: balance;
 }
-.open { display: inline-block; width: 0.42em; margin-left: -0.42em; }
 .phrase { white-space: nowrap; }
-.by { margin-top: 12px; font-size: 17px; line-height: 1.4; color: var(--color-mute); }
 
-
-
-/* The core element: the two words, set across the frame */
-.mast { position: relative; isolation: isolate; margin: 72px 0 80px; }
+/* A quiet background, behind the sentence and introduction. */
+.mast { position: absolute; inset: 42% 0 auto; pointer-events: none; }
 .word {
   display: block;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(48px, 7.4vw, 116px);
+  font-size: clamp(56px, 8vw, 128px);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--color-ink);
+  opacity: 0.055;
   white-space: nowrap;
 }
 .second { text-align: right; }
-.and {
-  position: absolute;
-  right: 0.2%;
-  top: calc(clamp(48px, 7.4vw, 116px) * 0.3);
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(20px, 1.8vw, 26px);
-  color: var(--color-mute);
-}
 /* The face: an aspen leaf between the words, its stem ending just above
    the second — the logo's outline as a clip on the surface plane, the
    stem drawn over */
@@ -58,6 +59,7 @@
   z-index: -1;
   width: clamp(132px, 16vw, 236px);
   aspect-ratio: 1;
+  opacity: 0.35;
 }
 .defs { position: absolute; width: 0; height: 0; }
 .leafFace { position: absolute; inset: 0; overflow: hidden; clip-path: url(#aspen-leaf-clip); background: #1c1c1c; }
@@ -65,14 +67,14 @@
 .leafStem { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #8c8c8c; stroke-width: 1.4; stroke-linecap: round; }
 
 /* The foot: the trust badges */
-.foot { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.foot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 96px; }
+.intro { max-width: 52ch; font-size: 18px; line-height: 1.5; color: var(--color-ink); text-wrap: pretty; }
 
 @media (max-width: 767px) {
   .poster { padding-top: 32px; padding-bottom: 56px; }
-  .words { font-size: 22px; }
-  .mast { margin: calc(38vw + 48px) 0 56px; }
-  .word { font-size: 13vw; }
-  .and { top: calc(13vw * 0.28); font-size: 17px; }
-  .disc { top: auto; bottom: calc(100% + 8px); right: 0; z-index: 0; width: 38vw; }
-  .foot { flex-direction: column; align-items: flex-start; }
+  .words { font-size: clamp(25px, 7vw, 36px); }
+  .mast { top: 44%; }
+  .word { font-size: 12vw; }
+  .disc { top: -75%; right: 4%; z-index: 0; width: 26vw; }
+  .foot { margin-top: 96px; }
 }

@@ -1,32 +1,41 @@
-/* Trust badges: raised planes with G2 corners, the mark and the name in
-   one ink at reading size; a badge lifts a tone under the pointer. */
-.rows { display: flex; flex-direction: column; gap: 10px; }
-.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+/* A quiet row of marks underneath the introduction. */
+.rows { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
+.viewport { min-width: 0; flex: 1; overflow: hidden; mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%); }
+.track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.track[data-paused="true"], .viewport:hover .track { animation-play-state: paused; }
+.badges { display: flex; flex: none; gap: 32px; padding-right: 32px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 18px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  gap: 8px;
+  height: 44px;
+  background: transparent;
   color: #8c8c8c;
   font-size: 16px;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 180ms var(--ease-arrive), color 180ms var(--ease-arrive);
+  transition: color 180ms var(--ease-arrive);
 }
 .mark { width: 18px; height: 18px; flex: none; fill: currentColor; }
 .markWide { width: 30px; height: 15px; flex: none; fill: currentColor; }
+.cdc { width: 30px; height: 24px; object-fit: contain; flex: none; filter: grayscale(1) brightness(1.8); }
 .logo { display: block; flex: none; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain; }
+.pause { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--color-mute); background: transparent; cursor: pointer; }
+.pause:hover { color: var(--color-ink); }
+.pause:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
 @media (hover: hover) {
-  .badge:hover { background: #1c1c1c; color: var(--color-ink); }
+  .badge:hover { color: var(--color-ink); }
 }
 @media (max-width: 767px) {
-  .rows, .badges { gap: 8px; }
-  .badge { height: 44px; padding: 0 14px; font-size: 15px; }
+  .rows { gap: 8px; }
+  .badges { gap: 24px; padding-right: 24px; }
+  .badge { height: 44px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .badge { transition: none; }
+  .viewport { overflow: visible; mask-image: none; }
+  .track { width: auto; animation: none; }
+  .badges { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; padding-right: 0; }
+  .badges[aria-hidden="true"], .pause { display: none; }
 }

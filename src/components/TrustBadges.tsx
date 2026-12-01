@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { Pause, Play } from "lucide-react";
+import Image from "next/image";
 import { siTiktok, siYcombinator } from "simple-icons";
 import styles from "./TrustBadges.module.css";
 
@@ -59,30 +61,39 @@ const BADGES: { name: string; mark?: ReactNode; label?: string }[] = [
   { name: "TikTok", mark: <Si d={siTiktok.path} /> },
   { name: "Hyundai", mark: <Logo src="/logos/hyundai.svg" h={13} ratio={1000 / 128.62} />, label: "" },
   { name: "MiraclePlus", mark: <MiraclePlus /> },
-  { name: "CDC" },
-  { name: "Mercor" },
+  // NWSS emblem from CDC's National Wastewater Surveillance System logo:
+  // https://commons.wikimedia.org/wiki/File:National_Wastewater_Surveillance_System_Logo.jpg
+  { name: "NWSS Lab", mark: <span aria-hidden style={{ display: "block", width: 24, height: 24, overflow: "hidden", flex: "none" }}><Image src="/logos/nwss.jpg" width={57} height={24} alt="" style={{ maxWidth: "none", filter: "grayscale(1) invert(1)", mixBlendMode: "screen" }} /></span> },
+  // Mercor logo: https://thesvg.org/icon/mercor
+  { name: "Mercor", mark: <Logo src="/logos/mercor.svg" h={20} ratio={777.6 / 792} /> },
   { name: "Y Combinator", mark: <Si d={siYcombinator.path} /> },
   { name: "iF Design Award", mark: <IfMark /> },
   { name: "Stanford Medicine", mark: <Logo src="/logos/stanford.svg" h={15} ratio={640 / 134.115} />, label: "Medicine" },
   { name: "Georgia Tech", mark: <Logo src="/logos/georgiatech.svg" h={18} ratio={152 / 132} /> },
 ];
 
-/* Two rows: the companies, then the programs, awards and schools */
-const ROWS = [BADGES.slice(0, 5), BADGES.slice(5)];
-
 export function TrustBadges({ label }: { label: string }) {
+  const [paused, setPaused] = useState(false);
+  const cn = label === "合作与认可";
   return (
     <div className={styles.rows} role="group" aria-label={label}>
-      {ROWS.map((row, r) => (
-        <ul key={r} className={styles.badges}>
-          {row.map((badge) => (
+      <div className={styles.viewport}>
+        <div className={styles.track} data-paused={paused}>
+          {[0, 1].map((copy) => (
+            <ul key={copy} className={styles.badges} aria-hidden={copy === 1 ? true : undefined}>
+              {BADGES.map((badge) => (
             <li key={badge.name} className={styles.badge} aria-label={badge.name}>
               {badge.mark}
               {badge.label !== "" && <span aria-hidden>{badge.label ?? badge.name}</span>}
             </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-      ))}
+        </div>
+      </div>
+      <button type="button" className={styles.pause} onClick={() => setPaused((value) => !value)} aria-label={paused ? (cn ? "播放标识滚动" : "Play logo scroll") : (cn ? "暂停标识滚动" : "Pause logo scroll")}>
+        {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+      </button>
     </div>
   );
 }

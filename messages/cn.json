@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "building": "Building Axel",
     "available": "可入职",
     "work": "作品",
     "about": "关于",
@@ -7,6 +8,7 @@
     "contact": "联系"
   },
   "Hero": {
+    "intro": "Axel 创始设计工程师。",
     "eyebrow": "Axel (YC W19) 创始设计工程师 · 西雅图 Bellevue",
     "name": "Aspen W.",
     "motto": "交互是为了|让人有限的注意力|去控制更复杂的工具。",

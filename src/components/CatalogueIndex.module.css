@@ -29,8 +29,8 @@
 }
 
 /* ── Bar: the dock on the left, the chosen entry's words on the right ── */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: 24px; }
-.dock { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bar { display: flex; flex-direction: column; align-items: stretch; gap: 24px; margin-top: 24px; }
+.dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .item {
   position: relative;
   display: inline-flex;
@@ -41,11 +41,11 @@
   overflow: hidden;
   border-radius: 999px;
   background: transparent;
-  color: #0f0f0f;
+  color: var(--color-ink);
   cursor: pointer;
   transition: background-color 360ms var(--ease-arrive);
 }
-.item[data-on="true"] { background: #f3f3f3; }
+.item[data-on="true"] { background: #f3f3f3; color: #0f0f0f; }
 @media (hover: hover) {
   .item[data-on="false"]:hover { background: #1c1c1c; }
 }
@@ -67,51 +67,22 @@
 }
 .iconImage { object-position: 50% 30%; }
 .initial { display: grid; place-items: center; height: 100%; font-size: 18px; color: var(--color-ink); }
-/* The name opens beside the icon: the track grows from nothing */
-.label {
-  display: grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  transition: grid-template-columns 520ms var(--ease-arrive), opacity 260ms var(--ease-arrive);
-}
-.label > span { min-width: 0; overflow: hidden; white-space: nowrap; padding: 0; font-size: 17px; line-height: 1; transition: padding 520ms var(--ease-arrive); }
-.item[data-on="true"] .label { grid-template-columns: 1fr; opacity: 1; transition-delay: 0ms, 120ms; }
-.item[data-on="true"] .label > span { padding: 0 14px 0 12px; }
-/* The turn: a black ring closing around the icon while it is on stage */
-.turn {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 56px;
-  height: 56px;
-  pointer-events: none;
-  transform: rotate(-90deg);
-}
-.turn circle {
-  fill: none;
-  stroke: #0f0f0f;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 157.08;
-  stroke-dashoffset: 157.08;
-  animation: turn 6000ms linear forwards;
-}
-.catalogue:hover .turn circle,
-.catalogue:focus-within .turn circle,
-.catalogue[data-inview="false"] .turn circle { animation-play-state: paused; }
-@keyframes turn { to { stroke-dashoffset: 0; } }
+/* Keep all project names visible so the dock can be scanned at a glance. */
+.label { display: block; opacity: 1; }
+.label > span { display: block; white-space: nowrap; padding: 0 14px 0 10px; font-size: 16px; line-height: 1; }
 
 /* The words: the chosen entry's line and facts */
 .caption { display: flex; align-items: center; gap: 24px; min-width: 0; }
-.captionCopy { min-width: 0; text-align: right; animation: caption-in 520ms var(--ease-arrive) both; }
+.captionCopy { min-width: 0; max-width: 760px; text-align: left; animation: caption-in 520ms var(--ease-arrive) both; }
 .sub { font-size: 18px; line-height: 1.4; color: var(--color-ink); text-wrap: balance; }
 .readout { margin-top: 4px; font-size: 16px; line-height: 1.4; color: var(--color-mute); }
+.summary { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--color-ink); }
+.view { display: inline-block; margin-top: 14px; font-size: 16px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+.view:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 4px; }
 @keyframes caption-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 1023px) {
   .bar { flex-direction: column; align-items: stretch; }
-  .dock { overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
-  .dock::-webkit-scrollbar { display: none; }
   .captionCopy { text-align: left; }
 }
 @media (max-width: 639px) {
@@ -122,7 +93,5 @@
 @media (prefers-reduced-motion: reduce) {
   .layer, .layer[data-active="true"], .item, .icon, .label, .label > span { transition: none; }
   .layer { transform: none; }
-  /* No autoplay: the turn does not run, so nothing hands over */
-  .turn { display: none; }
   .captionCopy { animation: none; }
 }

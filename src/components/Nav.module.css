@@ -3,6 +3,11 @@
    surface grey with round ends. What is chosen, or under the pointer,
    turns white with black words; nothing else changes tone. */
 
+.identity { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.building { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; color: var(--color-ink); }
+.sparkle { display: inline-block; color: #d8efae; animation: sparkle 3s ease-in-out infinite; }
+@keyframes sparkle { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.12); } }
+
 .status {
   display: inline-flex;
   align-items: center;
@@ -16,6 +21,7 @@
   white-space: nowrap;
   transition: background-color 200ms var(--ease-arrive), color 200ms var(--ease-arrive);
 }
+.locationShort { display: none; }
 /* The map: a small ground-tone tile in the capsule — side streets in the
    surface grey, the main road in the text grey, a live pin */
 .map { display: block; width: 32px; height: 32px; flex: none; overflow: hidden; border-radius: 10px; corner-shape: squircle; background: #0f0f0f; }
@@ -96,8 +102,18 @@
 @media (max-width: 359px) {
   .page { padding: 0 12px; }
   .status { padding: 0 14px 0 6px; }
+  .locationFull { display: none; }
+  .locationShort { display: inline; }
+}
+@media (max-width: 479px) {
+  .identity { gap: 8px; }
+  .brand > span > span { display: none; }
+  .status { gap: 6px; padding-right: 10px; }
+  .map { width: 26px; height: 26px; }
+  .building { gap: 4px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .status, .page, .lang { transition: none; }
   .ping { display: none; }
+  .sparkle { animation: none; }
 }
