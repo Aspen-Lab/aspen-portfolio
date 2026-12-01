@@ -1,38 +1,38 @@
-/* Areas of ownership, simplified: a caption, the six areas as a list on
-   the left, the one in view on the right. One face, three sizes, no
-   icons, rules or map; the chosen row is ink, the rest mute. */
-.figure { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; margin: 0; }
+.figure { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; row-gap: 24px; margin: 0; }
 .caption { grid-column: 1 / -1; font-size: 15px; line-height: 1.5; color: var(--color-mute); }
-.caption b { display: block; font-size: 16px; font-weight: 400; color: var(--color-ink); }
-.list { grid-column: 1 / span 5; display: flex; flex-direction: column; }
+.caption b { display: block; font-size: 17px; font-weight: 400; color: var(--color-ink); }
+.list { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 4px; }
 .item {
   display: flex;
-  align-items: baseline;
-  gap: 20px;
-  min-height: 52px;
-  padding: 8px 0;
-  font-size: clamp(22px, 1.9vw, 28px);
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--r-raised);
+  corner-shape: squircle;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
   text-align: left;
   color: #8c8c8c;
   cursor: pointer;
-  transition: color 180ms var(--ease-arrive);
+  transition: color 180ms var(--ease-arrive), background-color 180ms var(--ease-arrive);
 }
-.item[aria-selected="true"] { color: var(--color-ink); }
-@media (hover: hover) { .item:hover { color: var(--color-ink); } }
+.item[aria-selected="true"] { color: var(--color-ink); background: #303030; }
+@media (hover: hover) { .item:hover { color: var(--color-ink); background: #303030; } }
 .item:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 4px; }
-.evidence { grid-column: 7 / span 6; align-self: start; padding-top: 8px; outline: none; }
-.evidenceTitle { font-size: clamp(32px, 3vw, 44px); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; color: var(--color-ink); }
+.evidence { grid-column: 6 / span 7; align-self: start; padding-top: 8px; outline: none; }
+.evidence:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 6px; }
+.evidenceTitle { font-size: clamp(28px, 2.5vw, 38px); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; color: var(--color-ink); }
 .evidenceBody { max-width: 30rem; margin-top: 20px; font-size: 17px; line-height: 1.6; color: var(--color-mute); text-wrap: pretty; }
 .outputs { margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--color-soft); }
 .caseLinks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 15px; color: var(--color-soft); }
 .caseLinks a { color: var(--color-ink); }
 .caseLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 767px) {
-  .figure { grid-template-columns: 1fr; }
+  .figure { grid-template-columns: 1fr; row-gap: 20px; }
   .list, .evidence { grid-column: 1; }
-  .item { min-height: 44px; font-size: 22px; }
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .item { min-height: 48px; font-size: 16px; }
+  .evidence { padding-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .item { transition: none; } }

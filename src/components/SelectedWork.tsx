@@ -5,9 +5,7 @@ import { projects } from "@/lib/work";
 import { CatalogueIndex, type CatalogueRow } from "./CatalogueIndex";
 import { Reveal } from "./Reveal";
 
-/* The works, as a catalogue (components/CatalogueIndex.tsx). This file
-   only maps the projects to rows; the side projects map to the same
-   component so the two sections are peers. */
+/* Map the selected works to their catalogue entries. */
 
 /** "Axel — design to frontend PRs" → ["Axel", "design to frontend PRs"].
     The first dash (or comma) in a title splits name from subtitle. */
@@ -20,19 +18,13 @@ export function SelectedWork() {
   const t = useTranslations("SelectedWork");
 
   const rows: CatalogueRow[] = projects.map((p, i) => {
-    const [name, sub] = splitTitle(t(`projects.${p.slug}.title`));
-    const role = t(`projects.${p.slug}.role`);
-    const category = t(`projects.${p.slug}.category`);
-    const when = p.status === "coming-soon" ? t("inProgress") : p.date;
+    const [name] = splitTitle(t(`projects.${p.slug}.title`));
+    const summary = t(`projects.${p.slug}.summary`);
     return {
       key: p.slug,
       href: `/work/${p.slug}`,
       name,
-      sub,
-      summary: t(`projects.${p.slug}.summary`),
-      // The role alone: the category is said once, on the plate readout.
-      meta: role,
-      right: p.year,
+      summary: summary.match(/^.*?(?:[。！？]|[.!?](?=\s|$))/)?.[0] ?? summary,
       cover: p.cover
         ? {
             src: p.cover,
@@ -50,10 +42,6 @@ export function SelectedWork() {
             } : {}),
           }
         : undefined,
-      readout: [
-        category,
-        `${role} · ${when}`,
-      ],
     };
   });
 

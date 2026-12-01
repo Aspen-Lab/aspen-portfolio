@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocale } from "next-intl";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -26,6 +26,18 @@ const AIR = 24;
 /* The plate's inner padding beside the labels (banded pages) */
 const PLATE_PAD = 12;
 
+function scrollToChapter(index: number, mobileNav: HTMLElement | null, smooth: boolean) {
+  const el = document.getElementById(`chapter-${index + 1}`);
+  if (!el) return;
+  const offset = mobileNav && mobileNav.offsetHeight > 0
+    ? (Number.parseFloat(window.getComputedStyle(mobileNav).top) || 0) + mobileNav.offsetHeight + 24
+    : 96;
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - offset,
+    behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+  });
+}
+
 export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
   const [active, setActive] = useState(0);
   const cn = useLocale() === "cn";
@@ -35,9 +47,9 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
   const [dots, setDots] = useState(true);
   const reduceMotion = useReducedMotion();
   const startRef = useRef<HTMLDivElement>(null);
-  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const chipRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const railRef = useRef<HTMLElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -123,21 +135,35 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
     });
   }, [active, reduceMotion]);
 
+  // Restore chapter links on load and when moving through browser history.
+  useEffect(() => {
+    let frame = 0;
+    const restore = () => {
+      cancelAnimationFrame(frame);
+      const match = /^#chapter-([1-9]\d*)$/.exec(window.location.hash);
+      if (!match) return;
+      const index = Number(match[1]) - 1;
+      if (index >= chapters.length) return;
+      frame = requestAnimationFrame(() => scrollToChapter(index, mobileNavRef.current, false));
+    };
+    restore();
+    window.addEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("hashchange", restore);
+    };
+  }, [chapters.length]);
+
   if (chapters.length < 2) return null;
 
-  const handleJump = (idx: number) => {
-    const el = document.querySelector(
-      `[data-chapter="${idx}"]`
-    ) as HTMLElement | null;
-    if (!el) return;
-    const mobileNav = mobileNavRef.current;
-    // offsetHeight is zero when the mobile bar is hidden on desktop.
-    const offset = mobileNav && mobileNav.offsetHeight > 0
-      ? (Number.parseFloat(window.getComputedStyle(mobileNav).top) || 0) + mobileNav.offsetHeight + 24
-      : 96;
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
+  const handleJump = (event: MouseEvent<HTMLAnchorElement>, idx: number) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const hash = `#chapter-${idx + 1}`;
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+    scrollToChapter(idx, mobileNavRef.current, true);
   };
 
   const hidden = past || before;
@@ -164,10 +190,8 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
           for the rail's plate: from 1024 to ~1350 it sat on the right
           edge of the chart sheets and their back sheets. At 1360 the
           plate clears the back sheet by ~19px, and more above that.
-          The bar is a plane with no rule above or below it (planes, not
-          frames): on a plate it is the sheet's tone, and it sticks 1px
-          higher so it meets the header with no seam of ground between. */}
-      <div ref={mobileNavRef} className={`sticky z-30 mt-16 ${plate ? "top-[95px] sm:top-[63px] min-[1360px]:hidden mx-0 bg-(--tile)" : "top-24 sm:top-16 lg:hidden bg-cream -mx-[max(1.25rem,4vw)]"}`}>
+          The bar sits directly beneath the sticky site header. */}
+      <nav ref={mobileNavRef} aria-label={cn ? "章节导航" : "Chapter navigation"} className={`sticky z-30 mt-16 ${plate ? "top-28 lg:top-20 min-[1360px]:hidden mx-0 bg-(--tile)" : "top-28 lg:hidden bg-cream -mx-[max(1.25rem,4vw)]"}`}>
         <motion.div
           ref={scrollerRef}
           layoutScroll
@@ -177,14 +201,14 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
             {cn ? "章节" : "Chapters"}
           </span>
           {chapters.map((c, i) => (
-            <button
+            <a
               key={c}
               ref={(el) => {
                 chipRefs.current[i] = el;
               }}
-              type="button"
-              onClick={() => handleJump(i)}
-              aria-current={active === i ? "true" : undefined}
+              href={`#chapter-${i + 1}`}
+              onClick={(event) => handleJump(event, i)}
+              aria-current={active === i ? "location" : undefined}
               /* Plate mode: the text grey, ink when lit or pointed at (two
                  greys, no opacity). Inline, because the global `a, button`
                  colour transition (unlayered) outranks Tailwind's
@@ -207,10 +231,10 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
                   transition={glide ?? { type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
-            </button>
+            </a>
           ))}
         </motion.div>
-      </div>
+      </nav>
 
       {/* Desktop: fixed side rail (lg+, banded pages 1360+). Labelled where the gutter holds
           the widest label; otherwise dots in the gutter, each naming its
@@ -247,10 +271,10 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
             const isActive = active === i;
             return (
               <li key={c}>
-                <button
-                  type="button"
-                  onClick={() => handleJump(i)}
-                  aria-current={isActive ? "true" : undefined}
+                <a
+                  href={`#chapter-${i + 1}`}
+                  onClick={(event) => handleJump(event, i)}
+                  aria-current={isActive ? "location" : undefined}
                   className="group relative flex items-center gap-3 h-2.5 cursor-pointer pointer-events-auto before:absolute before:-inset-x-2 before:-inset-y-2 before:content-['']"
                 >
                   {/* Labels: the active one always, the rest on hover/focus.
@@ -292,7 +316,7 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
                         : `rounded-full transition-colors duration-300 ${isActive ? "bg-ink" : "bg-mute group-hover:bg-ink group-focus-visible:bg-ink"}`
                     }`}
                   />
-                </button>
+                </a>
               </li>
             );
           })}

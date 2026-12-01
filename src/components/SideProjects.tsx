@@ -21,13 +21,6 @@ import styles from "./SideProjects.module.css";
 const SIZES = "(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw";
 const WIDE_SIZES = "(min-width: 1280px) 720px, (min-width: 768px) 62vw, 100vw";
 
-/* ─── Intro ───────────────────────────────────────────────────────────
-   One quiet sentence (Aspen, 2026-10-24: 「这个 section 很乱」). */
-function SideIntro() {
-  const t = useTranslations("SideProjects");
-  return <p className={styles.intro}>{t("intro")}</p>;
-}
-
 /* ─── Section ──────────────────────────────────────────────────────── */
 
 export function SideProjects() {
@@ -37,9 +30,7 @@ export function SideProjects() {
   const projects = sideProjects.filter((p) => !p.hidden);
 
   return (
-    <section className="container-fluid">
-      <SideIntro />
-
+    <section className="container-fluid" aria-label={cn ? "副业项目" : "Side projects"}>
       <Reveal amount="some">
         <ul className={styles.grid}>
           {projects.map((p, i) => {

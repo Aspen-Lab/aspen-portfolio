@@ -341,10 +341,10 @@ export default async function CaseStudy({
       data-layout={project.layout}
       style={project.accent ? ({ "--accent": project.accent } as React.CSSProperties) : undefined}
     >
-      <Link href="/#work" className={styles.back}>
+      <a href={`/${cn ? "cn" : "en"}?project=${encodeURIComponent(project.slug)}#work`} className={styles.back}>
         <span aria-hidden className={styles.backArrow}>←</span>
         {cn ? "返回作品" : "Back to work"}
-      </Link>
+      </a>
 
       {/* Title on the left, the facts beside it at lg: the cover rises into
           the first screen instead of waiting under four rows of text. One
@@ -506,7 +506,7 @@ export default async function CaseStudy({
               {isFirstInChapter && (
                 <Reveal>
                   {/* The chapter's title alone: no index numeral before it */}
-                  <div data-chapter={chapterIndex} className={styles.chapter}>
+                  <div id={`chapter-${chapterIndex + 1}`} data-chapter={chapterIndex} className={styles.chapter}>
                     <span className={styles.chapterTitle}>{s.chapter}</span>
                   </div>
                 </Reveal>
@@ -1126,7 +1126,7 @@ function BandedCase({
         {isFirstInChapter && (
           <Reveal {...ARRIVE}>
             {/* The chapter's title alone: no index numeral before it */}
-            <div data-chapter={chapterIndex} className={`${styles.chapter} ${styles.bandChapter}`}>
+            <div id={`chapter-${chapterIndex + 1}`} data-chapter={chapterIndex} className={`${styles.chapter} ${styles.bandChapter}`}>
               <span className={styles.chapterTitle}>{cn && s.chapter ? heldWords(s.chapter) : s.chapter}</span>
             </div>
           </Reveal>
@@ -1228,10 +1228,10 @@ function BandedCase({
       style={{ "--accent": project.accent } as React.CSSProperties}
     >
       <Band className={bandStyles.hero}>
-        <Link href="/#work" className={styles.back}>
+        <a href={`/${cn ? "cn" : "en"}?project=${encodeURIComponent(project.slug)}#work`} className={styles.back}>
           <span aria-hidden className={styles.backArrow}>←</span>
           {cn ? "返回作品" : "Back to work"}
-        </Link>
+        </a>
 
         <div className={styles.heroGrid}>
           <Reveal {...ARRIVE}>

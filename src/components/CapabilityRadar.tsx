@@ -95,13 +95,10 @@ export function CapabilityRadar() {
     refs.current[next]?.focus();
   }
 
-  // Simplified (Aspen, 2026-10-25: 「这里也保持内容 但是设计简化」): the six
-  // areas as a plain list beside the one in view; no radial map or icons.
   return (
     <figure className={styles.figure}>
       <figcaption className={styles.caption}>
         <b>{cn ? "我的工作范围" : "Areas of ownership"}</b>
-        {cn ? "设计 ↔ 代码，同一个实践" : "Design ↔ Code, one practice"}
       </figcaption>
 
       <div role="tablist" aria-label={cn ? "工作领域，使用方向键切换" : "Disciplines; use arrow keys to explore"} className={styles.list}>
@@ -116,7 +113,6 @@ export function CapabilityRadar() {
             aria-selected={active === i}
             tabIndex={active === i ? 0 : -1}
             onClick={() => setActive(i)}
-            onPointerEnter={(event) => { if (event.pointerType === "mouse") setActive(i); }}
             onKeyDown={(event) => navigate(event, i)}
             className={styles.item}
           >

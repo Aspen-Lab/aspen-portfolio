@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
-import { stack, spectrum } from "@/lib/work";
+import { useInView, useReducedMotion } from "motion/react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { stack } from "@/lib/work";
 import type { StackIcon } from "@/lib/work";
 import { Reveal } from "./Reveal";
 import dynamic from "next/dynamic";
@@ -15,24 +15,9 @@ import { StackCategoryIcon, StackToolIcon } from "./stack/StackIcons";
 import { STACK_CN, TOOL_ROLES } from "./stack/stack-copy";
 import styles from "./TechStack.module.css";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
 function splitLabel(label: string) {
-  const [name, ...rest] = label.split(" · ");
-  return { name, caption: rest.join(" · ") };
+  return { name: label.split(" · ")[0] };
 }
-
-const SPECTRUM_CN = ["设计", "前端", "模板", "后端", "游戏"];
-
-const SCENE_CAPTIONS: Record<StackIcon, { en: string; cn: string }> = {
-  frontend: { en: "From components to a working interface.", cn: "从组件到真正可用的界面。" },
-  email: { en: "Event data → Liquid template → a personal email.", cn: "事件数据 → Liquid 模板 → 个性化邮件。" },
-  backend: { en: "Collect, process, and give data a useful home.", cn: "采集、处理，让数据成为可用的产品。" },
-  ai: { en: "Rules, local models, cloud — the right route for each task.", cn: "规则、本地模型、云端，为任务选择合适的路径。" },
-  game: { en: "A small world, built from states and transitions.", cn: "用状态与切换，搭出一个可探索的小世界。" },
-  design: { en: "Shape, type, and interaction, down to the control point.", cn: "形态、字体与交互，打磨到每一个控制点。" },
-  tooling: { en: "Connect the tools. Keep the path to a PR short.", cn: "连接工具，让想法更快成为 PR。" },
-};
-const SPECTRUM_ICONS: StackIcon[] = ["design", "frontend", "email", "backend", "game"];
 
 function StackScene({ kind, cn, playing }: { kind: StackIcon; cn: boolean; playing: boolean }) {
   return kind === "frontend" || kind === "email" || kind === "backend"
@@ -98,7 +83,7 @@ export function TechStack() {
     <section className={`container-fluid ${styles.section}`}>
       <Reveal>
         <p className={styles.intro}>
-          {t.rich("intro", { ink: (chunks: ReactNode) => <span className="text-ink">{chunks}</span> })}
+          {t("intro")}
         </p>
       </Reveal>
 
@@ -127,20 +112,17 @@ export function TechStack() {
                   <span className={styles.categoryIcon}><StackCategoryIcon kind={category.icon ?? "frontend"} size={20} /></span>
                   <span className={styles.tabCopy}>
                     <span className={styles.tabName}>{label.name}</span>
-                    {label.caption && <span className={styles.tabCaption}>{label.caption}</span>}
                   </span>
                 </button>
               );
             })}
           </div>
-          <p className={styles.browseHint}>{cn ? "选择一个领域，看看它如何工作。" : "Pick a discipline. See it in motion."}</p>
         </Reveal>
 
         <Reveal delay={0.08}>
           <div className={styles.panel} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} tabIndex={0}>
             <div className={styles.panelHeading}>
               <h3 className={`type-display ${styles.title}`}>{name}</h3>
-              <span className={styles.caption}>{cn ? `${cat.items.length} 个工具` : `${cat.items.length} tools`}</span>
             </div>
 
             <figure ref={scene} className={styles.figure}>
@@ -151,7 +133,6 @@ export function TechStack() {
               </div>
               <span className={styles.scrollHint} aria-hidden>{cn ? "横向滑动，查看完整流程" : "Swipe to explore the workflow"}</span>
               <figcaption className={styles.sceneFooter}>
-                <span>{SCENE_CAPTIONS[kind][cn ? "cn" : "en"]}</span>
                 {/* Always rendered (the server cannot know the motion setting); CSS hides it for reduced motion */}
                 {<button className={styles.replay} type="button" onClick={() => setReplay((value) => value + 1)} aria-label={cn ? `重播${name}演示` : `Replay ${name} demo`}><RotateCcw size={15} aria-hidden /><span>{cn ? "重播" : "Replay"}</span></button>}
               </figcaption>
@@ -165,30 +146,14 @@ export function TechStack() {
                 </li>
               ))}
             </ul>
-            {cat.note && <div className={styles.evidence}>
-              <div><p className={styles.evidenceLabel}>{t("whereItLives")}</p><p className={styles.note}>{cat.note}</p></div>
+            {cat.note && kind !== "design" && <div className={styles.evidence}>
+              <p className={styles.note}>{cat.note}</p>
               {cat.link && <a href={cat.link.href} target="_blank" rel="noreferrer" className={styles.caseLink}>{cat.link.label}<ArrowUpRight size={16} aria-hidden /></a>}
             </div>}
           </div>
         </Reveal>
       </div>
 
-      <Reveal delay={0.15}>
-        <div className={styles.spectrum}>
-          <div className={styles.spectrumHeading}><p>{t("spectrumTitle")}</p><span>{t("spectrumStatus")}</span></div>
-          <div className={styles.spectrumTrack}>
-            {(cn ? SPECTRUM_CN : spectrum).map((label, i) => (
-              <div key={label} className={styles.spectrumItem}>
-                <StackCategoryIcon kind={SPECTRUM_ICONS[i]} size={22} />
-                <span>{label}</span>
-                <motion.span className={styles.spectrumLine} initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: 0.6 }} transition={reduce ? { duration: 0 } : { duration: 0.7, ease: EASE, delay: i * 0.08 }} />
-                {i < spectrum.length - 1 && <ArrowRight size={12} className={styles.spectrumArrow} aria-hidden />}
-              </div>
-            ))}
-          </div>
-          <p className={styles.spectrumNote}>{t("spectrumNote")}</p>
-        </div>
-      </Reveal>
     </section>
   );
 }

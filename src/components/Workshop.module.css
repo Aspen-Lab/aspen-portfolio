@@ -1,19 +1,12 @@
-/* No rules (「线框我们用面」): the workshop is set off from the catalogue
-   above by space, its parts from each other by space, and the one block
-   that has to read as a unit — Axel's figures — stands on a plane. */
-/* The workshop on the hero's 12-column frame: facts in 13px (ink over
-   mute), one statement, then blocks set apart by space only. One face at
-   three sizes; no mono kickers, icons, planes or italic. */
 .workshop { margin-top: 144px; scroll-margin-top: 110px; }
-.facts { display: flex; justify-content: space-between; gap: 24px; font-size: 17px; line-height: 1.55; color: var(--color-mute); }
-.facts b, .label b, .introCopy b { display: block; font-weight: 400; color: var(--color-ink); }
-.factsRight { text-align: right; }
-.intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; margin: 56px 0 0; }
-.statement { grid-column: 1 / span 7; font-family: var(--font-display); font-weight: 300; font-size: clamp(56px, 6.4vw, 104px); line-height: 0.95; letter-spacing: -0.045em; color: var(--color-ink); }
+.ownershipCard { padding: clamp(28px, 4vw, 56px); border-radius: var(--r-plane); corner-shape: squircle; background: #1c1c1c; }
+.intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+.statement { grid-column: 1 / span 7; font-family: var(--font-display); font-weight: 300; font-size: clamp(48px, 5vw, 80px); line-height: 0.98; letter-spacing: -0.045em; color: var(--color-ink); }
 .statement span { color: #8c8c8c; }
 .introCopy { grid-column: 8 / span 5; padding-bottom: 8px; font-size: 17px; line-height: 1.55; }
+.introCopy b { display: block; font-weight: 400; color: var(--color-ink); }
 .introCopy p { margin-top: 12px; max-width: 26rem; font-size: 17px; line-height: 1.65; color: var(--color-mute); text-wrap: pretty; }
-.block { margin-top: 112px; }
+.block { margin-top: clamp(48px, 6vw, 80px); }
 
 /* ── The bento: four planes on the 12 columns, G2 corners, no small text ── */
 .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 112px; }
@@ -51,12 +44,13 @@
   .axel, .commits, .about, .clock { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
-  .facts { flex-direction: column; gap: 12px; }
-  .factsRight { text-align: left; }
   .workshop { margin-top: 112px; }
+  .ownershipCard { padding: 24px; }
   .intro { grid-template-columns: 1fr; row-gap: 24px; }
   .statement, .introCopy { grid-column: 1; }
-  .statement { font-size: 15vw; }
+  .statement { font-size: clamp(42px, 12vw, 64px); }
+  .introCopy { padding-bottom: 0; }
+  .block { margin-top: 48px; }
   .bento { margin-top: 88px; gap: 12px; }
   .card { padding: 24px; }
   .figures { grid-template-columns: 1fr 1fr; row-gap: 28px; }

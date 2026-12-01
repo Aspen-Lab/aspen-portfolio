@@ -26,25 +26,24 @@ export function Hero() {
         <div className={styles.mast} aria-hidden>
           <span className={styles.word}>{first}</span>
           <span className={`${styles.word} ${styles.second}`}>{second}</span>
-          {/* The portrait: Aspen's face in dots, cut to the logo's aspen leaf
-              (「我的头像则是一片杨树叶 + 点阵我的脸」), its stem in the text grey */}
-          <span className={styles.disc} aria-hidden>
-            <svg width="0" height="0" className={styles.defs} focusable="false">
-              <clipPath id="aspen-leaf-clip" clipPathUnits="objectBoundingBox">
-                <path d={LEAF_CLIP} />
-              </clipPath>
-            </svg>
-            <span className={styles.leafFace}>
-              <HeroPortrait className={styles.discCanvas} />
-            </span>
-            <svg viewBox="0 0 100 100" className={styles.leafStem} focusable="false">
-              <path d={LEAF_STEM} />
-            </svg>
-          </span>
         </div>
 
+        <span className={styles.disc} aria-hidden>
+          <svg width="0" height="0" className={styles.defs} focusable="false">
+            <clipPath id="aspen-leaf-clip" clipPathUnits="objectBoundingBox">
+              <path d={LEAF_CLIP} />
+            </clipPath>
+          </svg>
+          <span className={styles.leafFace}>
+            <HeroPortrait className={styles.discCanvas} />
+          </span>
+          <svg viewBox="0 0 100 100" className={styles.leafStem} focusable="false">
+            <path d={LEAF_STEM} />
+          </svg>
+        </span>
+
+        <p className={`hero-fade-up ${styles.intro}`} style={rise(0.9)}>{t("intro")}</p>
         <div className={`hero-fade-up ${styles.foot}`} style={rise(1.1)}>
-          <p className={styles.intro}>{t("intro")}</p>
           <TrustBadges label={cn ? "合作与认可" : "Worked with and recognized by"} />
         </div>
       </div>

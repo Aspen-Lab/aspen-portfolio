@@ -801,14 +801,6 @@ export const stack: StackCategory[] = [
   },
 ];
 
-export const spectrum = [
-  "Design",
-  "Frontend",
-  "Templating",
-  "Backend",
-  "Game",
-];
-
 /* Six capabilities for the radar (components/CapabilityRadar.tsx).
    Self-assessed, 0–100; the hint is the evidence and must stay true.
    Aspen owns these numbers — change them here, nowhere else. */

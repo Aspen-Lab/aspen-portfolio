@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { projects, sideProjects, designSystem } from "@/lib/work";
+import { projects, designSystem } from "@/lib/work";
 import { Hero } from "./Hero";
 import { SectionHead } from "./SectionHead";
 import { SelectedWork } from "./SelectedWork";
@@ -29,7 +29,7 @@ function Block({
 }) {
   // scroll-mt clears the sticky nav when a hash lands here.
   return (
-    <div id={id} className="scroll-mt-20 pt-16 sm:pt-24 pb-4 sm:pb-8">
+    <div id={id} tabIndex={id === "work" ? -1 : undefined} className={`scroll-mt-28 lg:scroll-mt-20 ${id === "work" ? "pt-10 sm:pt-12" : "pt-16 sm:pt-24"} pb-4 sm:pb-8`}>
       {children}
     </div>
   );
@@ -59,9 +59,6 @@ export function TabsHome() {
       </Block>
 
       <Block id="side">
-        <div className="container-fluid">
-          <SectionHead folio="03" title={t("side")} meta={pad(sideProjects.filter((p) => !p.hidden).length)} />
-        </div>
         <SideProjects />
       </Block>
 

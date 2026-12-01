@@ -105,16 +105,12 @@
     }
   },
   "TechStack": {
-    "intro": "从设计、开发到上线 —— 在 Axel 持续交付生产代码 PR，也把自己的产品做到线上。用 <ink>Cursor</ink> 和 <ink>Claude Code</ink> 加速实现，通过 MCP 把 Figma、Unity 和 Customer.io 接入同一条工作流。",
-    "spectrumTitle": "相互连接的实践",
-    "spectrumStatus": "设计 ↔ 代码",
-    "spectrumNote": "在设计与实现之间自由切换：定义体验、动手实现、测试验证，再把真实反馈带回设计。",
+    "intro": "从设计到上线，我在 Axel 交付生产代码，也开发自己的产品。",
     "modules": "{count} 个模块",
     "live": "在线",
     "whereItLives": "用在哪里"
   },
   "SideProjects": {
-    "intro": "Axel 工作之外做的东西 —— 多半为了解决自己的需求，偶尔为了试试某个想引入工作的工具。",
     "replay": "↻ 重播",
     "replayIntro": "重播介绍",
     "productsTitle": "产品",

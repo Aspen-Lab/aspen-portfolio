@@ -105,16 +105,12 @@
     }
   },
   "TechStack": {
-    "intro": "I design, build, and ship — production PRs at Axel and live products of my own. <ink>Cursor</ink> and <ink>Claude Code</ink> accelerate the work, with MCPs connecting Figma, Unity, and Customer.io to the same workflow.",
-    "spectrumTitle": "A connected practice",
-    "spectrumStatus": "Design ↔ code",
-    "spectrumNote": "I move between design and implementation: shape the experience, build it, test it, and bring what I learn back into the design.",
+    "intro": "I design and ship production work at Axel and products of my own.",
     "modules": "{count} modules",
     "live": "Live",
     "whereItLives": "Where it lives"
   },
   "SideProjects": {
-    "intro": "Things I build outside Axel — usually to scratch a personal itch, sometimes to test a tool I'm thinking about adopting at work.",
     "replay": "↻ replay",
     "replayIntro": "Replay intro",
     "productsTitle": "Products",

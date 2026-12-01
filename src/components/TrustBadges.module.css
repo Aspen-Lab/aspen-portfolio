@@ -1,25 +1,30 @@
 /* A quiet row of marks underneath the introduction. */
 .rows { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
-.viewport { min-width: 0; flex: 1; overflow: hidden; mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%); }
-.track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
-.track[data-paused="true"], .viewport:hover .track { animation-play-state: paused; }
-.badges { display: flex; flex: none; gap: 32px; padding-right: 32px; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+.viewport { min-width: 0; flex: 1; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; }
+.badges[data-ready="true"] { animation: appear 400ms ease; transition: opacity 250ms ease; }
+.badges[data-fading="true"] { opacity: 0; }
+.measureBox { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.measureBox .badges { width: max-content; flex-wrap: nowrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
+  min-height: 44px;
   background: transparent;
   color: #8c8c8c;
   font-size: 16px;
   line-height: 1;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
   transition: color 180ms var(--ease-arrive);
 }
 .mark { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.badge > span { min-width: 0; overflow-wrap: anywhere; }
 .markWide { width: 30px; height: 15px; flex: none; fill: currentColor; }
-.cdc { width: 30px; height: 24px; object-fit: contain; flex: none; filter: grayscale(1) brightness(1.8); }
+.nwss { width: 24px; height: 24px; object-fit: contain; flex: none; filter: grayscale(1) invert(1); mix-blend-mode: screen; }
 .logo { display: block; flex: none; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain; }
 .pause { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--color-mute); background: transparent; cursor: pointer; }
 .pause:hover { color: var(--color-ink); }
@@ -29,13 +34,10 @@
 }
 @media (max-width: 767px) {
   .rows { gap: 8px; }
-  .badges { gap: 24px; padding-right: 24px; }
-  .badge { height: 44px; font-size: 15px; }
+  .badges { column-gap: 24px; }
+  .badge { min-height: 44px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .badge { transition: none; }
-  .viewport { overflow: visible; mask-image: none; }
-  .track { width: auto; animation: none; }
-  .badges { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; padding-right: 0; }
-  .badges[aria-hidden="true"], .pause { display: none; }
+  .badges[data-ready="true"] { animation: none; }
 }

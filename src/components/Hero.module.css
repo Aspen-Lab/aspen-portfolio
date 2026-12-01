@@ -18,11 +18,22 @@
   mix-blend-mode: screen;
   mask-image: linear-gradient(to bottom, transparent, black 12%, black 80%, transparent);
 }
-.poster { position: relative; padding-top: 56px; padding-bottom: 72px; }
+.poster {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 25%);
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: 28px;
+  align-items: center;
+  padding-top: clamp(48px, 5vw, 80px);
+  padding-bottom: 40px;
+}
 
 .words {
   position: relative;
   z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
   max-width: 24ch;
   margin: 0;
   font-family: var(--font-display);
@@ -35,31 +46,31 @@
 }
 .phrase { white-space: nowrap; }
 
-/* A quiet background, behind the sentence and introduction. */
-.mast { position: absolute; inset: 42% 0 auto; pointer-events: none; }
+/* Keep the decorative words in the portrait's own area, clear of the logo row. */
+.mast { position: absolute; top: 8%; right: 0; width: 32%; height: 62%; overflow: hidden; pointer-events: none; }
 .word {
-  display: block;
+  position: absolute;
+  left: 0;
+  top: 4%;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(56px, 8vw, 128px);
+  font-size: clamp(40px, 5vw, 76px);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--color-ink);
   opacity: 0.055;
   white-space: nowrap;
 }
-.second { text-align: right; }
-/* The face: an aspen leaf between the words, its stem ending just above
-   the second — the logo's outline as a clip on the surface plane, the
-   stem drawn over */
+.second { top: auto; bottom: 4%; left: auto; right: 0; }
 .disc {
-  position: absolute;
-  top: -52%;
-  right: 21%;
-  z-index: -1;
-  width: clamp(132px, 16vw, 236px);
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: center;
+  width: clamp(120px, 15vw, 210px);
+  max-width: 100%;
   aspect-ratio: 1;
-  opacity: 0.35;
+  opacity: 0.45;
 }
 .defs { position: absolute; width: 0; height: 0; }
 .leafFace { position: absolute; inset: 0; overflow: hidden; clip-path: url(#aspen-leaf-clip); background: #1c1c1c; }
@@ -67,14 +78,15 @@
 .leafStem { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #8c8c8c; stroke-width: 1.4; stroke-linecap: round; }
 
 /* The foot: the trust badges */
-.foot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 96px; }
-.intro { max-width: 52ch; font-size: 18px; line-height: 1.5; color: var(--color-ink); text-wrap: pretty; }
+.foot { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 3; min-width: 0; margin-top: 8px; }
+.intro { position: relative; z-index: 1; grid-column: 1; grid-row: 2; max-width: 52ch; font-size: 18px; line-height: 1.5; color: var(--color-ink); text-wrap: pretty; }
 
 @media (max-width: 767px) {
-  .poster { padding-top: 32px; padding-bottom: 56px; }
-  .words { font-size: clamp(25px, 7vw, 36px); }
-  .mast { top: 44%; }
-  .word { font-size: 12vw; }
-  .disc { top: -75%; right: 4%; z-index: 0; width: 26vw; }
-  .foot { margin-top: 96px; }
+  .poster { grid-template-columns: minmax(0, 1fr) 72px; column-gap: 20px; row-gap: 24px; padding-top: 36px; padding-bottom: 28px; }
+  .words { grid-column: 1 / -1; font-size: clamp(25px, 7vw, 36px); }
+  .mast { top: 34%; width: 60%; height: 36%; }
+  .word { font-size: clamp(34px, 10vw, 60px); }
+  .disc { grid-row: 2; width: 72px; }
+  .foot { margin-top: 0; }
+  .intro { font-size: 16px; }
 }

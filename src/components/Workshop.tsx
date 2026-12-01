@@ -38,30 +38,22 @@ function PersonalityCard({ cn }: { cn: boolean }) {
   );
 }
 
-/* The workshop, simplified on the hero's 12-column frame (Aspen,
-   2026-10-25: 「这里也保持内容 但是设计简化」): a row of facts, the
-   statement beside one paragraph, the areas of ownership, Axel's three
-   figures in a row, the commit calendar, then a little about me. Same
-   content; no mono kickers, icons, plane or italic. */
 export function Workshop() {
   const cn = useLocale() === "cn";
   return (
     <section id="workshop" className={styles.workshop} aria-labelledby="workshop-title">
       <Reveal>
-        <div className={styles.facts}>
-          <p><b>{cn ? "工坊" : "Workshop"}</b>{cn ? "能力与个性" : "Skills & character"}</p>
-          <p className={styles.factsRight}>{cn ? "设计 · 开发 · 保持好奇" : "Design · Build · Stay curious"}</p>
-        </div>
-        <div className={styles.intro}>
-          <h2 id="workshop-title" className={styles.statement}>{cn ? <>设计到位，<br /><span>用 PR 交付。</span></> : <>Design it.<br /><span>Ship the PR.</span></>}</h2>
-          <div className={styles.introCopy}>
-            <b>{cn ? "创始设计工程师" : "Founding Design Engineer"}</b>
-            <p>{cn ? "在 Axel，我把产品设计、前端实现、品牌、广告与邮件串起来。设计可以进入代码，工程反馈也能成为下一版设计。" : "At Axel, I connect product design, frontend, brand, campaigns and email. Design becomes code; engineering feedback shapes the next design."}</p>
+        <div className={styles.ownershipCard}>
+          <div className={styles.intro}>
+            <h2 id="workshop-title" className={styles.statement}>{cn ? <>设计到位，<br /><span>用 PR 交付。</span></> : <>Design it.<br /><span>Ship the PR.</span></>}</h2>
+            <div className={styles.introCopy}>
+              <b>{cn ? "创始设计工程师" : "Founding Design Engineer"}</b>
+              <p>{cn ? "在 Axel，我把产品设计、前端实现、品牌、广告与邮件串起来。设计可以进入代码，工程反馈也能成为下一版设计。" : "At Axel, I connect product design, frontend, brand, campaigns and email. Design becomes code; engineering feedback shapes the next design."}</p>
+            </div>
           </div>
+          <div className={styles.block}><CapabilityRadar /></div>
         </div>
       </Reveal>
-
-      <Reveal><div className={styles.block}><CapabilityRadar /></div></Reveal>
 
       {/* One bento of planes: Axel's growth, the commits, a little about
           me and off the clock (Aspen, 2026-10-25: 「太乱了 没有设计感」) */}

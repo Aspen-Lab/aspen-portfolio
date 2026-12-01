@@ -1,12 +1,18 @@
-/* The catalogue: a wide stage, then a dock of icons and the chosen
-   entry's words. Planes and G2 corners, no rules; text at reading size. */
+/* The selector stays visible before the project preview. */
 .catalogue { min-width: 0; }
 
-/* ── Stage ── */
+/* ── Stage and project details ── */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  max-width: 1200px;
+}
 .stage {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   border-radius: var(--r-plane);
   corner-shape: squircle;
   background: #1c1c1c;
@@ -15,22 +21,19 @@
 .layer {
   position: absolute;
   inset: 0;
-  z-index: 0;
   opacity: 0;
-  transform: scale(1.03);
-  transition: opacity 0ms linear 520ms, transform 0ms linear 520ms;
+  transform: scale(1.02);
+  transition: opacity 360ms ease, transform 700ms var(--ease-arrive);
   will-change: opacity, transform;
 }
 .layer[data-active="true"] {
-  z-index: 1;
   opacity: 1;
   transform: none;
-  transition: opacity 520ms var(--ease-arrive), transform 1100ms var(--ease-arrive);
+  transition: opacity 360ms ease, transform 700ms var(--ease-arrive);
 }
 
-/* ── Bar: the dock on the left, the chosen entry's words on the right ── */
-.bar { display: flex; flex-direction: column; align-items: stretch; gap: 24px; margin-top: 24px; }
-.dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+/* ── Project selector ── */
+.dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-bottom: 20px; }
 .item {
   position: relative;
   display: inline-flex;
@@ -72,22 +75,21 @@
 .label > span { display: block; white-space: nowrap; padding: 0 14px 0 10px; font-size: 16px; line-height: 1; }
 
 /* The words: the chosen entry's line and facts */
-.caption { display: flex; align-items: center; gap: 24px; min-width: 0; }
-.captionCopy { min-width: 0; max-width: 760px; text-align: left; animation: caption-in 520ms var(--ease-arrive) both; }
-.sub { font-size: 18px; line-height: 1.4; color: var(--color-ink); text-wrap: balance; }
-.readout { margin-top: 4px; font-size: 16px; line-height: 1.4; color: var(--color-mute); }
-.summary { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--color-ink); }
+.caption { min-width: 0; }
+.captionCopy { min-width: 0; max-width: 380px; text-align: left; animation: caption-in 400ms var(--ease-arrive) both; }
+.name { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.15; letter-spacing: -0.03em; color: var(--color-ink); }
+.summary { margin-top: 8px; font-size: 16px; line-height: 1.6; color: var(--color-mute); }
 .view { display: inline-block; margin-top: 14px; font-size: 16px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
 .view:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 4px; }
 @keyframes caption-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-@media (max-width: 1023px) {
-  .bar { flex-direction: column; align-items: stretch; }
-  .captionCopy { text-align: left; }
-}
-@media (max-width: 639px) {
+@media (max-width: 767px) {
+  .panel { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .stage { aspect-ratio: 4 / 3; }
-  .caption { flex-direction: column; align-items: flex-start; }
+  .dock { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: #666 transparent; }
+  .item { height: 48px; }
+  .icon { width: 36px; height: 36px; }
+  .label > span { font-size: 14px; padding-right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

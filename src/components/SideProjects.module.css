@@ -1,17 +1,3 @@
-/* The section's opening line: one sentence in the text face. */
-.intro {
-  max-width: 36rem;
-  margin: 0 0 28px;
-  color: var(--color-mute);
-  font-size: 17px;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-
-@media (min-width: 1024px) {
-  .intro { font-size: 18px; }
-}
-
 /* ── The cards: grey planes with G2 corners, two to a row so each picture
    is a real stage; words at reading size; the arrow is the one control. ── */
 .grid {
