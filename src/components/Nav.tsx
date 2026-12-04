@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleToggle } from "./LocaleToggle";
 import { Logo } from "./Logo";
@@ -23,8 +24,31 @@ const ITEMS: Item[] = [
 export function Nav() {
   const t = useTranslations("Nav");
   const th = useTranslations("Hero");
+  const cn = useLocale() === "cn";
   const pathname = usePathname() ?? "/";
   const active = ITEMS.find((item) => item.match(pathname))?.key;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   /* At rest the bar is part of the page. Once content passes under it,
      it takes a translucent paper of the ground's own tone (globals.css
@@ -63,11 +87,12 @@ export function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-40 h-28 lg:h-20 transition-[background-color,backdrop-filter] duration-300 ease-out ${
-        lifted ? "bar-lifted" : "bg-transparent"
+      ref={headerRef}
+      className={`sticky top-0 z-40 h-16 md:h-28 lg:h-20 transition-[background-color,backdrop-filter] duration-300 ease-out ${
+        lifted || menuOpen ? "bar-lifted" : "bg-transparent"
       }`}
     >
-      <div className="container-fluid grid h-full grid-rows-[44px_44px] content-center items-center gap-y-2 lg:flex lg:justify-between lg:gap-6">
+      <div className="container-fluid flex h-full items-center justify-between gap-1 md:grid md:grid-rows-[44px_44px] md:content-center md:gap-y-2 lg:flex lg:justify-between lg:gap-6">
         <div className={styles.identity}>
           <Link
             href="/"
@@ -97,7 +122,20 @@ export function Nav() {
           </span>
         </div>
 
-        <div className="flex min-w-0 items-center justify-between gap-2 lg:justify-start">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className={styles.menuButton}
+          aria-label={menuOpen ? (cn ? "关闭菜单" : "Close menu") : (cn ? "打开菜单" : "Open menu")}
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
+          onClick={() => setMenuOpen((value) => !value)}
+        >
+          <span>{active ? t(active) : (cn ? "菜单" : "Menu")}</span>
+          <ChevronDown size={16} aria-hidden className={menuOpen ? styles.menuChevronOpen : styles.menuChevron} />
+        </button>
+
+        <div className="hidden min-w-0 items-center justify-between gap-2 md:flex lg:justify-start">
           <nav className={styles.pages}>
             {ITEMS.map((item) => {
               const current = item.key === active;
@@ -118,6 +156,25 @@ export function Nav() {
           <LocaleToggle className={styles.lang} />
         </div>
       </div>
+      {menuOpen && (
+        <nav id={menuId} className={styles.mobileMenu} aria-label={cn ? "主导航" : "Main navigation"}>
+          {ITEMS.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={item.key === active ? "page" : undefined}
+              className={styles.mobilePage}
+              onClick={(event) => {
+                setMenuOpen(false);
+                if (item.key === "work") onWorkClick(event);
+              }}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
+          <LocaleToggle className={styles.mobileLanguage} onSwitch={() => setMenuOpen(false)} />
+        </nav>
+      )}
     </header>
   );
 }

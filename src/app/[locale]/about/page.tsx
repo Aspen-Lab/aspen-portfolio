@@ -275,7 +275,7 @@ function OrgMark({ mark }: { mark: Mark }) {
 }
 
 function Block({ children, id }: { children: ReactNode; id?: string }) {
-  return <section id={id} className="container-fluid pt-16 sm:pt-24 scroll-mt-28 lg:scroll-mt-20">{children}</section>;
+  return <section id={id} className="container-fluid pt-16 sm:pt-24 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20">{children}</section>;
 }
 
 /* ─── Page ─────────────────────────────────────────────────────────── */

@@ -38,5 +38,5 @@ export type HyundaiVisual = keyof typeof FIGURES;
 
 export function HyundaiFigure({ visual }: { visual: HyundaiVisual }) {
   const Figure = FIGURES[visual];
-  return <Figure />;
+  return <div data-type-art style={{ display: "contents" }}><Figure /></div>;
 }

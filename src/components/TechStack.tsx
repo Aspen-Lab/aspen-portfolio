@@ -127,7 +127,7 @@ export function TechStack() {
 
             <figure ref={scene} className={styles.figure}>
               <div ref={sceneViewport} className={styles.sceneViewport} tabIndex={0} role="group" aria-label={cn ? `${name}工作流程示意，可横向滚动` : `${name} workflow illustration; scroll horizontally on small screens`}>
-                <div key={`${kind}-${replay}`} className={styles.scene}>
+                <div key={`${kind}-${replay}`} className={styles.scene} data-type-art>
                   {loadScene && <StackScene kind={kind} cn={cn} playing={playing} />}
                 </div>
               </div>

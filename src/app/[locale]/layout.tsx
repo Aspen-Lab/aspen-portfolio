@@ -59,7 +59,7 @@ export default async function LocaleLayout({
         </a>
         <NextIntlClientProvider>
           <Nav />
-          <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-28 lg:scroll-mt-20">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20">{children}</main>
           <Footer />
           <CursorOrb />
         </NextIntlClientProvider>

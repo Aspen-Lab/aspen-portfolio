@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PORTRAIT_PALETTE, samplePixelPortrait } from "@/lib/pixelPortrait";
 
-const CELL = 2.5;
-/* Levels for a low-key portrait: lift the face out of the black. */
-const BLACK = 0.03;
-const WHITE = 0.62;
+const CELL = 3;
 const DEVELOP_MS = 1500;
 /* The frame owns the size; the canvas is pinned inside it. A canvas laid out
    from its own pixel count would grow every time its pixels are reset to its
@@ -13,13 +11,11 @@ const DEVELOP_MS = 1500;
    resampled unless the frame really changed or past a sane limit. */
 const MAX_SIDE = 1600;
 
-/** A photo set as a 1-bit Atkinson dither on a canvas. The source is a small
-    portrait, so instead of upscaling it the canvas redraws it as a grid of
-    ink cells at any size and density. On first view the image develops like
-    a print in the tray: exposure rises until the cells settle. */
+/** A restrained grayscale pixel portrait rendered from the original photo. */
 export function DitherPortrait({ src, label, className }: { src: string; label: string; className?: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const host = frameRef.current;
@@ -28,11 +24,10 @@ export function DitherPortrait({ src, label, className }: { src: string; label: 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const image = new Image();
     image.decoding = "async";
-    image.src = src;
 
     let frame = 0;
     let developed = reduce;
-    let tones: Float32Array | null = null;
+    let tones: Uint8Array | null = null;
     let cols = 0;
     let rows = 0;
     let size = { w: 0, h: 0 };
@@ -44,24 +39,10 @@ export function DitherPortrait({ src, label, className }: { src: string; label: 
       if (width > MAX_SIDE || height > MAX_SIDE) return false;
       if (tones && width === size.w && height === size.h) return true;
       size = { w: width, h: height };
-      cols = Math.floor(width / CELL);
-      rows = Math.floor(height / CELL);
-      const off = document.createElement("canvas");
-      off.width = cols;
-      off.height = rows;
-      const octx = off.getContext("2d", { willReadFrequently: true });
-      if (!octx) return false;
-      const scale = Math.max(cols / image.naturalWidth, rows / image.naturalHeight);
-      const w = image.naturalWidth * scale;
-      const h = image.naturalHeight * scale;
-      octx.drawImage(image, (cols - w) / 2, (rows - h) / 2, w, h);
-      const data = octx.getImageData(0, 0, cols, rows).data;
-      tones = new Float32Array(cols * rows);
-      for (let i = 0; i < tones.length; i++) {
-        const lum = (0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] + 0.0722 * data[i * 4 + 2]) / 255;
-        const level = Math.min(1, Math.max(0, (lum - BLACK) / (WHITE - BLACK)));
-        tones[i] = Math.pow(level, 0.8);
-      }
+      cols = Math.max(1, Math.ceil(width / CELL));
+      rows = Math.max(1, Math.ceil(height / CELL));
+      tones = samplePixelPortrait(image, cols, rows);
+      if (!tones) return false;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       el.width = Math.round(width * dpr);
       el.height = Math.round(height * dpr);
@@ -74,29 +55,14 @@ export function DitherPortrait({ src, label, className }: { src: string; label: 
       const dpr = el.width / size.w;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.w, size.h);
-      ctx.fillStyle = getComputedStyle(el).color;
-      // Atkinson: pass on six eighths of the error, so highlights stay
-      // clean and the shadows go fully black.
-      const work = new Float32Array(tones.length);
-      for (let i = 0; i < work.length; i++) work[i] = tones[i] * progress;
-      const dot = CELL - 0.7;
-      const spread = (x: number, y: number, error: number) => {
-        if (x >= 0 && x < cols && y < rows) work[y * cols + x] += error;
-      };
+      ctx.globalAlpha = progress;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          const value = work[y * cols + x];
-          const on = value >= 0.5;
-          if (on) ctx.fillRect(x * CELL, y * CELL, dot, dot);
-          const error = (value - (on ? 1 : 0)) / 8;
-          spread(x + 1, y, error);
-          spread(x + 2, y, error);
-          spread(x - 1, y + 1, error);
-          spread(x, y + 1, error);
-          spread(x + 1, y + 1, error);
-          spread(x, y + 2, error);
+          ctx.fillStyle = PORTRAIT_PALETTE[tones[y * cols + x]];
+          ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const develop = () => {
@@ -123,23 +89,30 @@ export function DitherPortrait({ src, label, className }: { src: string; label: 
       else paint(0);
     });
 
-    image.onload = () => {
+    const onLoad = () => {
       if (!sample()) return;
       paint(developed ? 1 : 0);
       view.observe(host);
       resize.observe(host);
     };
+    image.onload = onLoad;
+    image.onerror = () => setFailed(true);
+    image.src = src;
+    if (image.complete && image.naturalWidth) onLoad();
 
     return () => {
       cancelAnimationFrame(frame);
       view.disconnect();
       resize.disconnect();
+      image.onload = null;
+      image.onerror = null;
     };
   }, [src]);
 
   return (
-    <div ref={frameRef} role="img" aria-label={label} className={className} style={{ position: "relative", overflow: "hidden", contain: "size layout paint" }}>
+    <div ref={frameRef} role="img" aria-label={failed ? (label.startsWith("Aspen 的") ? "肖像暂不可用" : "Portrait unavailable") : label} className={className} style={{ position: "relative", overflow: "hidden", contain: "size layout paint" }}>
       <canvas ref={canvas} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      {failed && <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "var(--color-mute)" }}>{label.startsWith("Aspen 的") ? "肖像暂不可用" : "Portrait unavailable"}</span>}
     </div>
   );
 }

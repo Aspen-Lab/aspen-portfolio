@@ -140,7 +140,7 @@ export function AboutHero({ cn }: { cn: boolean }) {
           <figure className={styles.portrait}>
             <DitherPortrait
               src="/about/aspen-avatar.png"
-              label={cn ? "Aspen 的肖像，以点阵抖动呈现" : "Portrait of Aspen, set as a 1-bit dither"}
+              label={cn ? "Aspen 的黑白像素肖像" : "Black-and-white pixel portrait of Aspen"}
               className={styles.portraitCanvas}
             />
           </figure>

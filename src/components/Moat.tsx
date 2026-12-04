@@ -479,7 +479,7 @@ export function Moat({ inPage = false }: { inPage?: boolean }) {
   const localizedCombos = cn ? COMBOS_CN : combos;
 
   return (
-    <section id="combo" className={inPage ? "pb-8 scroll-mt-28" : "container-fluid pt-14 pb-32 scroll-mt-28"}>
+    <section id="combo" className={inPage ? "pb-8 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20" : "container-fluid pt-14 pb-32 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20"}>
       <Reveal>
         <p className="type-display text-ink leading-[1.15] max-w-3xl mb-12" style={{ fontSize: "clamp(30px, 4.2vw, 54px)" }}>
           {t.rich("intro", {

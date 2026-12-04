@@ -682,3 +682,20 @@ html.cursor-orb-active, html.cursor-orb-active * { cursor: none !important; }
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
+
+/* Phone typography: three shared sizes for headings, reading text and
+   supporting labels. Embedded project illustrations keep their own scale. */
+@media (max-width: 767px) {
+  :where(header, main, footer, nav, aside, section, article, div, p, span, a, button, label, li, dd, td, th, blockquote, strong, em, b, i, pre, code, kbd, samp, time, output):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
+    font-size: 14px !important;
+  }
+  :where(h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, .type-display, .type-display *, .t-heading, .t-heading *, .t-subhead, .t-subhead *):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
+    font-size: 16px !important;
+  }
+  :where(small, small *, dt, dt *, figcaption, figcaption *, .t-small, .t-small *, .t-label, .t-label *):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
+    font-size: 12px !important;
+  }
+  :where(input, textarea, select):not([data-type-art], [data-type-art] *) {
+    font-size: 16px !important;
+  }
+}

@@ -64,6 +64,62 @@
   transition: background-color 200ms var(--ease-arrive), color 200ms var(--ease-arrive);
 }
 
+/* On phones, one compact bar carries identity and status; the menu keeps
+   all destinations together without needing a second permanent row. */
+.menuButton { display: none; }
+.mobileMenu { display: none; }
+@media (max-width: 767px) {
+  .identity { gap: 6px; flex: 1; }
+  .brand { min-width: 22px; }
+  .brand > span > span { display: none; }
+  .status { gap: 4px; padding: 0; background: transparent; color: var(--color-mute); }
+  .locationFull { display: none; }
+  .locationShort { display: inline; }
+  .map { width: 18px; height: 18px; background: transparent; }
+  .building { gap: 4px; }
+  .menuButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    flex: none;
+    min-width: 44px;
+    height: 44px;
+    color: var(--color-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .menuChevron, .menuChevronOpen { flex: none; transition: transform 180ms var(--ease-arrive); }
+  .menuChevronOpen { transform: rotate(180deg); }
+  .menuButton:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 1px; }
+  .mobileMenu {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: max(1.25rem, 4vw);
+    right: max(1.25rem, 4vw);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    border-radius: 16px;
+    background: #1c1c1c;
+    box-shadow: 0 12px 32px rgb(0 0 0 / .25);
+  }
+  .mobilePage, .mobileLanguage {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: var(--color-mute);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .mobilePage[aria-current="page"] { color: var(--color-ink); background: #303030; }
+  .mobilePage:focus-visible, .mobileLanguage:focus-visible { outline: 1px solid var(--color-ink); outline-offset: -2px; }
+}
+
 @media (hover: hover) {
   .status:hover { background: #f3f3f3; color: #0f0f0f; }
   .page:hover, .lang:hover { color: var(--color-ink); }
@@ -77,14 +133,21 @@
   .locationShort { display: inline; }
 }
 @media (max-width: 479px) {
-  .identity { gap: 8px; }
+  .identity { gap: 5px; }
   .brand > span > span { display: none; }
-  .status { gap: 6px; padding-right: 10px; }
-  .map { width: 26px; height: 26px; }
   .building { gap: 4px; font-size: 14px; }
+}
+@media (max-width: 359px) {
+  .identity { gap: 3px; }
+  .status { gap: 3px; padding: 0; }
+  .map { width: 6px; height: 6px; border-radius: 50%; background: #3cc65b; }
+  .map svg { display: none; }
+  .building { gap: 3px; }
+  .menuButton { gap: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .status, .page, .lang { transition: none; }
   .ping { display: none; }
   .sparkle { animation: none; }
+  .menuChevron, .menuChevronOpen { transition: none; }
 }

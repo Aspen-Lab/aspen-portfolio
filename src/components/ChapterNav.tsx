@@ -191,7 +191,7 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
           edge of the chart sheets and their back sheets. At 1360 the
           plate clears the back sheet by ~19px, and more above that.
           The bar sits directly beneath the sticky site header. */}
-      <nav ref={mobileNavRef} aria-label={cn ? "章节导航" : "Chapter navigation"} className={`sticky z-30 mt-16 ${plate ? "top-28 lg:top-20 min-[1360px]:hidden mx-0 bg-(--tile)" : "top-28 lg:hidden bg-cream -mx-[max(1.25rem,4vw)]"}`}>
+      <nav ref={mobileNavRef} aria-label={cn ? "章节导航" : "Chapter navigation"} className={`sticky z-30 mt-16 ${plate ? "top-16 md:top-28 lg:top-20 min-[1360px]:hidden mx-0 bg-(--tile)" : "top-16 md:top-28 lg:hidden bg-cream -mx-[max(1.25rem,4vw)]"}`}>
         <motion.div
           ref={scrollerRef}
           layoutScroll

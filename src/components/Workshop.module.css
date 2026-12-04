@@ -1,15 +1,7 @@
-.workshop { margin-top: 144px; scroll-margin-top: 110px; }
-.ownershipCard { padding: clamp(28px, 4vw, 56px); border-radius: var(--r-plane); corner-shape: squircle; background: #1c1c1c; }
-.intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
-.statement { grid-column: 1 / span 7; font-family: var(--font-display); font-weight: 300; font-size: clamp(48px, 5vw, 80px); line-height: 0.98; letter-spacing: -0.045em; color: var(--color-ink); }
-.statement span { color: #8c8c8c; }
-.introCopy { grid-column: 8 / span 5; padding-bottom: 8px; font-size: 17px; line-height: 1.55; }
-.introCopy b { display: block; font-weight: 400; color: var(--color-ink); }
-.introCopy p { margin-top: 12px; max-width: 26rem; font-size: 17px; line-height: 1.65; color: var(--color-mute); text-wrap: pretty; }
-.block { margin-top: clamp(48px, 6vw, 80px); }
+.workshop { margin-top: clamp(64px, 8vw, 112px); scroll-margin-top: 110px; }
 
 /* ── The bento: four planes on the 12 columns, G2 corners, no small text ── */
-.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 112px; }
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .card { min-width: 0; padding: 32px; border-radius: var(--r-plane); corner-shape: squircle; background: #1c1c1c; }
 .axel { grid-column: 1 / span 8; display: flex; flex-direction: column; }
 .commits { grid-column: 9 / span 4; }
@@ -44,14 +36,7 @@
   .axel, .commits, .about, .clock { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
-  .workshop { margin-top: 112px; }
-  .ownershipCard { padding: 24px; }
-  .intro { grid-template-columns: 1fr; row-gap: 24px; }
-  .statement, .introCopy { grid-column: 1; }
-  .statement { font-size: clamp(42px, 12vw, 64px); }
-  .introCopy { padding-bottom: 0; }
-  .block { margin-top: 48px; }
-  .bento { margin-top: 88px; gap: 12px; }
+  .bento { gap: 12px; }
   .card { padding: 24px; }
   .figures { grid-template-columns: 1fr 1fr; row-gap: 28px; }
 }

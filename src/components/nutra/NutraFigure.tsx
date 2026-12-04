@@ -29,5 +29,5 @@ export type NutraVisual = keyof typeof FIGURES;
 
 export function NutraFigure({ visual }: { visual: NutraVisual }) {
   const Figure = FIGURES[visual];
-  return <Figure />;
+  return <div data-type-art style={{ display: "contents" }}><Figure /></div>;
 }

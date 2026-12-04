@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { ArrowLeftRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { CapabilityRadar } from "./CapabilityRadar";
 import { CommitCard } from "./CommitCalendar";
 import { PersonalArtifacts } from "./PersonalArtifacts";
 import { Reveal } from "./Reveal";
@@ -41,20 +40,7 @@ function PersonalityCard({ cn }: { cn: boolean }) {
 export function Workshop() {
   const cn = useLocale() === "cn";
   return (
-    <section id="workshop" className={styles.workshop} aria-labelledby="workshop-title">
-      <Reveal>
-        <div className={styles.ownershipCard}>
-          <div className={styles.intro}>
-            <h2 id="workshop-title" className={styles.statement}>{cn ? <>设计到位，<br /><span>用 PR 交付。</span></> : <>Design it.<br /><span>Ship the PR.</span></>}</h2>
-            <div className={styles.introCopy}>
-              <b>{cn ? "创始设计工程师" : "Founding Design Engineer"}</b>
-              <p>{cn ? "在 Axel，我把产品设计、前端实现、品牌、广告与邮件串起来。设计可以进入代码，工程反馈也能成为下一版设计。" : "At Axel, I connect product design, frontend, brand, campaigns and email. Design becomes code; engineering feedback shapes the next design."}</p>
-            </div>
-          </div>
-          <div className={styles.block}><CapabilityRadar /></div>
-        </div>
-      </Reveal>
-
+    <div id="workshop" className={styles.workshop}>
       {/* One bento of planes: Axel's growth, the commits, a little about
           me and off the clock (Aspen, 2026-10-25: 「太乱了 没有设计感」) */}
       <Reveal>
@@ -84,6 +70,6 @@ export function Workshop() {
           </div>
         </div>
       </Reveal>
-    </section>
+    </div>
   );
 }

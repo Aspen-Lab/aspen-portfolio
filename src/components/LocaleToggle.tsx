@@ -11,13 +11,14 @@ const labels: Record<Locale, string> = {
 
 /* One button that names the other language (Aspen, 2026-10-25: 「优化」):
    the page itself says which one is on. The look comes from the bar. */
-export function LocaleToggle({ className }: { className: string }) {
+export function LocaleToggle({ className, onSwitch }: { className: string; onSwitch?: () => void }) {
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
   const next: Locale = locale === "cn" ? "en" : "cn";
 
   const switchTo = () => {
+    onSwitch?.();
     const hash = window.location.hash;
     const href = `${pathname}${window.location.search}${hash}`;
     // Translated content changes height; follow its anchor when one is present.
