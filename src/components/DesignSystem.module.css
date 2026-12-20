@@ -1,4 +1,3 @@
-.systems { display: grid; gap: clamp(64px, 7vw, 112px); }
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -8,24 +7,14 @@
 
 /* ── The art ── */
 .art { grid-column: 1 / span 6; }
-.canvas,
-.inset,
-.raised {
-  display: grid;
-  place-items: center;
-  corner-shape: squircle;
-  transition: padding 520ms var(--ease-arrive);
-}
-.canvas { aspect-ratio: 1; max-width: 520px; padding: 12%; border-radius: 48px; background: #1c1c1c; }
-.inset { width: 100%; height: 100%; padding: 15%; border-radius: 36px; background: #0f0f0f; }
-.raised { width: 100%; height: 100%; border-radius: 26px; background: #1c1c1c; }
-.mark { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10%; width: 46%; aspect-ratio: 1; }
-.mark i { border-radius: 22%; corner-shape: squircle; background: #f3f3f3; }
-.mark i:last-child { background: #8c8c8c; }
 /* The two leaf drawings come from the live system's ASCII and logo kits. */
-.canvas.leaf {
+.leaf {
   position: relative;
-  padding: 0;
+  aspect-ratio: 1;
+  max-width: 520px;
+  border-radius: 48px;
+  corner-shape: squircle;
+  background-color: #1c1c1c;
   background-image: radial-gradient(circle, #353535 1px, transparent 1.2px);
   background-size: 18px 18px;
   background-position: center;
@@ -42,12 +31,9 @@
 .grid:focus-within .leaf::before { opacity: 0; }
 .grid:focus-within .leaf::after { opacity: 1; }
 
-/* Under the pointer the levels breathe apart a little */
 @media (hover: hover) {
-  .grid:hover .canvas:not(.leaf) { padding: 10%; }
   .grid:hover .leaf::before { opacity: 0; }
   .grid:hover .leaf::after { opacity: 1; }
-  .grid:hover .inset { padding: 17%; }
 }
 
 /* ── The copy ── */
@@ -78,10 +64,8 @@
 @media (max-width: 767px) {
   .grid { grid-template-columns: 1fr; row-gap: 40px; }
   .art, .copy { grid-column: 1; }
-  .canvas { border-radius: 36px; }
-  .inset { border-radius: 26px; }
-  .raised { border-radius: 18px; }
+  .leaf { border-radius: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .canvas, .inset, .raised, .leaf::before, .leaf::after, .enterLink, .enterLink svg { transition: none; }
+  .leaf::before, .leaf::after, .enterLink, .enterLink svg { transition: none; }
 }

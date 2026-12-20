@@ -63,7 +63,7 @@
     "closerLook": "Now, pick a project for a closer look at the design and build.",
     "backToWork": "Back to featured work",
     "work": "Featured work",
-    "system": "Design systems",
+    "system": "Design system",
     "stack": "Tech stack",
     "side": "Side projects"
   },
@@ -220,9 +220,7 @@
     "cell": "{count, plural, =0 {No commits} one {# commit} other {# commits}} · {date}"
   },
   "DesignSystem": {
-    "eyebrow": "Design system · v{version}",
-    "open": "Open the design system",
-    "thumbAlt": "Aspen Origin — the live documentation"
+    "open": "Open design system"
   },
   "Radar": {
     "aria": "Capability radar across six axes",

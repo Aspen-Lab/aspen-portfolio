@@ -220,9 +220,7 @@
     "cell": "{date} · {count} 次提交"
   },
   "DesignSystem": {
-    "eyebrow": "设计系统 · v{version}",
-    "open": "打开设计系统",
-    "thumbAlt": "Aspen Origin 线上文档"
+    "open": "进入设计系统"
   },
   "Radar": {
     "aria": "六个维度的能力雷达图",
