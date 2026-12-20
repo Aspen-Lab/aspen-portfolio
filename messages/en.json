@@ -220,6 +220,8 @@
     "cell": "{count, plural, =0 {No commits} one {# commit} other {# commits}} · {date}"
   },
   "DesignSystem": {
+    "pause": "Pause animation",
+    "play": "Play animation",
     "open": "Open design system"
   },
   "Radar": {
