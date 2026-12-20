@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { projects, designSystem } from "@/lib/work";
+import { projects } from "@/lib/work";
 import { Hero } from "./Hero";
 import { SectionHead } from "./SectionHead";
 import { SelectedWork } from "./SelectedWork";
@@ -64,7 +64,7 @@ export function TabsHome() {
 
       <Block id="system">
         <div className="container-fluid">
-          <SectionHead folio="04" title={t("system")} meta={`v${designSystem.version}`} />
+          <SectionHead folio="04" title={t("system")} />
         </div>
         <DesignSystem />
       </Block>

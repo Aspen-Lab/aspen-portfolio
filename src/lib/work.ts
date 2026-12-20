@@ -1133,6 +1133,15 @@ export const sideProjects: SideProject[] = [
   },
 ];
 
+export const aspenGuide = {
+  name: "Aspen Design System",
+  href: "https://aspenlab-design.vercel.app/",
+  tagline: {
+    en: "Adjust color, type and spacing across live components, then download the UI kit.",
+    cn: "在真实组件里调整颜色、字体和间距，预览效果，下载 UI Kit。",
+  },
+};
+
 /* Aspen Origin — the design system behind Aspen Play (home tab
    "Design system"). One entry that opens the live docs. Copy checked on
    2026-09-18 against the repo (public/design-system/**) and the live site
