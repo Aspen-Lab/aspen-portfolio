@@ -1,128 +1,182 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PORTRAIT_PALETTE, samplePixelPortrait } from "@/lib/pixelPortrait";
+import { preload } from "react-dom";
+import { CELL_H, CELL_W, FACE_FONT, drawFace, drawField } from "./heroArtwork";
+import styles from "./HeroPortrait.module.css";
 
-/* The hero's background: Aspen's portrait as a halftone, one ink dot per
-   cell, its radius set by the photo's light (Aspen, 2026-10-23: 「来个我的
-   小头像 + 大头像作为背景」; the small one sits beside the name). The source
-   is a small photo, so it is never upscaled: the canvas samples it into a
-   grid and draws the dots at any size. On first view the dots grow from
-   the face outward, once; reduced motion shows the final frame. Nothing
-   moves after that, so the canvas sleeps. */
+const PORTRAIT = "/about/aspen-avatar.png";
 
-const SRC = "/about/aspen-avatar.png";
-/* Levels for a low-key portrait: lift the face out of the black */
-const DEVELOP_MS = 1400;
+// The eye line resolves first. Reuse each row of the finished texture.
+function assemble(ctx: CanvasRenderingContext2D, face: HTMLCanvasElement, time: number) {
+  const size = face.width;
+  ctx.clearRect(0, 0, size, size);
+  for (let top = 0; top < size; top += CELL_H) {
+    const row = top / CELL_H;
+    const delay = Math.abs(top / size - 0.34) * 460 + ((row * 37) % 101);
+    const t = Math.max(0, Math.min(1, (time - delay) / 470));
+    const offset = Math.sin(row * 13) * size * 0.16 * (1 - t) ** 3;
+    ctx.globalAlpha = t;
+    ctx.drawImage(face, 0, top, size, CELL_H, Math.round(offset), top, size, CELL_H);
+  }
+  ctx.globalAlpha = 1;
+}
 
-/** The composition sets the box with `className`; the canvas fills it.
-    `pitch` sets the dot spacing in CSS px (small portraits need a finer one). */
-export function HeroPortrait({ className, pitch: pitchSet }: { className: string; pitch?: number }) {
-  const host = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+// Restore the previous patch, then move only glyphs close to the pointer.
+// At rest there's no animation loop and no per-letter simulation.
+function scatter(ctx: CanvasRenderingContext2D, face: HTMLCanvasElement) {
+  const radius = Math.min(face.width * 0.09, CELL_W * 12);
+  let restore = () => {};
+  return (x: number, y: number, amount: number) => {
+    restore();
+    if (!amount) return;
+    const left = Math.max(0, Math.floor((x - radius) / CELL_W) * CELL_W);
+    const top = Math.max(0, Math.floor((y - radius) / CELL_H) * CELL_H);
+    const right = Math.min(face.width, Math.ceil((x + radius) / CELL_W) * CELL_W);
+    const bottom = Math.min(face.height, Math.ceil((y + radius) / CELL_H) * CELL_H);
+    const w = right - left, h = bottom - top;
+    if (w <= 0 || h <= 0) return;
+    restore = () => {
+      ctx.clearRect(left, top, w, h);
+      ctx.drawImage(face, left, top, w, h, left, top, w, h);
+    };
+    ctx.clearRect(left, top, w, h);
+    for (let j = top; j < bottom; j += CELL_H) {
+      for (let i = left; i < right; i += CELL_W) {
+        const dx = i + CELL_W / 2 - x, dy = j + CELL_H / 2 - y;
+        // Let displacement taper to zero at the center as well as the rim.
+        // Vary it per glyph, keeping the same pattern between frames.
+        const falloff = Math.max(0, 1 - Math.hypot(dx, dy) / radius);
+        const spread = ((i * 37 ^ j * 71) % 101) * 0.0055;
+        const shift = falloff * falloff * amount * spread;
+        ctx.drawImage(face, i, j, CELL_W, CELL_H,
+          i + Math.round(dx * shift), j + Math.round(dy * shift), CELL_W, CELL_H);
+      }
+    }
+  };
+}
+
+export function HeroPortrait({ label }: { label: string }) {
+  preload(PORTRAIT, { as: "image" });
+  const field = useRef<HTMLCanvasElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const box = host.current;
-    const el = canvas.current;
-    if (!box || !el) return;
-    const ctx = el.getContext("2d");
-    if (!ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const image = new Image();
-    image.decoding = "async";
-    image.src = SRC;
+    const background = field.current;
+    const host = portrait.current;
+    const canvas = surface.current;
+    const ctx = canvas?.getContext("2d");
+    if (!background || !host || !canvas || !ctx) return;
 
-    let raf = 0;
-    let started = 0;
-    let developed = reduce;
-    let cells: { x: number; y: number; color: string; d: number }[] = [];
-    let cellSize = 0;
-    let size = { w: 0, h: 0 };
+    const photo = new Image();
+    photo.src = PORTRAIT;
+    const family = getComputedStyle(host).fontFamily;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let face: HTMLCanvasElement;
+    let patch: ReturnType<typeof scatter>;
+    let frame = 0, last = 0, start = 0;
+    let x = 0, y = 0, tx = 0, ty = 0, amount = 0, target = 0;
+    let visible = true, disposed = false;
+    let scale = 1;
 
-    const sample = () => {
-      const w = box.clientWidth;
-      const h = box.clientHeight;
-      if (!w || !h || !image.naturalWidth) return false;
-      if (w === size.w && h === size.h && cells.length) return true;
-      size = { w, h };
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      el.width = Math.round(w * dpr);
-      el.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // Keep enough cells for facial features even in the 64px mobile leaf.
-      const pitch = pitchSet ?? Math.max(2, Math.round(w / 66));
-      cellSize = pitch;
-      const cols = Math.max(1, Math.ceil(w / pitch));
-      const rows = Math.max(1, Math.ceil(h / pitch));
-      const tones = samplePixelPortrait(image, cols, rows);
-      if (!tones) return false;
-
-      const cx = cols * 0.42;
-      const cy = rows * 0.45;
-      const far = Math.hypot(cols, rows) / 2;
-      cells = [];
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const tone = tones[y * cols + x];
-          if (tone === 0) continue;
-          cells.push({
-            x: x * pitch,
-            y: y * pitch,
-            color: PORTRAIT_PALETTE[tone],
-            // the face develops first, then the hair and shoulders
-            d: (Math.hypot(x - cx, y - cy) / far) * 520,
-          });
-        }
+    const draw = (now: number) => {
+      frame = 0;
+      if (start && now - start < 880) {
+        assemble(ctx, face, now - start);
+        frame = requestAnimationFrame(draw);
+        return;
       }
-      return true;
-    };
-
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, size.w, size.h);
-      for (const c of cells) {
-        const u = developed ? 1 : Math.min(1, Math.max(0, (t - c.d) / (DEVELOP_MS - 520)));
-        if (u <= 0) continue;
-        const e = 1 - Math.pow(1 - u, 4);
-        ctx.globalAlpha = e;
-        ctx.fillStyle = c.color;
-        ctx.fillRect(c.x, c.y, cellSize, cellSize);
+      if (start) {
+        start = 0;
+        ctx.clearRect(0, 0, face.width, face.height);
+        ctx.drawImage(face, 0, 0);
       }
-      ctx.globalAlpha = 1;
+      const dt = Math.min(50, now - last);
+      last = now;
+      const follow = 1 - Math.exp(-dt / 32);
+      x += (tx - x) * follow;
+      y += (ty - y) * follow;
+      amount += (target - amount) * (1 - Math.exp(-dt / 66));
+      const moving = Math.abs(amount - target) > 0.005 || (target && Math.abs(tx - x) + Math.abs(ty - y) > 0.5);
+      patch(x, y, moving ? amount : target);
+      if (moving) frame = requestAnimationFrame(draw);
+      else amount = target;
     };
-
-    const tick = (now: number) => {
-      if (!started) started = now;
-      const t = now - started;
-      draw(t);
-      if (t < DEVELOP_MS) raf = requestAnimationFrame(tick);
-      else developed = true;
+    const move = (event: PointerEvent) => {
+      if (!face || !visible || reduced.matches || event.pointerType === "touch") return;
+      tx = event.offsetX * scale;
+      ty = event.offsetY * scale;
+      if (!amount) { x = tx; y = ty; }
+      target = 1;
+      if (!frame) frame = requestAnimationFrame(draw);
     };
-
-    const render = () => {
-      if (!sample()) return;
-      cancelAnimationFrame(raf);
-      if (developed) draw(DEVELOP_MS);
-      else raf = requestAnimationFrame(tick);
+    const leave = () => {
+      target = 0;
+      if (amount && !frame) frame = requestAnimationFrame(draw);
     };
-
-    image.onload = render;
-    if (image.complete) render();
+    const settle = () => {
+      cancelAnimationFrame(frame);
+      frame = start = target = amount = 0;
+      if (face) {
+        ctx.clearRect(0, 0, face.width, face.height);
+        ctx.drawImage(face, 0, 0);
+      }
+    };
     const resize = new ResizeObserver(() => {
-      if (developed) render();
+      const width = host.clientWidth;
+      if (!width) return;
+      drawField(background, host, family);
+      if (!photo.naturalWidth) return;
+      // Step by full rows so resizing never splits a glyph or rebuilds
+      // the portrait for every pixel of a window drag.
+      const cols = Math.round(width / 12) * 4;
+      scale = cols * CELL_W / width;
+      if (face?.width === cols * CELL_W) return;
+      const enter = !face && visible && !reduced.matches;
+      face = drawFace(photo, cols, family);
+      canvas.width = canvas.height = face.width;
+      patch = scatter(ctx, face);
+      if (enter) {
+        start = performance.now();
+        frame = requestAnimationFrame(draw);
+      } else settle();
     });
-    resize.observe(box);
-
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      host.toggleAttribute("data-paused", !visible);
+      if (!visible) settle();
+    });
+    view.observe(host);
+    reduced.addEventListener("change", settle);
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    host.addEventListener("pointercancel", leave);
+    window.addEventListener("blur", leave);
+    Promise.allSettled([photo.decode(), document.fonts.load(`${FACE_FONT} ${family}`)]).then(() => {
+      if (disposed) return;
+      resize.observe(background);
+      resize.observe(host);
+    });
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      cancelAnimationFrame(frame);
       resize.disconnect();
-      image.onload = null;
+      view.disconnect();
+      reduced.removeEventListener("change", settle);
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
+      host.removeEventListener("pointercancel", leave);
+      window.removeEventListener("blur", leave);
     };
-  }, [pitchSet]);
+  }, []);
 
   return (
-    <div ref={host} aria-hidden className={className}>
-      <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-    </div>
+    <>
+      <div className={styles.field} aria-hidden="true"><canvas ref={field} /></div>
+      <div ref={portrait} className={styles.portrait} role="img" aria-label={label}>
+        <canvas ref={surface} />
+      </div>
+    </>
   );
 }

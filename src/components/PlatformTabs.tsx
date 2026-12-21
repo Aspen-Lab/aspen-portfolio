@@ -29,7 +29,7 @@ import styles from "./PlatformTabs.module.css";
    first → last once and rests on the last; it runs only while half the
    sheet is in view, pauses under the pointer or keyboard focus, and the
    first choice a reader makes, or a touch anywhere inside, ends it for
-   good. Reduced motion: no autoplay, 160ms fades, the active fill full. */
+   good. Reduced motion: no autoplay, the active fill full. */
 
 export type PlatformTab = { kicker: string; title: string };
 

@@ -6,10 +6,7 @@
    tone. The knob, a solid accent square, is the one accent mark. Product
    specimens inside the planes keep the app's own colours and type. */
 
-.sheet.sheet { padding: 24px 20px 28px; }
-@media (min-width: 640px) {
-  .sheet.sheet { padding: 40px; }
-}
+.sheet.sheet { padding: var(--space-card); }
 .title { margin: 0; }
 .word { white-space: nowrap; }
 :global(html[lang="zh-CN"]) .sheet { line-break: strict; }
@@ -31,10 +28,9 @@
   place-items: center;
   height: 40px;
   padding: 0 10px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised);
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
   transition: background-color var(--t-1) var(--ease-arrive);
 }
@@ -64,7 +60,7 @@
   position: absolute;
   left: 50%;
   bottom: calc(50% + 22px);
-  color: #8c8c8c;
+  color: var(--color-mute);
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -119,8 +115,7 @@
   align-items: flex-start;
   gap: 16px;
   padding: 18px 18px 20px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised);
   cursor: default;
   transition: background-color var(--t-1) var(--ease-arrive);
@@ -148,7 +143,7 @@
 .sheet[data-trait="art"] .trait[data-t="art"] {
   background: var(--raised);
 }
-.name { color: #f3f3f3; }
+.name { color: var(--color-ink); }
 
 /* The rail: each cell draws the stretch from the cell (or pole) above
    down to itself, the last only to its middle; then its arrow in */
@@ -191,9 +186,9 @@
   height: 100%;
   overflow: visible;
 }
-.stub svg[data-k="g"] { color: #8c8c8c; }
+.stub svg[data-k="g"] { color: var(--color-mute); }
 .stub svg[data-k="k"] {
-  color: #f3f3f3;
+  color: var(--color-ink);
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
 }
@@ -244,11 +239,10 @@
 .swatches[data-well] {
   gap: 14px;
   padding: 12px 14px 10px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #8c8c8c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-mute);
 }
-.swatches[data-well] .hex { color: #0f0f0f; }
+.swatches[data-well] .hex { color: var(--color-on-action); }
 .swatch {
   display: grid;
   justify-items: start;
@@ -260,7 +254,7 @@
   border-radius: 8px;
 }
 .swatch i[data-round="true"] { border-radius: 50%; }
-.hex { color: #8c8c8c; }
+.hex { color: var(--color-mute); }
 
 .faces {
   display: flex;
@@ -279,7 +273,7 @@
   letter-spacing: -0.01em;
 }
 .faceName {
-  color: #8c8c8c;
+  color: var(--color-mute);
   font-size: 15px;
   line-height: 1.2;
   white-space: nowrap;

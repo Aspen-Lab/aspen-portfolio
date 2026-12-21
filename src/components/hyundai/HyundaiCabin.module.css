@@ -1,13 +1,11 @@
 /* The two cabin renders on one 16:9 plane, the switch and the caption on
-   a slab strip under it; no edge round either or between them, G2
-   corners on the outside (the figure clips the renders to them).
+   a slab strip under it; the figure clips the renders to the outer corners.
    Opacity only; a render is never dimmed or overlaid. */
 .root {
   display: block;
   margin: 0;
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
 }
 .word { white-space: nowrap; }
 :global(html[lang="zh-CN"]) .root { line-break: strict; }
@@ -64,7 +62,7 @@
 }
 .caption {
   grid-area: 1 / 1;
-  color: #8c8c8c;
+  color: var(--color-mute);
   opacity: 0;
   transition: opacity var(--t-2) var(--ease-arrive);
 }

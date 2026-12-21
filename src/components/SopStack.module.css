@@ -9,10 +9,7 @@
 .docs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-@media (min-width: 640px) {
-  .docs { gap: 24px; }
+  gap: var(--space-grid);
 }
 @media (min-width: 1024px) {
   .docs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -25,20 +22,12 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 20px;
+  padding: var(--space-card);
 }
-@media (min-width: 640px) {
-  .doc { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .doc { padding: 40px; }
-}
-
-/* S7, the label (globals.css .t-label): 'SOP', 15px sans as written */
 .head {
-  color: #8c8c8c;
+  color: var(--color-mute);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -46,33 +35,30 @@
 /* S4 */
 .title {
   margin-top: 8px;
-  color: #f3f3f3;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 .title:lang(zh) { word-break: keep-all; }
-@media (max-width: 639px) {
-  .title { font-size: 20px; }
-}
 
 /* A fixed drawing height, so the three drawings and texts align */
 .drawing {
   display: flex;
   align-items: center;
   height: 120px;
-  margin: 24px 0 32px;
+  margin-block: var(--space-heading) var(--space-block);
 }
 
 /* S6, straight after the drawing (space, no rule), so the three texts
    start on one line whatever their length */
 .text {
-  color: #8c8c8c;
-  font-size: 15px;
+  color: var(--color-mute);
+  font-size: var(--type-body);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: var(--leading-copy);
   text-wrap: balance;
 }
 .text:lang(zh) {
@@ -90,15 +76,15 @@
   overflow: visible;
 }
 .rule {
-  stroke: #f3f3f3;
+  stroke: var(--color-ink);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
-.stage { fill: #f3f3f3; }
-.owner { fill: #8c8c8c; }
+.stage { fill: var(--color-ink); }
+.owner { fill: var(--color-soft); }
 .gate {
   fill: none;
-  stroke: #8c8c8c;
+  stroke: var(--color-soft);
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
@@ -124,18 +110,18 @@
   width: 14px;
   height: 14px;
 }
-.tickBox { fill: #f3f3f3; }
+.tickBox { fill: var(--color-ink); }
 .tickMark {
   fill: none;
-  stroke: #0f0f0f;
+  stroke: var(--color-on-action);
   stroke-width: 1.6;
   stroke-linecap: square;
 }
 /* S6 */
 .checkLabel {
   min-width: 0;
-  color: #f3f3f3;
-  font-size: 15px;
+  color: var(--color-ink);
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -166,16 +152,16 @@
   width: 18px;
   height: 18px;
 }
-.swatch[data-swatch="ink"] { background: #f3f3f3; }
-.swatch[data-swatch="grey"] { background: #8c8c8c; }
-.swatch[data-swatch="ground"] { background: #0f0f0f; }
-.swatch[data-swatch="hollow"] { border: 1px solid #8c8c8c; }
+.swatch[data-swatch="ink"] { background: var(--color-ink); }
+.swatch[data-swatch="grey"] { background: var(--color-soft); }
+.swatch[data-swatch="ground"] { background: var(--color-paper); }
+.swatch[data-swatch="hollow"] { border: 1px solid var(--color-soft); }
 .button {
   position: relative;
   width: 64px;
   height: 20px;
-  border-radius: 10px;
-  background: #f3f3f3;
+  border-radius: var(--aspen-radius-pill);
+  background: var(--color-ink);
 }
 /* the button's label, as a bar */
 .button::after {
@@ -185,16 +171,15 @@
   left: 20px;
   width: 24px;
   height: 2px;
-  background: #0f0f0f;
+  background: var(--color-on-action);
 }
 /* The input: a raised plane, no edge, its caret in ink */
 .input {
   position: relative;
   width: 96px;
   height: 20px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
-  background: var(--raised, #1c1c1c);
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-well);
 }
 /* the input's caret */
 .input::after {
@@ -204,33 +189,27 @@
   bottom: 3.5px;
   left: 7px;
   width: 1px;
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 
 /* ── The cycle slab ── */
 .cycle {
   display: grid;
   align-items: center;
-  gap: 24px;
-  margin-top: 16px;
-  padding: 24px 20px;
-}
-@media (min-width: 640px) {
-  .cycle {
-    margin-top: 24px;
-    padding: 40px;
-  }
+  gap: var(--space-grid);
+  margin-top: var(--space-grid);
+  padding: var(--space-card);
 }
 @media (min-width: 768px) {
   .cycle {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: 40px;
+    column-gap: var(--space-column);
   }
 }
 /* S6 */
 .cycleLabel {
-  color: #8c8c8c;
-  font-size: 15px;
+  color: var(--color-mute);
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -241,11 +220,11 @@
 /* S2 */
 .cycleValue {
   margin-top: 8px;
-  color: #f3f3f3;
-  font-size: clamp(44px, 3vw + 20px, 64px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  font-size: var(--type-section);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -262,14 +241,29 @@
 }
 /* S6 */
 .barLabel {
-  color: #f3f3f3;
-  font-size: 15px;
+  color: var(--color-ink);
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.5;
 }
 .barLabel:lang(zh) {
   line-height: 1.65;
   word-break: keep-all;
+}
+@media (max-width: 699px) {
+  .head,
+  .checkLabel,
+  .codes :global(.chip),
+  .cycleLabel,
+  .barLabel { font-size: var(--type-body); }
+  .drawing {
+    height: auto;
+    min-height: 120px;
+  }
+  .barRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 .track {
   position: relative;
@@ -283,12 +277,12 @@
 }
 .barBefore {
   width: 100%;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 /* The figure's one focus */
 .barAfter {
   width: calc(var(--w) * 100%);
-  background: var(--accent, #f3f3f3);
+  background: var(--accent, var(--color-ink));
 }
 /* What the SOP cut: a faint raised plane where the old cycle ran on */
 .barCut {
@@ -297,7 +291,7 @@
   bottom: 0;
   left: calc(var(--w) * 100%);
   right: 0;
-  background: var(--raised, #1c1c1c);
+  background: var(--color-well);
 }
 
 /* ── Entrance: each sheet's marks fade in reading order, 60ms apart from

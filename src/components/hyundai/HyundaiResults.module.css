@@ -1,7 +1,7 @@
 /* Confidence metric results (boards 32, 30): one split card on the
    global sheet stack. The chart on the sheet, the selected participant's
    arithmetic on the slab; no edge round the card or between its halves,
-   no rule between the slab's blocks; G2 corners on the card's outside.
+   no rule between the slab's blocks.
    Value-true bars on one 0–70 axis (the gridlines are data), square ends,
    flat fills: White UI grey-2, Blue UI grey-1, Green UI ink. A pointer
    lifts a row onto a faint plane; the selected participant's label sits
@@ -15,8 +15,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--slab);
 }
 @container (min-width: 1000px) {
@@ -24,18 +23,14 @@
 }
 .sheet {
   min-width: 0;
-  padding: 24px 20px 20px;
+  padding: var(--space-card);
   background: var(--sheet);
 }
 .slab {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 20px 28px;
-}
-@media (min-width: 640px) {
-  .sheet { padding: 40px 40px 32px; }
-  .slab { padding: 40px; }
+  padding: var(--space-card);
 }
 
 /* ── Head: title and legend; the view switch ── */
@@ -59,7 +54,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
 .key {
   flex: none;
@@ -139,8 +134,7 @@
   width: 100%;
   padding: 20px 0;
   border: 0;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: none;
   color: inherit;
   font: inherit;
@@ -155,9 +149,8 @@
   content: "";
   position: absolute;
   inset: 2px -10px;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-surface-hover);
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
   pointer-events: none;
@@ -165,6 +158,7 @@
 @media (hover: hover) {
   .row:not([data-static]):hover::after { opacity: 1; }
 }
+.row:not([data-static]):focus-visible::after { opacity: 1; }
 .row:focus-visible { outline-offset: -1px; }
 .row:active { transform: none; }
 
@@ -181,16 +175,15 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--r-tag, 10px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   /* on the card's ground tone, so the chosen label sits on the surface */
-  background: #1c1c1c;
+  background: var(--color-selected);
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
 }
-.row[aria-checked="true"] .rowLabel { color: #f3f3f3; }
+.row[aria-checked="true"] .rowLabel { color: var(--color-ink); }
 .row[aria-checked="true"] .rowLabel::before { opacity: 1; }
-.row[data-static] .rowLabel { color: #8c8c8c; }
+.row[data-static] .rowLabel { color: var(--color-mute); }
 
 .bars {
   position: relative;
@@ -247,7 +240,7 @@
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  color: #f3f3f3;
+  color: var(--color-ink);
   line-height: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -258,16 +251,17 @@
   background-color: var(--sheet);
   transition: background-color var(--t-1) var(--ease-arrive);
 }
-/* under a row's hover plane the value's knock-out takes the plane's tone */
+/* The value's background matches the row's highlight. */
+.row:not([data-static]):focus-visible .val { background-color: var(--color-surface-hover); }
 @media (hover: hover) {
   .row:not([data-static]):hover .val {
-    background-color: #1c1c1c;
+    background-color: var(--color-surface-hover);
   }
 }
-.track[data-ui="green"] .val { color: #f3f3f3; }
+.track[data-ui="green"] .val { color: var(--color-ink); }
 .none {
   left: 8px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 /* By task: Green UI's mean, ruled across the three tasks */
@@ -346,7 +340,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
 .tasks {
   display: flex;
@@ -361,29 +355,29 @@
 }
 .taskVal {
   margin: 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
-.taskVal[data-none] { color: #8c8c8c; }
+.taskVal[data-none] { color: var(--color-mute); }
 .eq {
   margin: 8px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
   font-variant-numeric: tabular-nums;
 }
 .eqSum { white-space: nowrap; }
 .eqRes {
-  color: #f3f3f3;
-  font-weight: 500;
+  color: var(--color-ink);
+  font-weight: 700;
   white-space: nowrap;
 }
 .note {
   margin: 24px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 .shown {
   margin: 20px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 @container (min-width: 1000px) {
   .note { margin-top: auto; padding-top: 24px; }

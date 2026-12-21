@@ -40,14 +40,14 @@
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
-  transition: transform var(--t-1, 160ms) var(--ease-arrive);
+  transition: transform var(--motion-feedback);
 }
-.tab:active { transform: translateY(1px); }
+.tab:active { transform: translateY(2px); }
 /* The words fade, not the tab, so the underline filling under the next
    tab reads at full strength */
 .tabLabel {
   color: var(--color-mute);
-  transition: color var(--t-1, 160ms) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 @media (hover: hover) {
   .tab:hover .tabLabel { color: var(--color-ink); }
@@ -69,10 +69,10 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: #f3f3f3;
+  background: var(--color-ink);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--t-2, 360ms) var(--ease-arrive);
+  transition: transform var(--motion-switch);
 }
 .tab[data-on="true"] .fill { transform: none; }
 .sheet[data-auto="true"] .fill[data-k="1"] {
@@ -95,7 +95,7 @@
 .panes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--space-grid);
 }
 .proofStack { order: -1; }
 @media (min-width: 1024px) {
@@ -114,29 +114,22 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: 40px 20px;
+  padding: var(--space-card);
 }
-@media (min-width: 640px) { .proof.proof { padding: 40px 32px; } }
-@media (min-width: 1024px) { .proof.proof { padding: 40px; } }
 
-/* The template: Geist Mono 15px on a 30px line, in the syntax's own
-   greys. */
+/* Code and line numbers share the same baseline. */
 .code {
-  --syn-ink: #f3f3f3;
-  --syn-mute: #8c8c8c;
-  --syn-soft: #8c8c8c;
+  --syn-ink: var(--color-ink);
+  --syn-mute: var(--color-mute);
   display: grid;
   align-content: center;
   min-width: 0;
   margin: 0;
-  padding: 24px 0;
+  padding-block: var(--space-card);
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 2;
   color: var(--syn-mute);
-}
-@media (min-width: 640px) {
-  .code { padding: 40px 0; }
 }
 .lines { display: block; }
 
@@ -147,10 +140,10 @@
   grid-template-columns: 22px minmax(0, 1fr);
   column-gap: 8px;
   align-items: baseline;
-  padding: 0 20px;
+  padding-inline: var(--space-card);
 }
 @media (min-width: 640px) {
-  .row { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; padding: 0 40px; }
+  .row { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; }
 }
 
 /* The line the data changes: a flat band and a lit number when it falls back */
@@ -159,7 +152,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--tile, #1c1c1c);
+  background: var(--color-well);
   opacity: 0;
   transition: opacity var(--t-2, 360ms) var(--ease-arrive);
 }
@@ -168,7 +161,7 @@
 /* The line numbers rest in the text grey; the focus line's number lights */
 .num {
   color: var(--syn-mute);
-  font-size: 15px;
+  font-size: inherit;
   font-variant-numeric: tabular-nums;
   user-select: none;
   transition: color var(--t-1, 160ms) var(--ease-arrive);
@@ -185,29 +178,34 @@
   word-break: keep-all;
   overflow-wrap: break-word;
 }
-/* Phones: the listing keeps its lines whole and scrolls sideways inside
-   the slab, all lines together, so no brace hangs on a line of its own
-   and the page never scrolls sideways. */
+/* Wrap the template at spaces while keeping one number per source line. */
 @media (max-width: 639px) {
-  .code { overflow-x: auto; overscroll-behavior-x: contain; }
-  .lines { width: max-content; min-width: 100%; }
-  .src {
-    padding-left: 0;
-    text-indent: 0;
-    white-space: pre;
+  .code { grid-template-columns: minmax(0, 1fr); }
+  .src { padding-inline: 0; text-indent: 0; }
+  .row[data-focus="true"] .src { padding-right: 14px; }
+  .src [data-k="miss"] { display: inline-block; }
+}
+
+/* Break the featured expression after its pipe so the highlighted
+   fallback and closing braces stay visible without a sideways scroll.
+   The tag and its leader need 42px above the token in the missing state. */
+@media (max-width: 439px) {
+  .row[data-focus="true"] .src > [data-k="o"]::after {
+    content: "";
+    display: block;
+    height: 42px;
   }
 }
 
-/* Grey-tone syntax: delimiters and markup recede, names and values come
-   forward, prose sits between. */
+/* Reserve full ink for values and string literals. */
 .src [data-k="d"],
 .src [data-k="o"],
-.src [data-k="h"] { color: var(--syn-soft); }
+.src [data-k="h"],
 .src [data-k="k"],
 .src [data-k="t"],
 .src [data-k="f"] { color: var(--syn-mute); }
-.src [data-k="v"] { color: var(--syn-ink); }
-.src [data-k="s"] { color: #f3f3f3; }
+.src [data-k="v"],
+.src [data-k="s"] { color: var(--syn-ink); }
 
 /* The variable that went missing steps back under a wavy rule: it dims,
    and a copy of the name, drawn as only its underline, fades in over it. */
@@ -265,10 +263,9 @@
   top: 0;
   left: -4px;
   padding: 0 4px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--accent);
-  color: #0f0f0f;
+  color: var(--color-on-action);
   white-space: pre;
   opacity: 0;
   pointer-events: none;
@@ -294,9 +291,9 @@
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
 }
 .ring { z-index: -1; }
-.hex { fill: var(--raised, #1c1c1c); }
+.hex { fill: var(--color-well); }
 .leader {
-  stroke: var(--grey-1, #8c8c8c);
+  stroke: var(--grey-1);
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
@@ -306,7 +303,7 @@
 .sheet .tag {
   position: absolute;
   left: 50%;
-  background: var(--tile, #1c1c1c);
+  background: var(--tile);
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -491,6 +488,17 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+@media (max-width: 639px) {
+  .tabLabel,
+  .iata,
+  .button,
+  .caption { font-size: var(--type-body); }
+  .mail { padding-inline: var(--space-card); }
+  /* Keep the animated city underline clear of the next line. */
+  .headline { line-height: 1.4; }
+  .button { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* Reduced motion: nothing slides or rises and nothing plays by itself;

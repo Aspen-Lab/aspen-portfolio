@@ -5,8 +5,6 @@ import { projects } from "@/lib/work";
 import { CatalogueIndex, type CatalogueRow } from "./CatalogueIndex";
 import { Reveal } from "./Reveal";
 
-/* Map the selected works to their catalogue entries. */
-
 /** "Axel — design to frontend PRs" → ["Axel", "design to frontend PRs"].
     The first dash (or comma) in a title splits name from subtitle. */
 function splitTitle(title: string): [string, string | null] {
@@ -17,31 +15,22 @@ function splitTitle(title: string): [string, string | null] {
 export function SelectedWork() {
   const t = useTranslations("SelectedWork");
 
-  const rows: CatalogueRow[] = projects.map((p, i) => {
-    const [name] = splitTitle(t(`projects.${p.slug}.title`));
-    const summary = t(`projects.${p.slug}.summary`);
+  const rows: CatalogueRow[] = projects.map((p) => {
+    const [name, sub] = splitTitle(t(`projects.${p.slug}.title`));
+    const role = t(`projects.${p.slug}.role`);
+    const category = t(`projects.${p.slug}.category`);
+    const when = p.status === "coming-soon"
+      ? t("inProgress")
+      : p.year === "Now" ? t("ongoing") : p.year;
     return {
       key: p.slug,
       href: `/work/${p.slug}`,
       name,
-      summary: summary.match(/^.*?(?:[。！？]|[.!?](?=\s|$))/)?.[0] ?? summary,
-      cover: p.cover
-        ? {
-            src: p.cover,
-            width: p.coverWidth ?? 1600,
-            height: p.coverHeight ?? 1000,
-            fit: p.slug === "cone" ? "contain" : p.coverFit,
-            position: p.coverPosition,
-            bg: p.slug === "cone" ? "#fff" : p.coverBg,
-            alt: p.title,
-            priority: i === 0,
-            ...(p.slug === "hyundai" ? {
-              src: "/work/hyundai/40-87uEUPs8PzUhntr9n1wPYjuPUQ.jpg",
-              video: "/work/hyundai/40-87uEUPs8PzUhntr9n1wPYjuPUQ.mp4",
-              bg: "#080a0b",
-            } : {}),
-          }
-        : undefined,
+      sub,
+      role,
+      category,
+      when,
+      coverLine: t(`projects.${p.slug}.coverLine`),
     };
   });
 

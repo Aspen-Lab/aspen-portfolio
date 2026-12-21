@@ -8,19 +8,19 @@ type Copy = {
 
 // Key copy by discipline so display order never changes its meaning.
 export const STACK_CN: Record<StackIcon, Copy> = {
-  design: { label: "设计", note: "每个项目开始的地方，Figma 是我的工作台。" },
-  frontend: { label: "前端 · 日常主力", note: "helloaxel.com、Lumen、这个作品集与 Pado。", linkLabel: "看 Lumen" },
+  design: { label: "设计", note: "我在 Figma 里推敲字形和布局，再用原型验证交互。" },
+  frontend: { label: "前端", note: "helloaxel.com、Lumen、Pado 和这个作品集都用了这套技术栈。", linkLabel: "看 Lumen" },
   email: { label: "邮件工程", note: "Axel 的 79 个交易类邮件模板，从入门引导到取消服务。" },
   backend: { label: "后端与数据", note: "Peer 开源论文晨报与 Pado。", linkLabel: "看 Peer" },
-  ai: { label: "AI · 三层架构", note: "按任务匹配规则、本地模型与云端模型。", linkLabel: "Peer 管线" },
+  ai: { label: "AI", note: "Peer 按任务选择规则、本地模型或云端模型。", linkLabel: "查看 Peer" },
   game: { label: "游戏", note: "和 Skyler 一起制作 2D Metroidvania，每天投入 1–2 小时。" },
-  tooling: { label: "工具链", note: "项目上下文、MCP 连接与可评审的 Vercel 预览。" },
+  tooling: { label: "工具链", note: "我通过 MCP 连接 Figma、Unity 和 Customer.io，再用 Vercel 预览和团队一起评审。" },
 };
 
 export const TOOL_ROLES: Record<StackIcon, { en: string[]; cn: string[] }> = {
   design: {
-    en: ["Interfaces, prototypes & shared context", "Interactive websites", "3D form & material studies", "Visual assets & finishing"],
-    cn: ["界面、原型与共享设计上下文", "交互网站", "三维形态与材质研究", "视觉素材与后期"],
+    en: ["UI, prototypes & design context", "Interactive websites", "3D form & material studies", "Visual assets & finishing"],
+    cn: ["界面、原型与设计上下文", "交互网站", "三维形态与材质研究", "视觉素材与后期"],
   },
   frontend: {
     en: ["Routes, rendering & page structure", "Typed, reusable UI", "Responsive styling", "Interaction & transitions", "Code highlighting & interface icons"],

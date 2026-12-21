@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/Icon";
 import styles from "./IconList.module.css";
 
 /* A short list set as a ledger on space (Kenya Hara's planes, not frames):
@@ -100,7 +100,7 @@ function Entry({
         <div aria-hidden className={styles.head}>
           {item.icon && (
             <span className={styles.icon}>
-              <Icon name={item.icon} size={15} strokeWidth={1.4} />
+              <Icon name={item.icon} size="control" />
             </span>
           )}
         </div>
@@ -163,7 +163,7 @@ function Tile({ item, index, joined }: { item: Item; index: number; joined: bool
     <li className={`tile ${styles.tile}`} style={{ ["--i" as string]: index }}>
       {item.icon && (
         <span aria-hidden className={styles.tileIcon}>
-          <Icon name={item.icon} size={20} strokeWidth={1.5} />
+          <Icon name={item.icon} size="control" />
         </span>
       )}
       <p className={`t-subhead ${styles.tileTitle}`}>{item.label}</p>

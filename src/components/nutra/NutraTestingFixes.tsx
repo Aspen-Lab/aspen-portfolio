@@ -15,7 +15,8 @@ import {
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
-import { NUTRA, nutraFont } from "./product";
+import { Icon } from "@/components/Icon";
+import { NUTRA, NUTRA_TEXT_VARS, nutraFont } from "./product";
 import { Seg } from "./Seg";
 import styles from "./NutraTestingFixes.module.css";
 
@@ -401,6 +402,7 @@ function SilDetail() {
    steps' greys (sheet, row highlight, tip, switch, inputs, button) are
    sampled from the hero video's goal-setting screens. */
 const APP = {
+  ...NUTRA_TEXT_VARS,
   "--n-orange": NUTRA.orange,
   "--n-green": NUTRA.green,
   "--n-bg": NUTRA.bg,
@@ -414,8 +416,7 @@ const APP = {
   "--n-field-edge": "#4c4c4c",
   "--n-button": "#3c3c3c",
   "--n-rail": "#999a9a",
-  "--n-text-2": "#b3b3b3",
-  "--n-text-3": "#8e8e8e",
+  "--n-mark": NUTRA.grey500,
 } as CSSProperties;
 
 function Status() {
@@ -750,9 +751,7 @@ function Split({ t, before, after, pair }: { t: Copy; before: ReactNode; after: 
           {before}
         </section>
         <span aria-hidden className={styles.seam}>
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5" />
-          </svg>
+          <Icon name="arrow-right" size="compact" />
         </span>
         <section className={styles.half} data-side="after" aria-label={t.after}>
           <p className={`t-label ${styles.head}`}>{t.after}</p>

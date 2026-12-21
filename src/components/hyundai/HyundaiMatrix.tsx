@@ -8,7 +8,7 @@ import { roveFocus, roveKeys } from "@/components/nutra/rove";
 import { BOARD21, hmiFont } from "./product";
 import { EgoCar, HmiIcon, SpeedSign } from "./icons";
 import { SceneView } from "./cluster/Cluster";
-import { ClusterStage } from "./cluster/Stage";
+import { ClusterStage, usePhoneLayout } from "./cluster/Stage";
 import { withGap, type ClusterState, type Scene } from "./cluster/states";
 import styles from "./HyundaiMatrix.module.css";
 
@@ -240,6 +240,35 @@ function HaloScene({ glow }: { glow: boolean }) {
 }
 
 function CellRender({ cell, v, label }: { cell: Exclude<Cell, { kind: "none" }>; v: number; label: string }) {
+  const phone = usePhoneLayout();
+  const scene = cell.kind === "scene" ? (
+    <SceneView scene={cell.scene(v)} palette="board21" box={{ w: CELL.w, h: CELL.sceneH }} />
+  ) : cell.kind === "halo" ? <HaloScene glow={cell.glow} /> : null;
+
+  // Keep labels in CSS pixels on phones. Only the illustration scales with the column.
+  if (phone) {
+    const speed = cell.kind === "halo" ? undefined : cell.speed;
+    const mark = cell.chip.mark;
+    return (
+      <div className={styles.phoneCell} role="img" aria-label={label}>
+        <div className={styles.phoneChip} style={{ background: BOARD21.chip, color: BLUE }}>
+          <SpeedSign limit={cell.chip.limit} size={20} compact />
+          {mark === "hda" ? "HDA" : mark && <HmiIcon k={mark} tone="green" palette="board21" size={22} />}
+        </div>
+        {speed && (
+          <span className={styles.setSpeed} style={{ color: speed === "blue" ? BLUE : "#f3f3f3" }}>
+            55 mph
+          </span>
+        )}
+        {scene && (
+          <ClusterStage designW={CELL.w} designH={CELL.sceneH} display={false} mobileWindow={170}>
+            {scene}
+          </ClusterStage>
+        )}
+      </div>
+    );
+  }
+
   let body: ReactNode = null;
   if (cell.kind === "speed") {
     body = (
@@ -256,24 +285,16 @@ function CellRender({ cell, v, label }: { cell: Exclude<Cell, { kind: "none" }>;
         <ChipMark chip={cell.chip} y={high ? 5 : 8} />
         {high ? <SetSpeed tone={high} y={30} /> : null}
         <div className={styles.abs} style={{ left: 0, top: CELL.sceneY + (high ? 9 : 0) }}>
-          {cell.kind === "scene" ? (
-            <SceneView scene={cell.scene(v)} palette="board21" box={{ w: CELL.w, h: CELL.sceneH }} />
-          ) : (
-            <HaloScene glow={cell.glow} />
-          )}
+          {scene}
         </div>
       </>
     );
   }
   return (
-    // On a phone a cell is a third of the width: a window on the middle 170
-    // design px, where the chip and the scene are
     <ClusterStage
       designW={CELL.w}
       designH={CELL.h}
       display={false}
-      mobileWindow={170}
-      cx={CELL.w / 2}
       label={label}
       className={styles.stage}
     >

@@ -3,20 +3,13 @@
    averaging node, then a 0–1 number line with three filled square marks.
    The accent fills one: the overall R. Planes, not frames: no rule under
    the title, no edge on the node, no outlined mark; G2 corners on the
-   chips and the node. No band, no gradient. Type from the ramp; in the maths the variables are the site's
-   serif italic at 15px, their subscripts the sans at 12px. */
+   chips and the node. No band, no gradient. Mathematical variables use italics. */
 .root {
   margin: 0;
 }
 
 .sheet.sheet {
-  padding: 20px 16px 24px;
-}
-@media (min-width: 640px) {
-  .sheet.sheet { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .sheet.sheet { padding: 36px 40px 40px; }
+  padding: var(--space-card);
 }
 
 /* ── Title row ── */
@@ -39,7 +32,7 @@
 }
 .titleSub {
   margin: 6px 0 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 .titleChip { flex: none; }
@@ -105,20 +98,18 @@
   min-width: 0;
   text-wrap: pretty;
 }
-.measure .r { color: #8c8c8c; }
+.measure .r { color: var(--color-mute); }
 
-/* r with its subscript: the variable in the serif italic at 20px, its
-   measure in the sans at 15px (nothing under 15px), dropped a little
-   below the baseline: the subscript's capitals stand as tall as the r */
+/* Keep the measure below the italic variable's baseline. */
 .r {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1;
   white-space: nowrap;
 }
 .v {
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: var(--type-title);
   font-style: italic;
   font-weight: 400;
 }
@@ -126,7 +117,7 @@
   position: relative;
   top: 0.22em;
   margin-left: 1px;
-  font-size: 15px;
+  font-size: var(--type-detail);
 }
 
 /* 2. The connectors and the averaging node */
@@ -167,7 +158,7 @@
 }
 .node {
   padding: 14px 16px;
-  border-radius: var(--r-raised, 16px);
+  border-radius: 16px;
   corner-shape: squircle;
   background: var(--raised, #1c1c1c);
 }
@@ -179,12 +170,12 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1;
 }
-.eq { color: #8c8c8c; }
+.eq { color: var(--color-mute); }
 .frac {
   display: inline-grid;
   justify-items: center;
@@ -201,7 +192,7 @@
 }
 .plus {
   margin: 0 0.3em;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .den { padding-top: 8px; }
 /* A phone: the sum closes up round its pluses so the fraction (its
@@ -315,7 +306,7 @@
 .pLabel[data-p="3"] {
   left: calc(var(--x) * 100% + 20px);
 }
-.pValue { color: #f3f3f3; }
+.pValue { color: var(--color-ink); }
 .pName {
   white-space: nowrap;
 }

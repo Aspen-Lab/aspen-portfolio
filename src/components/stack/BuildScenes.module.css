@@ -1,34 +1,28 @@
-.scene { display: block; width: 100%; height: auto; overflow: visible; color: #f3f3f3; font-family: var(--font-sans); }
-/* Two greys and planes, as on the rest of the site (Aspen: 「灰色永远不超过
-   2」, 「线框我们用面」): panels are surface-grey planes with no outline, a
-   rule inside one is cut in the ground tone, quiet words and marks are the
-   text grey, the rest ink. The rendered results (the card, the email) sit
-   on white like the contact letter. The scene draws at 1:1
-   (TechStack.module.css keeps it 640 wide), so these are rendered sizes:
-   15px and up. Code and file names in mono, notes and names in the text
-   face. */
-.surface { fill: #1c1c1c; }
-.rule { fill: none; stroke: #0f0f0f; stroke-width: 1; }
-.glyph { fill: none; stroke: #8c8c8c; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.connection { stroke: #1c1c1c; stroke-width: 1.5; }
-.packet { stroke: #f3f3f3; stroke-width: 1.5; stroke-dasharray: 16 120; stroke-dashoffset: -100; opacity: 0; }
-.filename { font: 15px var(--font-mono); fill: #8c8c8c; }
-.name { font: 15px var(--font-sans); fill: #f3f3f3; }
-.micro { font: 15px var(--font-sans); fill: #8c8c8c; }
-.code { font: 15px var(--font-mono); fill: #8c8c8c; }
-.codeBright { font: 15px var(--font-mono); fill: #f3f3f3; }
-.lineNumber { font: 15px var(--font-mono); fill: #8c8c8c; text-anchor: middle; }
-.dimFill { fill: #8c8c8c; }
-.placeholder { stroke: #8c8c8c; stroke-width: 2; }
-.placeholderQuiet { stroke: #0f0f0f; stroke-width: 2; }
-.serif { font: 25px var(--font-newsreader), Georgia, serif; letter-spacing: -.4px; fill: #f3f3f3; }
-.buttonText { font: 15px var(--font-sans); fill: #0f0f0f; }
-.paperMicro { font: 15px var(--font-sans); fill: #8c8c8c; }
-.emailGreeting { font: 17px var(--font-newsreader), Georgia, serif; letter-spacing: -.4px; fill: #0f0f0f; }
-.emailButton { font: 15px var(--font-sans); fill: #f3f3f3; }
-.stageCheck { fill: none; stroke: #8c8c8c; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 15; stroke-dashoffset: 0; }
-/* The line the preview comes from: a band in the ground tone */
-.codeHighlight, .templateHighlight { fill: #0f0f0f; }
+.scene { display: block; width: 100%; height: auto; overflow: visible; color: var(--color-ink); font-family: var(--font-sans); }
+/* The illustrated tool panels sit above the demo well. White paper in
+   the email preview keeps its own palette. */
+.surface { fill: var(--color-cream); stroke: var(--color-line); }
+.rule { fill: none; stroke: var(--color-line); stroke-width: 1; }
+.glyph { fill: none; stroke: var(--color-soft); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.connection { stroke: var(--grey-3); stroke-width: 1.5; }
+.packet { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 16 120; stroke-dashoffset: -100; opacity: 0; }
+.filename { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); }
+.name { font-size: var(--type-detail); fill: var(--color-ink); }
+.micro { font-size: var(--type-detail); fill: var(--color-mute); }
+.code { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); }
+.codeBright { font: var(--type-detail) var(--font-mono); fill: var(--color-ink); }
+.lineNumber { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); text-anchor: middle; }
+.dimFill { fill: var(--color-soft); }
+.placeholder { stroke: var(--color-soft); stroke-width: 2; }
+.placeholderQuiet { stroke: var(--color-on-action); stroke-width: 2; }
+.previewHeading { font-size: var(--type-title); font-weight: 700; letter-spacing: var(--tracking-heading); fill: var(--color-ink); }
+.buttonText { font-size: var(--type-detail); fill: var(--color-on-action); }
+.paperMicro { font-size: var(--type-detail); fill: var(--color-on-action-muted); }
+.emailGreeting { font-size: var(--type-body); fill: var(--color-on-action); }
+.emailButton { font-size: var(--type-detail); fill: var(--color-ink); }
+.stageCheck { fill: none; stroke: var(--color-soft); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 15; stroke-dashoffset: 0; }
+/* Lift the highlighted line above the code panel. */
+.codeHighlight, .templateHighlight { fill: var(--color-raised); }
 
 .scene[data-playing="true"] .input { animation: settle 360ms cubic-bezier(.2,.8,.2,1) both; }
 .scene[data-playing="true"] .packet { animation: transmit 550ms var(--delay, 0ms) ease-in-out both; }

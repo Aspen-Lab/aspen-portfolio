@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { DESIGN } from "../product";
 import s from "./stage.module.css";
+
+const PHONE = "(max-width: 639px)";
+const subscribePhone = (notify: () => void) => {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+
+// Use the same breakpoint as the stage for SVGs that must reflow their geometry.
+export function usePhoneLayout() {
+  return useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
+}
 
 /* ClusterStage: the window a cluster render is seen through. It scales a
    design canvas (1920 × 720 by default, absolutely laid out in design px)
@@ -55,7 +67,7 @@ export function ClusterStage({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const narrow = window.matchMedia("(max-width: 639px)");
+    const narrow = window.matchMedia(PHONE);
     const write = () => {
       const w = el.clientWidth;
       const scale = w / (mobileWindow && narrow.matches ? mobileWindow : designW);

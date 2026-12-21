@@ -1,0 +1,89 @@
+.search {
+  --night: #0c0c0d;
+  --frame-ink: #d4d4d4;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 110%, #443939 0%, #161516 51%, var(--night) 85%);
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  mask-image: linear-gradient(transparent 6%, #000 18%);
+}
+.ticket {
+  position: relative;
+  width: 62%;
+  margin-top: 3cqw;
+  padding: 3.1cqw 3.6cqw;
+  border-radius: 3.5cqw;
+  background: linear-gradient(130deg, #29292a, #19191a 75%);
+  box-shadow: inset 0 .15cqw .25cqw #ffffff36, inset 0 0 0 .12cqw #ffffff14,
+    0 2.2cqw 4cqw #0006, 0 .4cqw 1cqw #0004;
+  font: 400 2.2cqw/1.2 var(--font-sans);
+}
+.head, .fare, .fare strong {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+.head { font-weight: 700; }
+.head span { color: #ccc; font-weight: 400; }
+.head svg, .fare svg { width: 2.7cqw; height: 2.7cqw; }
+.route {
+  margin: 2.2cqw 0 2.8cqw;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: center;
+  row-gap: .8cqw;
+  color: #d6d6d6;
+}
+.route b { font-size: 6.8cqw; color: #fff; letter-spacing: -.035em; line-height: 1.05; }
+.route :is(b:first-child, span:nth-child(4)) { text-align: left; }
+.route :is(b:nth-child(3), span:last-child) { text-align: right; }
+.path { position: relative; margin-inline: 2.6cqw; color: #aaa; }
+.path svg:first-child { width: 100%; }
+.path svg:last-child {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: 45deg;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  padding: .55cqw;
+  color: white;
+  fill: currentColor;
+  background: #222223;
+  border-radius: 50%;
+}
+.fare { border-top: .15cqw dashed #ffffff36; padding-top: 2.45cqw; }
+.fare b { font-size: 4.7cqw; letter-spacing: -.04em; }
+.fare s { color: #bdbdbd; }
+.fare span {
+  font-weight: 700;
+  font-size: 2cqw;
+  color: #62e5b0;
+  background: #13382d;
+  padding: .55cqw 1cqw;
+  border-radius: .95cqw;
+}
+.fare strong {
+  margin-left: auto;
+  border-radius: 10cqw;
+  background: white;
+  color: #151515;
+  padding: 1.5cqw 2.9cqw;
+  font-size: 2.45cqw;
+}
+@container (width < 500px) {
+  .ticket { width: 76%; margin-top: 6cqw; font-size: 3.35cqw; padding: 3.4cqw 4.4cqw; }
+  .sky { scale: 1 1.14; transform-origin: bottom; }
+  .route b { font-size: 8cqw; }
+  .fare b { font-size: 5.8cqw; }
+  .fare span { font-size: 3cqw; }
+  .fare strong { font-size: 3.45cqw; }
+}

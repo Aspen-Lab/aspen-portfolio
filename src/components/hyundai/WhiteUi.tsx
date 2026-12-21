@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { usePhoneLayout } from "./cluster/Stage";
 import { DESIGN, hmiFont } from "./product";
 import { LaneChangeIcon, LaneIcon, SpeedSign, SteeringIcon } from "./icons";
 
@@ -24,10 +25,9 @@ import { LaneChangeIcon, LaneIcon, SpeedSign, SteeringIcon } from "./icons";
 const C = {
   bg: "#101010",
   green: "#27DA5B",
-  navInk: "#185B36",
   icon: "#6B6B6B",
-  gear: "#626262",
-  gearSm: "#727573",
+  gear: "#ADADAD",
+  gearSm: "#8C8C8C",
   hdaCar: "#5D5D5D",
   white: "#FFFFFF",
   mark: "#D9D9D9",
@@ -102,6 +102,7 @@ const ROOT: CSSProperties = {
 };
 
 export function WhiteUi() {
+  const phone = usePhoneLayout();
   return (
     <div className={hmiFont.className} style={ROOT} lang="en" aria-hidden>
       <svg
@@ -155,20 +156,20 @@ export function WhiteUi() {
 
           {/* ── the top row ── */}
           <g transform="translate(523 29)">
-            <SpeedSign limit={40} size={116} />
+            <SpeedSign limit={40} size={116} compact={phone} />
           </g>
           {/* the gear stack: D large, N, P, R small */}
           <g textAnchor="middle">
             <text x={705} y={78} fontSize={60} fontWeight={600} fill={C.gear}>
               D
             </text>
-            <text x={698} y={125} fontSize={30} fontWeight={500} fill={C.gearSm}>
+            <text x={698} y={125} fontSize={phone ? 42 : 30} fontWeight={500} fill={C.gearSm}>
               N
             </text>
             <text x={744} y={125} fontSize={41} fontWeight={600} fill={C.gear}>
               P
             </text>
-            <text x={698} y={175} fontSize={30} fontWeight={500} fill={C.gearSm}>
+            <text x={698} y={175} fontSize={phone ? 42 : 30} fontWeight={500} fill={C.gearSm}>
               R
             </text>
           </g>
@@ -178,12 +179,12 @@ export function WhiteUi() {
           <rect x={1011} y={120} width={8} height={16} rx={3.5} fill={C.hdaCar} />
           <rect x={1025} y={123} width={7} height={10} rx={3} fill={C.hdaCar} />
           <SideCar x={1053} y={111} />
-          <text x={1049} y={106} fontSize={36} fontWeight={600} fill={C.green} textAnchor="middle">
+          <text x={1049} y={106} fontSize={phone ? 50 : 36} fontWeight={600} fill={C.green} textAnchor="middle">
             HDA
           </text>
           {/* NAV over MPH */}
-          <rect x={1284} y={71} width={85} height={29} rx={2} fill={C.green} />
-          <text x={1326.5} y={95} fontSize={25} fontWeight={500} fill={C.navInk} textAnchor="middle">
+          <rect x={phone ? 1267 : 1284} y={phone ? 42 : 71} width={phone ? 119 : 85} height={phone ? 54 : 29} rx={2} fill={C.green} />
+          <text x={1326.5} y={phone ? 84 : 95} fontSize={phone ? 44 : 25} fontWeight={500} fill={C.bg} textAnchor="middle">
             NAV
           </text>
           <text x={1327} y={141} fontSize={49} fontWeight={600} fill={C.white} textAnchor="middle">

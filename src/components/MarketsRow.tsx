@@ -37,8 +37,8 @@ type Props = {
    and labels are type and boxes laid over the drawing, so they keep their
    pixel size at any width. The hub's label sits under the ring, where
    no spoke passes. Pointing at a market (a real pointer only)
-   draws its spoke in ink and fades the other markets: a DOM write,
-   opacity only, nothing mounts. Once in view the ring and hub fade in,
+   draws its spoke in ink and mutes the other markets. Nothing mounts.
+   Once in view the ring and hub fade in,
    the spokes run out from the hub, then the points and labels. Phones
    keep a strip of the field as a picture and list the markets as rows
    under it. Reduced motion: everything drawn from the first paint. */

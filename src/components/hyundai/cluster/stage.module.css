@@ -59,8 +59,7 @@
   /* a phone's window crops the display: the crop is the site's, so it
      takes the raised corner */
   .stage[data-window][data-display] {
-    border-radius: var(--r-raised, 16px);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-small);
   }
   .stage[data-window] .pan {
     transform: translateX(calc(var(--pan) * 1px));

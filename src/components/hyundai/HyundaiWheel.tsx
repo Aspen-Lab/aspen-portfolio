@@ -2,8 +2,10 @@
 
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { useInView } from "motion/react";
+import { usePhoneLayout } from "./cluster/Stage";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import { Seg } from "@/components/nutra/Seg";
 import { hmiFont } from "./product";
 import styles from "./HyundaiWheel.module.css";
@@ -30,16 +32,6 @@ import styles from "./HyundaiWheel.module.css";
    ↷ step 30°. Entrance once on view: the rim turns from −20° to rest.
    Reduced motion: no entrance turn and no tween; the wheel follows the
    input directly. */
-
-/* ↶ / ↷: an arc over the top, its head on the side it turns to */
-function TurnIcon({ dir }: { dir: -1 | 1 }) {
-  return (
-    <svg viewBox="0 0 18 18" width={18} height={18} aria-hidden focusable="false" style={dir > 0 ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M14.5 12A5.5 5.5 0 0 0 3.5 12" fill="none" stroke="currentColor" strokeWidth={1.2} />
-      <path d="M1 11.2H6L3.5 14.8Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 /* A line of the list: plain runs and { k } key phrases, set in ink */
 type Item = (string | { k: string })[];
@@ -156,6 +148,7 @@ function Airbag() {
 /* The screen (board 44): black, its ends gauge arcs; speed | the car
    between dashed lane lines under the limit sign | range and battery */
 function Screen() {
+  const phone = usePhoneLayout();
   const { x, y, w, h } = SCREEN;
   const r = h / 2;
   return (
@@ -170,10 +163,10 @@ function Screen() {
         <path d={`M261 ${y + 3}V${y + h - 3}`} />
       </g>
       {/* speed */}
-      <text x={203} y={159} textAnchor="end" fontSize={21} fontWeight={400} fill="#FCFBFB" letterSpacing={-0.3}>
+      <text x={phone ? 195 : 203} y={phone ? 151 : 159} textAnchor={phone ? "middle" : "end"} fontSize={phone ? 26 : 21} fontWeight={400} fill="#FCFBFB" letterSpacing={-0.3}>
         72
       </text>
-      <text x={205.5} y={159} fontSize={6} fontWeight={500} fill="#A3A2A2">
+      <text x={phone ? 195 : 205.5} y={phone ? 168 : 159} textAnchor={phone ? "middle" : "start"} fontSize={phone ? 16 : 6} fontWeight={500} fill="#A3A2A2">
         mph
       </text>
       {/* the limit sign, the car */}
@@ -182,14 +175,14 @@ function Screen() {
       <rect x={233.5} y={160} width={13} height={18} rx={4} fill="#4a4a4e" />
       <rect x={235.5} y={163.5} width={9} height={4} rx={1} fill="#1d1d20" />
       {/* range, battery */}
-      <text x={287} y={154} textAnchor="middle" fontSize={13} fontWeight={400} fill="#FCFBFB">
+      <text x={287} y={phone ? 151 : 154} textAnchor="middle" fontSize={phone ? 23 : 13} fontWeight={400} fill="#FCFBFB">
         392
       </text>
-      <text x={287} y={161} textAnchor="middle" fontSize={5} fontWeight={500} fill="#A3A2A2">
-        mi range
+      <text x={287} y={phone ? 166 : 161} textAnchor="middle" fontSize={phone ? 16 : 5} fontWeight={500} fill="#A3A2A2">
+        {phone ? "mi" : "mi range"}
       </text>
-      <rect x={279} y={168} width={18} height={2} rx={1} fill="#2c2c2c" />
-      <rect x={279} y={168} width={12} height={2} rx={1} fill="#25CB55" />
+      <rect x={279} y={phone ? 171 : 168} width={18} height={2} rx={1} fill="#2c2c2c" />
+      <rect x={279} y={phone ? 171 : 168} width={12} height={2} rx={1} fill="#25CB55" />
     </svg>
   );
 }
@@ -307,11 +300,11 @@ export function HyundaiWheel() {
               <div className={styles.slider}>
                 <button
                   type="button"
-                  className={styles.step}
+                  className={`action-icon ${styles.step}`}
                   aria-label={`${t.turn} −30°`}
                   onClick={() => step(-30)}
                 >
-                  <TurnIcon dir={-1} />
+                  <Icon name="rotate-ccw" size="control" />
                 </button>
                 <span className={styles.track}>
                   <input
@@ -330,11 +323,11 @@ export function HyundaiWheel() {
                 </span>
                 <button
                   type="button"
-                  className={styles.step}
+                  className={`action-icon ${styles.step}`}
                   aria-label={`${t.turn} +30°`}
                   onClick={() => step(30)}
                 >
-                  <TurnIcon dir={1} />
+                  <Icon name="rotate-cw" size="control" />
                 </button>
               </div>
             </div>

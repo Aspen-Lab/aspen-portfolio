@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import styles from "./HyundaiPaired.module.css";
 
 /* The paired design (board 33, and the owner's measures table), as one
@@ -142,10 +143,7 @@ export function HyundaiPaired() {
           </ol>
           <details className={`${styles.more} ${styles.e}`} style={{ "--i": 12 } as CSSProperties}>
             <summary className={`t-label ${styles.moreSum}`}>
-              <span aria-hidden className={styles.plus}>
-                <i />
-                <i />
-              </span>
+              <Icon name="plus" size="compact" className={styles.plus} />
               {say(t.more)}
             </summary>
             <ol className={styles.moreList}>

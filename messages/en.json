@@ -1,6 +1,5 @@
 {
   "Nav": {
-    "building": "Building Axel",
     "available": "Available",
     "work": "Work",
     "about": "About",
@@ -8,12 +7,10 @@
     "contact": "Contact"
   },
   "Hero": {
-    "intro": "Founding Design Engineer at Axel.",
     "eyebrow": "Founding Design Engineer at Axel (YC W19) · Bellevue, WA",
-    "name": "Aspen W.",
-    "motto": "Interaction lets limited attention control ever more complex tools.",
+    "portrait": "ASCII portrait of Aspen",
+    "motto": "<line>Good tools give you</line> <line>more control and</line> <line>demand less attention.</line>",
     "location": "Bellevue, WA",
-    "headlineLine2": "Design ❤️ Engineering",
     "headlineLine3a": "One ",
     "headlineLine3Italic": "leverage",
     "headlineLine3b": " force.",
@@ -63,54 +60,64 @@
     "closerLook": "Now, pick a project for a closer look at the design and build.",
     "backToWork": "Back to featured work",
     "work": "Featured work",
-    "system": "Design system",
+    "system": "Aspen Design System",
     "stack": "Tech stack",
     "side": "Side projects"
   },
   "SelectedWork": {
-    "inProgress": "In progress",
+    "ongoing": "Ongoing",
+    "inProgress": "Case study in progress",
     "cover": "cover",
     "more": "More work",
     "projects": {
       "axel": {
         "title": "Axel — design that ships",
+        "coverLine": "Flight search & booking",
         "category": "Travel · Fintech",
         "summary": "I design product experiences at Axel and ship them as production React PRs with working previews. The brand, ad creative and email are part of my work too.",
         "role": "Founding Design Engineer · Full-time"
       },
       "nutra": {
         "title": "Nutra — fintech for everyone",
+        "coverLine": "Budgeting & savings",
         "category": "Fintech",
         "summary": "A budgeting app for the rest of us. Gamified, friendly, built for people who want to save but can't sustain it. 85% of testers reported higher motivation; 90% loved the play of it.",
         "role": "UI/UX & Product Design"
       },
       "tiktok": {
         "title": "TikTok Pay KYC, scaled across markets",
+        "coverLine": "Identity verification",
         "category": "Fintech",
         "summary": "KYC across Vietnam, Malaysia, Indonesia, and the US for TikTok Pay, Shop, and Live. Vietnam new-user completion 70% → 90%. Vendor docking SOP cut integration cycles by ~40%.",
         "role": "Product Designer (Intern)"
       },
       "hyundai": {
         "title": "Hyundai IONIQ 6 — designing for trust at L2+",
+        "coverLine": "IONIQ 6 driver assistance",
         "category": "Sponsored Project",
         "summary": "Researching driver confidence during HDA 2.0 handoffs, from real-road and simulator testing to three UI directions. The Green UI recorded a 10% higher confidence score than the original interface in the prototype study.",
         "role": "HMI Designer"
       },
       "cone": {
-        "title": "Field of Vision — wearable for visually impaired pedestrians",
-        "category": "Design for Disabled",
+        "title": "Field of Vision — wearable navigation aid",
+        "coverLine": "Navigation concept",
+        "category": "Accessibility",
         "summary": "A wearable + interface system designed for visually impaired pedestrians. Winner of both iF Design Award and Red Dot Design Award in 2025.",
         "role": "Product Designer & Researcher"
       }
     }
   },
   "TechStack": {
-    "intro": "I design and ship production work at Axel and products of my own.",
-    "modules": "{count} modules",
-    "live": "Live",
-    "whereItLives": "Where it lives"
+    "intro": "I design and build interfaces at Axel and for my own products.",
+    "categories": "Tech stack categories"
   },
   "SideProjects": {
+    "intro": "I build tools, games and prototypes outside of work.",
+    "view": "Project view",
+    "gallery": "Gallery view",
+    "list": "List view",
+    "inphaseIntro": "In a simulated call, Juno asks a candidate what they want from their next role.",
+    "tryPrototype": "Try prototype",
     "replay": "↻ replay",
     "replayIntro": "Replay intro",
     "productsTitle": "Products",
@@ -220,9 +227,23 @@
     "cell": "{count, plural, =0 {No commits} one {# commit} other {# commits}} · {date}"
   },
   "DesignSystem": {
-    "pause": "Pause animation",
-    "play": "Play animation",
-    "open": "Open design system"
+    "open": "Open guide",
+    "kit": "Download UI kit",
+    "pause": "Pause leaf animation",
+    "play": "Play leaf animation",
+    "preview": "Aspen logo preview",
+    "ascii": "ASCII",
+    "symbol": "Symbol",
+    "logo": "Logo",
+    "foundations": "Design foundations",
+    "typography": "Typography",
+    "typographyDetail": "Try Lato in headings and body text.",
+    "color": "Color",
+    "colorDetail": "Compare light and dark themes.",
+    "spacing": "Spacing & shape",
+    "spacingDetail": "Adjust padding and corners on a 4 px grid.",
+    "icons": "Icons",
+    "iconsDetail": "Export outline and pixel icons as SVGs."
   },
   "Radar": {
     "aria": "Capability radar across six axes",

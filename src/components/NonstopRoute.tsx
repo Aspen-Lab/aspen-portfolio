@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useId, useRef, useState, type CSSProperti
 import { useInView } from "motion/react";
 import type { NonstopRouteData } from "@/lib/work";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import styles from "./NonstopRoute.module.css";
 
 /* Axel §01, "My handoff is a pull request", drawn as the pull request
@@ -148,9 +149,7 @@ const Lines = ({ lines }: { lines: readonly string[] }) => (
 
 const Check = () => (
   <span aria-hidden className={styles.check}>
-    <svg viewBox="0 0 16 16" width="16" height="16">
-      <path d="M4 8.4 L6.8 11 L12 5.2" />
-    </svg>
+    <Icon name="check" size="compact" />
   </span>
 );
 
@@ -532,9 +531,7 @@ export function NonstopRoute({ meta, from, to, stops, cargoLabel, cargo, preview
         }}
       >
         {content}
-        <span aria-hidden className={styles.arrow}>
-          →
-        </span>
+        <Icon name="arrow-right" size="control" className={styles.arrow} />
       </button>
     );
   };

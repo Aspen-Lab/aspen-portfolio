@@ -153,9 +153,9 @@ export function animateLeaf(canvas: HTMLCanvasElement, link: HTMLAnchorElement) 
   }
 
   function move(e: PointerEvent) {
-    const rect = canvas.getBoundingClientRect();
-    targetX = e.clientX - rect.left - rect.width / 2;
-    targetY = e.clientY - rect.top - rect.height / 2;
+    if (paused || media.matches) return;
+    targetX = e.offsetX - width / 2;
+    targetY = e.offsetY - width / 2;
     if (!hovering) {
       entered = time;
       x = targetX;
@@ -197,6 +197,10 @@ export function animateLeaf(canvas: HTMLCanvasElement, link: HTMLAnchorElement) 
   return {
     pause(value: boolean) {
       paused = value;
+      if (paused) {
+        hovering = false;
+        pulseUntil = energy = 0;
+      }
       schedule();
     },
     destroy() {

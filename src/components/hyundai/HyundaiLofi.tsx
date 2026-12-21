@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
-import { LofiCluster, type LofiState } from "./lofi/LofiCluster";
+import { LofiCluster, LofiInfo, type LofiState } from "./lofi/LofiCluster";
 import styles from "./HyundaiLofi.module.css";
 
 /* §05, the hierarchy before the visual finish: the lo-fi prototypes as
@@ -100,12 +100,6 @@ export function HyundaiLofi() {
       <div className={styles.card}>
         <div className={styles.stage}>
           <div className={styles.frame}>
-            {/* the two zones, named: two raised bands over the render (the
-                names inside them wide, over them on a phone) */}
-            <div className={`t-label ${styles.names}`} aria-hidden>
-              <span>{say(t.drive)}</span>
-              <span>{say(t.info)}</span>
-            </div>
             <div className={styles.bands} aria-hidden>
               <span className={styles.band} data-z="drive">
                 <i className={styles.bandSq} />
@@ -121,6 +115,7 @@ export function HyundaiLofi() {
             <div className={styles.render}>
               <LofiCluster state={view.cur} />
             </div>
+            <LofiInfo state={view.cur} />
           </div>
         </div>
 

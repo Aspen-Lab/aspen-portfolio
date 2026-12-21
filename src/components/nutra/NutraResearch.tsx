@@ -420,7 +420,7 @@ export function NutraResearch() {
             <div className={`${styles.split} ${styles.personaSplit}`}>
               <div className={`slab ${styles.personaSlab}`}>
                 <span aria-hidden className={styles.avatar}>
-                  <Icon name="user" size={24} strokeWidth={1.25} />
+                  <Icon name="user" size="control" />
                 </span>
                 <ul className={styles.chips}>
                   {P.chips.map((c) => (

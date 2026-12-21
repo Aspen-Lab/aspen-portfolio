@@ -1,8 +1,14 @@
+export const contactEmail = "xiaoyangw.design@gmail.com";
+
+export function mailto(subject?: string) {
+  return `mailto:${contactEmail}${subject ? "?subject=" + encodeURIComponent(subject) : ""}`;
+}
+
 export const socials = [
   {
     platform: "Email",
-    handle: "xiaoyangw.design@gmail.com",
-    href: "mailto:xiaoyangw.design@gmail.com",
+    handle: contactEmail,
+    href: mailto(),
   },
   {
     platform: "LinkedIn",
@@ -28,7 +34,7 @@ export const socials = [
 
 // Legacy — used by any remaining references
 export const contactInfo = {
-  email: "xiaoyangw.design@gmail.com",
+  email: contactEmail,
   phone: "+1 404-663-4284",
   notion: "https://www.notion.so/Aspen-Design-Lab-29106c193aa980b3b791d7d7fe378e89?source=copy_link",
   github: "https://github.com/Aspen-Lab",

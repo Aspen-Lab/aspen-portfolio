@@ -1,18 +1,47 @@
-/* ── The workshop card ── */
-.card { display: flex; flex-direction: column; height: 100%; }
-.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cardHead h3 { font-size: 20px; font-weight: 400; color: var(--color-ink); }
-.cardPill { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; background: #0f0f0f; color: var(--color-ink); font-size: 15px; white-space: nowrap; transition: background-color 180ms var(--ease-arrive), color 180ms var(--ease-arrive); }
-.cardPill:hover { background: #f3f3f3; color: #0f0f0f; }
-.cardTotal { margin-top: auto; padding-top: 32px; font-family: var(--font-display); font-weight: 300; font-size: clamp(56px, 5.2vw, 80px); line-height: 1; letter-spacing: -0.03em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
-.cardLine { margin-top: 10px; font-size: 17px; line-height: 1.4; color: var(--color-mute); font-variant-numeric: tabular-nums; }
-.cardGrid { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 4px; margin-top: 24px; }
-.cardGrid i, .cardGrid span { display: block; aspect-ratio: 1; border-radius: 3px; }
-.cardGrid i { transition: transform 160ms var(--ease-arrive); }
-.cardGrid i[data-on="true"] { transform: scale(1.3); }
-.card [data-level="0"] { background: #1c1c1c; }
-.card [data-level="1"] { background: #8c8c8c; }
-.card [data-level="2"] { background: #8c8c8c; }
-.card [data-level="3"] { background: #8c8c8c; }
-.card [data-level="4"] { background: #f3f3f3; }
-@media (prefers-reduced-motion: reduce) { .cardGrid i { transition: none; } }
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr min(36%, 180px);
+  align-items: center;
+}
+
+.calendar {
+  aspect-ratio: 2 / 1;
+  width: 100%;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+}
+
+.calendar i { border-radius: 2px; }
+.calendar [data-level="0"] { background: var(--color-line); }
+.calendar [data-level="1"] { background: color-mix(in srgb, var(--color-ink) 25%, var(--color-line)); }
+.calendar [data-level="2"] { background: color-mix(in srgb, var(--color-ink) 50%, var(--color-line)); }
+.calendar [data-level="3"] { background: color-mix(in srgb, var(--color-ink) 75%, var(--color-line)); }
+.calendar [data-level="4"] { background: var(--color-ink); }
+.calendar [data-on="true"] { outline: 1px solid var(--color-ink); outline-offset: 1px; }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (width >= 410px) {
+  .summary span + span::before { content: "·"; margin-inline: 8px; }
+}
+
+@container (width < 410px) {
+  .summary { flex-direction: column; }
+}
+
+@container (width < 380px) {
+  .metrics { grid-template-columns: 1fr 33%; }
+  .calendar { gap: 2px; }
+}
+
+@container (width < 270px) {
+  .metrics { grid-template-columns: 1fr 30%; }
+  .calendar { gap: 1px; }
+}

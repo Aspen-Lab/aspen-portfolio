@@ -1,5 +1,6 @@
 "use client";
 
+import { motionVars, switchMs } from "@/lib/motion";
 import { Fragment, memo, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
@@ -146,8 +147,7 @@ function Fallback({ value, tag }: { value: string; tag: string }) {
   );
 }
 
-const ARRIVE = "cubic-bezier(0.16, 1, 0.3, 1)"; // --ease-arrive
-const CLOSE = { duration: 360, easing: ARRIVE }; // --t-2
+const CLOSE = { duration: switchMs, easing: motionVars["--ease-arrive"] };
 
 /** A transform's horizontal and vertical shift as it is seen right now. */
 function shift(el: HTMLElement) {
@@ -216,7 +216,7 @@ function Headline({
       p.getAnimations().forEach((a) => a.cancel());
       const dy = was.at[k].y - at[k].y;
       if (Math.abs(dy) >= 1) {
-        p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 60, easing: ARRIVE, fill: "backwards" });
+        p.animate([{ opacity: 0 }, { opacity: 1 }], { ...CLOSE, delay: 60, fill: "backwards" });
         return;
       }
       const dx = was.at[k].x + seen.x - at[k].x;

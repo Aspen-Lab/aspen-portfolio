@@ -1,0 +1,38 @@
+.map {
+  position: absolute;
+  inset: 0;
+  color: #ef423c;
+  background: #fafafa;
+}
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fafafa 0%, #fafafa00 29%),
+    linear-gradient(90deg, #fafafae6 0%, #fafafa00 65%);
+}
+.directions {
+  position: absolute;
+  top: 29%;
+  left: 8%;
+  z-index: 1;
+  width: 34cqw;
+  padding: 3.4cqw;
+  color: white;
+  background: #17181a;
+  border-radius: 3.5cqw;
+  box-shadow: 0 2.4cqw 4cqw #25283032, 0 .5cqw 1cqw #25283020;
+}
+.turn, .audio { display: flex; align-items: center; gap: 2.5cqw; }
+.turn > svg { width: 9cqw; height: 9cqw; stroke-width: 2.5; }
+.turn span { display: grid; gap: .75cqw; font-size: 2.7cqw; font-weight: 500; letter-spacing: -.03em; }
+.turn b { font-size: 6.2cqw; line-height: 1; letter-spacing: -.06em; }
+.audio { border-top: .15cqw solid #ffffff40; padding-top: 2.2cqw; margin-top: 3cqw; }
+.audio svg:first-child { width: 4cqw; height: 4cqw; }
+.audio svg:last-child { width: 20cqw; color: #ff655e; }
+@container (width < 500px) {
+  .directions { left: 5%; width: 40cqw; }
+  .turn span { font-size: 3.7cqw; }
+  .turn b { font-size: 7.7cqw; }
+  .audio svg:last-child { width: 25cqw; }
+}

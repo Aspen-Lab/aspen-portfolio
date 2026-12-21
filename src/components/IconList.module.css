@@ -1,8 +1,8 @@
 /* A ledger set on space, not lines: mono numbers, one short ink mark per
    entry, no rule between entries. The chart sheets are flat planes with a
    faint measuring grid and one accent. No gradient fills anywhere. Everything that moves moves by transform
-   or opacity (and the stroke offset of a few small paths), so neither
-   hover nor arrival ever lays the page out again. */
+   or opacity (and the stroke offset of a few small paths), so arrival
+   never lays the page out again. */
 .wrap {
   --accent-ink: var(--accent, var(--color-ink));
   container-type: inline-size;
@@ -49,33 +49,28 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 16px;
+  min-height: 16px;
 }
-/* The glyph rests in the text grey and turns ink under the pointer */
 .icon {
   display: inline-flex;
   color: var(--color-mute);
-  transition: color 220ms ease;
-}
-
-@media (hover: hover) {
-  .item:hover .icon { color: var(--color-ink); }
 }
 
 .label {
   margin-top: 12px;
   color: var(--color-ink);
-  font-size: 17px;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 .text {
   margin-top: 8px;
   max-width: 34rem;
   color: var(--color-mute);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: var(--type-body);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 
@@ -133,41 +128,40 @@
 /* ── The sheet ── a plane, no edge */
 .sheet {
   position: relative;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--tile, var(--color-cream));
 }
 .plot { display: block; width: 100%; height: auto; overflow: visible; }
 
-.grid line { stroke: #1c1c1c; stroke-width: 1; }
-.axis { fill: none; stroke: #1c1c1c; stroke-width: 1; }
+.grid line { stroke: var(--color-line); stroke-width: 1; }
+.axis { fill: none; stroke: var(--color-soft); stroke-width: 1; }
 .ink { fill: var(--color-ink); }
 .dot { fill: var(--color-ink); }
 .focus { fill: var(--accent-ink); }
 
 /* The loop: the way out in brighter ink than the way back */
-.route { fill: none; stroke: #8c8c8c; stroke-width: 1.2; }
-.trace { fill: none; stroke: #1c1c1c; stroke-width: 1; }
+.route { fill: none; stroke: var(--color-mute); stroke-width: 1.2; }
+.trace { fill: none; stroke: var(--color-soft); stroke-width: 1; }
 .chevron {
   fill: none;
-  stroke: #f3f3f3;
+  stroke: var(--color-ink);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.chevron.dim { stroke: #8c8c8c; }
+.chevron.dim { stroke: var(--color-soft); }
 .station { fill: var(--color-cream); stroke: var(--color-ink); stroke-width: 1.2; }
 
 /* A window drawn on the sheet: a darker plane, no edge */
 .panel { fill: var(--color-paper); }
-.rule { stroke: #1c1c1c; stroke-width: 1; }
+.rule { stroke: var(--color-line); stroke-width: 1; }
 .mark line { stroke: var(--color-ink); stroke-width: 1.2; stroke-linecap: round; }
 .port { fill: var(--color-cream); stroke: var(--color-ink); stroke-width: 1.2; }
 
-.band { fill: #1c1c1c; }
-.mid { fill: none; stroke: #1c1c1c; stroke-width: 1; stroke-dasharray: 2 4; }
+.band { fill: var(--color-well); }
+.mid { fill: none; stroke: var(--color-line); stroke-width: 1; stroke-dasharray: 2 4; }
 
-.leader { stroke: #8c8c8c; stroke-width: 1; stroke-dasharray: 2 3; }
+.leader { stroke: var(--color-soft); stroke-width: 1; stroke-dasharray: 2 3; }
 
 /* The hexagon on its own layer: a box turned as a whole, which the
    compositor does without painting the sheet. The turn rides on
@@ -182,7 +176,7 @@
 .item[data-in="true"] .ring { animation: turn 24s linear infinite; }
 .hex {
   fill: none;
-  stroke: #8c8c8c;
+  stroke: var(--color-soft);
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
@@ -191,9 +185,9 @@
 /* The switch on the preview: off until the change lands, then on in the
    accent — the one thing on the sheet that carries it. Only opacity and
    the knob's slide change. */
-.track { fill: none; stroke: #8c8c8c; stroke-width: 1; }
+.track { fill: none; stroke: var(--color-soft); stroke-width: 1; }
 .trackOn { fill: var(--accent-ink); }
-.knobOff { fill: #8c8c8c; }
+.knobOff { fill: var(--color-soft); }
 .knobOn { fill: var(--color-paper); }
 .trackOn,
 .knobOn,
@@ -212,8 +206,7 @@
 .item[data-in="true"] .knobOff { opacity: 0; }
 .item[data-in="true"] .knob { transform: translateX(12px); }
 
-/* ── Words on the sheet ── names in plain sans; the focus's tag and the
-   axis names in mono, as on the big charts. */
+/* Compact chart annotations */
 .tag,
 .note,
 .word {
@@ -223,7 +216,7 @@
 }
 .note {
   color: var(--color-mute);
-  font-size: 12px;
+  font-size: var(--type-micro);
   line-height: 1.25;
   letter-spacing: 0;
 }
@@ -232,23 +225,20 @@
 .note[data-align="end"] { translate: -100% -50%; }
 .note[data-tone="axis"],
 .word {
-  color: var(--color-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  color: var(--color-mute);
+  font-size: var(--type-micro);
   line-height: 1.2;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .tag {
   padding: 4px 7px 3px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
-  background: var(--raised, #1c1c1c);
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-well);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--type-micro);
   line-height: 1.2;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .tag[data-side="above"] { translate: -50% -100%; }
@@ -364,7 +354,7 @@
 }
 
 /* ══ Tiles ══ Latent's outcome cards: a solid tile per entry (the global
-   .tile: a #1c1c1c plane, no edge, its own padding), the glyph on top, the
+   .tile with its own surface and padding), the glyph on top, the
    title (S4), the text (S6 in mute), chips at the foot (the global
    .chip). "joined" hangs the tiles from one 2px ink bar. Arrival only, by
    opacity and transform; no hover. The marks palette is the system's
@@ -404,7 +394,6 @@
 }
 .tiles[data-in="true"] .tile { opacity: 1; }
 
-/* The glyph: 20px, a 1.5px ink stroke, top-left */
 .tileIcon {
   display: inline-flex;
   align-self: flex-start;

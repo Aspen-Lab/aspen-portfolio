@@ -33,22 +33,24 @@
   min-width: 0;
   padding: 14px 16px;
   border: 0;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: none;
   color: var(--color-ink);
   text-align: left;
-  transition: transform var(--t-1) var(--ease-arrive);
 }
-.tab:active { transform: translateY(1px); }
 .tabLabel {
   color: var(--color-mute);
-  transition: color var(--t-1) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 @media (hover: hover) {
   .tab:hover .tabLabel { color: var(--color-ink); }
 }
 .tab:focus-visible .tabLabel { color: var(--color-ink); }
+.tab:not([aria-selected="true"]):focus-visible { background-color: var(--color-surface-hover); }
+@media (hover: hover) {
+  .tab:not([aria-selected="true"]):hover { background-color: var(--color-surface-hover); }
+}
+.tab:not([aria-selected="true"]):active { background-color: var(--color-surface-active); }
 .tab[aria-selected="true"] .tabLabel { color: var(--color-ink); }
 .tabLabel {
   min-width: 0;
@@ -60,14 +62,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-selected);
   opacity: 0;
   transition: opacity var(--t-2) var(--ease-arrive);
 }
 .tab[aria-selected="true"] .tabFill { opacity: 1; }
-/* A phone: the number over the title, so no title is cut */
+/* A phone: the full title can wrap within its tab. */
 @container (max-width: 479px) {
   .tab {
     flex-direction: column;
@@ -75,7 +76,17 @@
     gap: 4px;
     padding: 12px;
   }
-  .tabLabel { max-width: 100%; }
+  .tabLabel {
+    max-width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+@container (max-width: 300px) {
+  .tabs { column-gap: 6px; }
+  .tab { padding-inline: 6px; }
 }
 
 /* The narrow sheet's Before | After switch */
@@ -182,16 +193,9 @@
     width: 32px;
     height: 32px;
     translate: -50% -50%;
-    border-radius: var(--r-raised);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-small);
     background: var(--raised);
-  }
-  .seam svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: var(--color-ink);
-    stroke-width: 1.4;
+    color: var(--color-ink);
   }
 }
 @container (min-width: 1080px) {
@@ -248,16 +252,14 @@ button.row { cursor: pointer; }
 .rowText { color: var(--color-ink); }
 .root[data-cn="true"] .rowText { word-break: keep-all; }
 
-/* A pin and its row's index: a 20px raised square, its digit at 15px
-   (mono, nothing under 15px) */
+/* Pins and their corresponding list indices share the same numerals. */
 .idx,
 .pin {
   position: relative;
   width: 20px;
   height: 20px;
   margin-top: 1.5px;
-  font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -287,7 +289,7 @@ button.row { cursor: pointer; }
 .idx[data-plain] {
   display: grid;
   place-items: center;
-  color: var(--color-soft);
+  color: var(--color-mute);
 }
 /* A win's line has no index column */
 .row.win { grid-template-columns: minmax(0, 1fr); }
@@ -307,7 +309,7 @@ button.row { cursor: pointer; }
 }
 .quote {
   margin: 6px 0 0;
-  color: var(--color-body, #f3f3f3);
+  color: var(--color-body, var(--color-ink));
 }
 
 /* ── Highlight ── the part a problem is about rests on a flat plane a
@@ -323,8 +325,7 @@ button.row { cursor: pointer; }
   position: absolute;
   inset: -6px;
   z-index: -1;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #1f1f22;
   pointer-events: none;
 }
@@ -379,11 +380,18 @@ button.row { cursor: pointer; }
 
 .footer {
   margin-top: 20px;
-  color: var(--color-soft);
+  color: var(--color-mute);
 }
 
 /* ══ BEFORE: silhouettes ══ */
 .sil {
+  /* The original silhouettes use their own greys. */
+  --grey-1: #bcbcbc;
+  --grey-2: #a3a3a3;
+  --grey-3: #a3a3a3;
+  --raised: #2d2d2d;
+  --color-ink: #f5f5f5;
+  --color-soft: #a3a3a3;
   position: relative;
   display: flex;
   flex: none;
@@ -774,7 +782,7 @@ button.step { cursor: pointer; }
 /* The ring keeps the row's pill (the banded ring rule squares corners) */
 .root .step:focus-visible { border-radius: 14px; }
 .stepLabel { flex: 1; }
-.stepValue { color: var(--n-text-2); }
+.stepValue { color: var(--nutra-support); }
 .disc {
   display: grid;
   flex: none;
@@ -787,15 +795,15 @@ button.step { cursor: pointer; }
 .disc[data-s="done"] { background: var(--n-green); }
 .disc[data-s="done"] svg {
   fill: none;
-  stroke: #fff;
+  stroke: var(--nutra-on-brand);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .disc[data-s="now"] { background: var(--n-orange); }
-.disc[data-s="now"] svg { fill: #fff; }
+.disc[data-s="now"] svg { fill: var(--nutra-on-brand); }
 .disc[data-s="todo"] {
-  border: 1.2px solid var(--n-text-3);
+  border: 1.2px solid var(--n-mark);
   background: var(--n-sheet);
 }
 
@@ -883,7 +891,7 @@ button.step { cursor: pointer; }
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: #fff;
+  stroke: var(--nutra-on-brand);
   stroke-width: 1.3;
   stroke-linecap: round;
 }
@@ -900,7 +908,7 @@ button.step { cursor: pointer; }
   place-items: center;
   height: 28px;
   border-radius: 15px;
-  color: var(--n-text-2);
+  color: var(--nutra-support);
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -927,7 +935,7 @@ button.step { cursor: pointer; }
   font-size: 13px;
   font-weight: 700;
 }
-.appField [data-ph] { color: var(--n-text-3); }
+.appField [data-ph] { color: var(--nutra-support); }
 .trail {
   display: flex;
   align-items: center;
@@ -960,7 +968,7 @@ button.step { cursor: pointer; }
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: var(--n-text-3);
+  stroke: var(--n-mark);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1135,7 +1143,7 @@ button.step { cursor: pointer; }
   display: grid;
   justify-items: center;
   gap: 3px;
-  color: var(--n-text-3);
+  color: var(--nutra-support);
   font-size: 8.5px;
   font-weight: 500;
 }
@@ -1159,8 +1167,25 @@ button.step { cursor: pointer; }
   background: var(--n-orange);
 }
 .nav .plus svg {
-  stroke: #fff;
+  stroke: var(--nutra-on-brand);
   stroke-width: 2;
+}
+
+@media (max-width: 479px) {
+  .half { padding-inline: 8px; }
+  .phone { max-width: 100%; }
+  .monthName,
+  .limit span,
+  .nav > span { font-size: 11px; }
+  .appSeg > span,
+  .savedNote,
+  .cardFig span,
+  .monthly { font-size: 12px; }
+}
+
+@container (max-width: 300px) {
+  .pair { flex-direction: column; align-items: center; }
+  .sil[data-small] { width: min(100%, 240px); }
 }
 
 /* Reduced motion: no entrance and no rise; swaps are 160ms fades */
@@ -1186,7 +1211,6 @@ button.step { cursor: pointer; }
       visibility 0s;
   }
   .tab,
-  .tab:active { transition: none; transform: none; }
   .tabFill,
   .hl { transition: none; }
 }

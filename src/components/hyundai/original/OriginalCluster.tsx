@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { usePhoneLayout } from "../cluster/Stage";
 import s from "./OriginalCluster.module.css";
 
 /* ══ Hyundai's ORIGINAL IONIQ 6 instrument cluster, drawn in code ════════
@@ -88,12 +89,10 @@ const C = {
   // the strip
   hdaGreen: "#A6E27C",
   navGreen: "#3FE826",
-  navInk: "#1F8A14",
   iconGreen: "#5BF135",
   greyText: "#C9CCD2",
   greyIcon: "#AEB4C2",
   greyNav: "#8E95A3",
-  greyNavInk: "#C9CED8",
   carSide: "#FDFDFE",
   dark: "#0D1520",
 } as const;
@@ -116,6 +115,7 @@ const sideCar = (x: number, y: number) => {
 /** The parts of the strip that never change colour: the cars, the gap
     between them, the set speed and MPH */
 function StripCars() {
+  const phone = usePhoneLayout();
   return (
     <g fill={C.carSide}>
       <path d={sideCar(0, 28)} />
@@ -124,10 +124,10 @@ function StripCars() {
       <rect x="105" y="38.5" width="15" height="13" rx="2" />
       <path d="M122 40.5H133Q137 40.5 137 45Q137 49.5 133 49.5H122Z" />
       <path d={sideCar(142, 28)} />
-      <text x="336" y="55" textAnchor="end" fontSize="57" fontWeight="400" letterSpacing="-1">
+      <text x={phone ? 306 : 336} y="55" textAnchor="end" fontSize={phone ? 64 : 57} fontWeight="400" letterSpacing="-1">
         65
       </text>
-      <text x="379" y="55" textAnchor="middle" fontSize="33" fontWeight="600" letterSpacing="-0.5">
+      <text x={phone ? 372 : 379} y={phone ? 62 : 55} textAnchor="middle" fontSize={phone ? 40 : 33} fontWeight="600" letterSpacing="-0.5">
         MPH
       </text>
     </g>
@@ -143,30 +143,35 @@ const LANE_CHANGE =
 
 /** The strip's coloured parts: 'HDA', the NAV badge and the four icons */
 function StripMarks({ tone }: { tone: "green" | "grey" }) {
+  const phone = usePhoneLayout();
   const green = tone === "green";
   const icon = green ? C.iconGreen : C.greyIcon;
   return (
     <g>
       <text
-        x="137"
-        y="25.5"
+        x={phone ? 113 : 137}
+        y={phone ? 21 : 25.5}
         textAnchor="middle"
-        fontSize="28"
+        fontSize={phone ? 48 : 28}
         fontWeight="600"
         letterSpacing="0.2"
         fill={green ? C.hdaGreen : C.greyText}
       >
         HDA
       </text>
-      <rect x="343" y="0" width="72" height="23" rx="3" fill={green ? C.navGreen : C.greyNav} />
+      <rect
+        x={phone ? 312 : 343} y={phone ? -20 : 0}
+        width={phone ? 120 : 72} height={phone ? 42 : 23}
+        rx="3" fill={green ? C.navGreen : C.greyNav}
+      />
       <text
-        x="379"
-        y="18"
+        x={phone ? 372 : 379}
+        y={phone ? 14 : 18}
         textAnchor="middle"
-        fontSize="17"
+        fontSize={phone ? 36 : 17}
         fontWeight="700"
         letterSpacing="1"
-        fill={green ? C.navInk : C.greyNavInk}
+        fill={C.dark}
       >
         NAV
       </text>
@@ -503,16 +508,17 @@ function Bottom({ driving }: { driving: boolean }) {
 
 /** Board 12's centre zone: the Accumulated Info table */
 function InfoTable() {
+  const phone = usePhoneLayout();
   const row = (y: number, label: string, value: string, unit: string) => (
     <g key={label}>
-      <text x="792" y={y} fontSize="31" fontWeight="500" fill={C.white}>
+      <text x={phone ? 714 : 792} y={y} fontSize={phone ? 46 : 31} fontWeight="500" fill={C.white}>
         {label}
       </text>
-      <text x={unit ? 1046 : 1084} y={y} textAnchor="end" fontSize="42" fontWeight="500" letterSpacing="-0.5" fill={C.bright}>
+      <text x={unit ? 1046 : 1084} y={y} textAnchor="end" fontSize={phone ? 52 : 42} fontWeight="500" letterSpacing="-0.5" fill={C.bright}>
         {value}
       </text>
       {unit && (
-        <text x="1052" y={y} fontSize="24" fontWeight="500" fill={C.white}>
+        <text x={phone ? 1062 : 1052} y={y} fontSize={phone ? 40 : 24} fontWeight="500" fill={C.white}>
           {unit}
         </text>
       )}
@@ -522,7 +528,7 @@ function InfoTable() {
     <g>
       <path d="M624 238H1280L1336 612H568Z" fill="#17283C" />
       <path d="M568 612L624 238H1280L1336 612" fill="none" stroke={C.frame} strokeWidth="3" />
-      <text x="946" y="196" textAnchor="middle" fontSize="31" fontWeight="500" fill={C.white}>
+      <text x="946" y="196" textAnchor="middle" fontSize={phone ? 46 : 31} fontWeight="500" fill={C.white}>
         Accumulated Info
       </text>
       {row(322, "Trip", "10551", "mi")}

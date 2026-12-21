@@ -14,6 +14,7 @@ import {
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import { Seg } from "@/components/nutra/Seg";
 import { roveFocus, roveKeys } from "@/components/nutra/rove";
 import { Cluster } from "./cluster/Cluster";
@@ -541,10 +542,7 @@ export function HyundaiCluster() {
               {t.kicker}
             </p>
             <button type="button" className={`t-label ${styles.replay}`} onClick={() => dispatch({ type: "replay" })}>
-              <svg aria-hidden viewBox="0 0 12 12" width="12" height="12" className={styles.replayIcon}>
-                <path d="M10 6A4 4 0 1 1 8.83 3.17" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                <path d="M7.4 1.2H10.6V4.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
+              <Icon name="rotate-ccw" size="compact" className={styles.replayIcon} />
               {t.replay}
             </button>
           </div>

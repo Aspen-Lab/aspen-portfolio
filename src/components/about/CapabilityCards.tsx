@@ -1,21 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Icon } from "@/components/Icon";
 import styles from "./CapabilityCards.module.css";
 
 type StudyKind = "design" | "code" | "brand" | "research";
-type CapabilityItem = { icon: StudyKind; name: string; tag: string; desc: string };
+type CapabilityItem = { icon: StudyKind; name: string; desc: string };
 type CapabilityCardsProps = { cn: boolean; items: ReadonlyArray<CapabilityItem> };
 
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
 /** Stagger index for a study's loops (read as --i in the CSS). */
 const at = (index: number) => ({ "--i": index }) as CSSProperties;
 
-/* Every study draws on one 400 × 170 plate that fills the card's stage, so
-   the four sit at one size and the art scales with the card. The labels
-   are HTML pinned over the drawing in % (MorphChart's overlay), so they
-   ride the art but keep their own 15px at every width instead of
-   shrinking with it. */
+/* Pin HTML labels to the SVG coordinates so they stay readable at any scale. */
 const VW = 400;
 const VH = 170;
 const pin = (x: number, y: number) => ({ left: `${(x / VW) * 100}%`, top: `${(y / VH) * 100}%` }) as CSSProperties;
@@ -54,8 +51,8 @@ function LayoutStudy({ cn }: { cn: boolean }) {
         ))}
       </Plate>
       <div className={styles.controls} role="group" aria-label={cn ? "切换抽象布局" : "Change the abstract layout"}>
-        <Choice active={!columns} onClick={() => setColumns(false)}><span aria-hidden="true">☰</span>{cn ? "行布局" : "Rows"}</Choice>
-        <Choice active={columns} onClick={() => setColumns(true)}><span aria-hidden="true">▥</span>{cn ? "列布局" : "Columns"}</Choice>
+        <Choice active={!columns} onClick={() => setColumns(false)}><Icon name="rows-3" />{cn ? "行布局" : "Rows"}</Choice>
+        <Choice active={columns} onClick={() => setColumns(true)}><Icon name="columns-3" />{cn ? "列布局" : "Columns"}</Choice>
       </div>
     </>
   );
@@ -118,17 +115,13 @@ function StateStudy({ cn }: { cn: boolean }) {
    x-height are 16px apart on a small phone. */
 const SPECIMEN = { size: 124, x: 220, baseline: 124, bracket: 146 };
 const GUIDE = 8;
-/* Ascent of the specimen's own glyphs as a share of its size: the cap
-   line sits on the apex of the A, the x line on the arch of the a.
-   Newsreader at 350 and Geist at 450, measured in Chrome; the effect
-   below measures again in the reader's browser once the fonts are in,
-   so the guides stay on the glyphs whatever the face renders as. */
+/* Initial proportions until the browser can measure the chosen face. */
 const ASCENT = { serif: { cap: 0.725, x: 0.5215 }, sans: { cap: 0.71, x: 0.543 } };
 type Face = keyof typeof ASCENT;
 
 /** Brand & visual · a specimen on its metrics, with brackets that measure its live width. */
 function TypeStudy({ cn }: { cn: boolean }) {
-  const [serif, setSerif] = useState(true);
+  const [serif, setSerif] = useState(false);
   const [spaced, setSpaced] = useState(false);
   const specimen = useRef<SVGTextElement>(null);
   const [span, setSpan] = useState<{ x: number; w: number } | null>(null);
@@ -191,7 +184,14 @@ function TypeStudy({ cn }: { cn: boolean }) {
         <path d={`M${GUIDE} ${capY}H${VW - GUIDE}`} className={cx(styles.guide, styles.guideOnCard, styles.metric)} />
         <path d={`M${GUIDE} ${xY}H${VW - GUIDE}`} className={cx(styles.guide, styles.guideOnCard, styles.dashed, styles.metric)} />
         <path d={`M${GUIDE} ${SPECIMEN.baseline}H${VW - GUIDE}`} className={styles.axis} />
-        <text ref={specimen} x={SPECIMEN.x} y={SPECIMEN.baseline} textAnchor="middle" className={styles.specimen} style={{ fontSize: SPECIMEN.size, fontFamily: serif ? "var(--font-newsreader), Georgia, serif" : "var(--font-sans)", letterSpacing: spaced ? "0.16em" : "-0.045em", fontWeight: serif ? 350 : 450 } as CSSProperties}>Aa</text>
+        <text
+          ref={specimen}
+          x={SPECIMEN.x}
+          y={SPECIMEN.baseline}
+          textAnchor="middle"
+          className={styles.specimen}
+          style={{ fontSize: SPECIMEN.size, fontFamily: serif ? "Georgia, serif" : "inherit", letterSpacing: spaced ? "0.16em" : "-0.045em" }}
+        >Aa</text>
         {span && (
           <g className={styles.measure}>
             <path d={`M${span.x} ${SPECIMEN.bracket - 6}v12M${span.x + span.w} ${SPECIMEN.bracket - 6}v12`} className={styles.brightLine} />
@@ -202,7 +202,7 @@ function TypeStudy({ cn }: { cn: boolean }) {
       <div className={styles.controls} role="group" aria-label={cn ? "调整抽象字形与字距" : "Adjust the abstract type study"}>
         <Choice active={serif} onClick={() => setSerif(true)}>{cn ? "衬线" : "Serif"}</Choice>
         <Choice active={!serif} onClick={() => setSerif(false)}>{cn ? "无衬线" : "Sans"}</Choice>
-        <Choice active={spaced} onClick={() => setSpaced((value) => !value)} label={cn ? "加宽字距" : "Space — widen letter spacing"}><span aria-hidden="true">↔</span>{cn ? "字距" : "Space"}</Choice>
+        <Choice active={spaced} onClick={() => setSpaced((value) => !value)} label={cn ? "加宽字距" : "Space — widen letter spacing"}><Icon name="move-horizontal" />{cn ? "字距" : "Space"}</Choice>
       </div>
     </>
   );
@@ -273,16 +273,12 @@ export function CapabilityCards({ cn, items }: CapabilityCardsProps) {
   return (
     <div className={styles.root}>
       <div ref={grid} className={styles.grid}>
-        {/* The cards no longer wear a small "abstract UI · personal study"
-            kicker and a number each: the note above them says it once, at
-            reading size. */}
         {items.map((item) => (
           <article key={item.icon} className={styles.card} aria-labelledby={id + "-" + item.icon}>
             <div className={styles.study}>
               <Study kind={item.icon} cn={cn} />
             </div>
             <div className={styles.copy}>
-              <p className={styles.tag}>{item.tag}</p>
               <h3 id={id + "-" + item.icon} className={styles.name}>{item.name}</h3>
               <p className={styles.description}>{item.desc}</p>
             </div>

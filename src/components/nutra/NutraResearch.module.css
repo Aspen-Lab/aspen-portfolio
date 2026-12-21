@@ -1,9 +1,4 @@
-/* Three numbered tabs over one panel area. Every plane is the system's:
-   split cards (a sheet beside a slab, told apart by tone) and a sheet on
-   two back planes; no edges, no rules, G2 corners, flat fills, square
-   marks. The only lines are data: the age axis and the chart's baseline.
-   Each panel has one accent mark: the 1★ bar, the "But" square, the
-   Motivation square. */
+/* Three panel views share an outer radius and have separate data markers. */
 .root {
   --gap: 16px;
   margin: 0;
@@ -32,11 +27,9 @@
   position: relative;
   z-index: 1;
   padding: 12px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  color: #f3f3f3;
+  border-radius: var(--aspen-radius-small);
+  color: var(--color-ink);
   text-align: left;
-  transition: transform var(--t-1, 160ms) var(--ease-arrive);
 }
 @media (min-width: 640px) {
   .tab {
@@ -46,10 +39,13 @@
     padding: 14px 16px;
   }
 }
-.tab:active { transform: translateY(1px); }
+@media (max-width: 359px) {
+  .tabs { --gap: 6px; }
+  .tab { padding-inline: 6px; }
+}
 .tabLabel {
   color: var(--color-mute);
-  transition: color var(--t-1, 160ms) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 .tabLabel {
   min-width: 0;
@@ -62,6 +58,11 @@
   .tab:hover .tabLabel { color: var(--color-ink); }
 }
 .tab:focus-visible .tabLabel { color: var(--color-ink); }
+.tab:not([data-on="true"]):focus-visible { background-color: var(--color-surface-hover); }
+@media (hover: hover) {
+  .tab:not([data-on="true"]):hover { background-color: var(--color-surface-hover); }
+}
+.tab:not([data-on="true"]):active { background-color: var(--color-surface-active); }
 .tab[data-on="true"] .tabLabel { color: var(--color-ink); }
 
 /* The tab in view sits on a raised plane that slides under it (the
@@ -73,9 +74,8 @@
   bottom: 0;
   left: 0;
   width: calc((100% - 2 * var(--gap)) / 3);
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-selected);
   transform: translateX(calc(var(--tab, 0) * (100% + var(--gap))));
   transition: transform var(--t-2, 360ms) var(--ease-arrive);
 }
@@ -112,8 +112,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
 }
 @media (min-width: 1024px) {
   .split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
@@ -123,16 +122,19 @@
 /* ── 01 Reviews: the chart on the sheet ── */
 .split > .chartCell {
   min-width: 0;
-  padding: 28px 16px 18px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .split > .chartCell { padding: 48px 40px 28px; }
 }
 
 .chart {
   --bw: 40px;
   --bg: 20px;
+}
+@media (max-width: 419px) {
+  .chart {
+    --bg: clamp(8px, 4vw, 20px);
+    --bw: min(40px, calc((100% - 4 * var(--bg)) / 5));
+  }
 }
 @media (min-width: 640px) {
   .chart {
@@ -186,6 +188,10 @@
   transform: translateX(-50%);
 }
 
+@media (max-width: 419px) {
+  .col:last-child .tag { left: auto; right: 0; transform: none; }
+}
+
 .xlabels {
   display: flex;
   justify-content: center;
@@ -197,7 +203,7 @@
   width: var(--bw);
   text-align: center;
 }
-.xlabel[data-focus="true"] { color: #f3f3f3; }
+.xlabel[data-focus="true"] { color: var(--color-ink); }
 /* The mono face has no star: the ★ is the sans's, at the label's size */
 .star {
   margin-left: 1px;
@@ -211,21 +217,18 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 20px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .split > .reviewSlab { padding: 40px; }
 }
 .figure { margin: 0; }
 .figLabel {
   margin: 14px 0 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
 .sentence {
   max-width: 34ch;
   margin: 8px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 :global(html[lang="zh-CN"]) .sentence { max-width: 22em; }
@@ -252,16 +255,13 @@
 
 .caption {
   margin: 4px 0 0;
-  color: var(--color-soft, #8c8c8c);
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 
 /* ── 02 Interviews: one sheet ── */
 .sheet.sheet {
-  padding: 24px 20px;
-}
-@media (min-width: 640px) {
-  .sheet.sheet { padding: 40px; }
+  padding: var(--space-card);
 }
 .header { margin: 0; }
 
@@ -335,8 +335,7 @@
   min-width: 0;
   padding: 14px 14px 12px;
   /* a small tile set on the sheet: the raised radius, not the plane's */
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
 }
 /* The lit plane: a raised plane under the tile's words, faded on
    (opacity only, so a hover never repaints the tile). At rest the tile
@@ -346,8 +345,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised, #1c1c1c);
   opacity: 0;
   pointer-events: none;
@@ -358,7 +356,7 @@
   .person.person { padding: 20px 20px 18px; }
 }
 .personAge { font-variant-numeric: tabular-nums; }
-.personStage { color: #8c8c8c; }
+.personStage { color: var(--color-mute); }
 
 /* Pointing at a tile (data-on, written by the component): its square on
    the age line lifts, the others step back, the tile rises a tone */
@@ -379,7 +377,7 @@
   position: absolute;
   top: -10px;
   left: calc(var(--x) * 100%);
-  color: #f3f3f3;
+  color: var(--color-ink);
   opacity: 0;
   transform: translate(-50%, 2px);
   transition:
@@ -427,14 +425,10 @@
 }
 .modelSide {
   min-width: 0;
-  padding: 24px 20px;
-}
-@media (min-width: 640px) {
-  .modelSide { padding: 32px; }
+  padding: var(--space-card);
 }
 .modelSide[data-side="yes"] {
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--raised, #1c1c1c);
 }
 .modelLabel {
@@ -456,7 +450,7 @@
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 .quote {
@@ -472,19 +466,15 @@
 /* ── 03 Persona ── */
 .split > .personaSlab {
   min-width: 0;
-  padding: 24px 20px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .split > .personaSlab { padding: 40px; }
 }
 .avatar {
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised, #1c1c1c);
   color: var(--grey-1, #8c8c8c);
 }
@@ -496,11 +486,8 @@
 
 .split > .personaSheet {
   min-width: 0;
-  padding: 4px 20px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .split > .personaSheet { padding: 12px 40px; }
 }
 @media (min-width: 1024px) {
   .split > .personaSheet {
@@ -519,11 +506,8 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 20px 0;
 }
-@media (min-width: 640px) {
-  .row { padding: 28px 0; }
-}
+.row + .row { margin-top: var(--space-block); }
 .rowSq {
   flex: none;
   width: 8px;
@@ -538,7 +522,7 @@
   min-width: 0;
 }
 .rowBody {
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 
@@ -578,5 +562,8 @@
   .age { transition: none; }
   .ageTag { transition: opacity var(--t-1, 160ms) var(--ease-arrive); }
   .person::before { transition: none; }
-  .tab:active { transform: none; }
+  @media (max-width: 359px) {
+  .tabs { --gap: 6px; }
+  .tab { padding-inline: 6px; }
+}
 }

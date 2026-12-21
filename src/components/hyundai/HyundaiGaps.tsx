@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerE
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import { Seg } from "@/components/nutra/Seg";
 import { roveFocus, roveKeys } from "@/components/nutra/rove";
 import { ClusterStage } from "./cluster/Stage";
@@ -179,7 +180,7 @@ function Column({
       <div className={`${styles.block} ${styles.pain}`}>
         <h3 className={`t-subhead ${styles.title}`}>{w(gap.title)}</h3>
         <p className={`t-small ${styles.effect}`}>
-          <span aria-hidden>→ </span>
+          <Icon name="arrow-right" size="compact" className={styles.effectIcon} />
           {w(gap.effect)}
         </p>
         <p className={`t-small ${styles.insight}`}>{w(gap.insight)}</p>
@@ -263,7 +264,7 @@ export function HyundaiGaps() {
     </div>,
     <figure key="table" className={styles.shot}>
       <div className={`${styles.screen} ${styles.flush}`}>
-        <ClusterStage designW={ORIGINAL.w} designH={ORIGINAL.h} display={false} mobileWindow={1100} cx={850}>
+        <ClusterStage designW={ORIGINAL.w} designH={ORIGINAL.h} display={false} mobileWindow={860} cx={966}>
           <OriginalCluster hda="on" scene="driving-table" />
         </ClusterStage>
       </div>

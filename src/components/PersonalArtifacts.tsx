@@ -1,53 +1,45 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { ArrowUpRight, Cat, Dices, Film, Gamepad2 } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { Link } from "@/i18n/navigation";
+import shared from "./Workshop.module.css";
 import styles from "./PersonalArtifacts.module.css";
 
-/* ratio: each file's own width / height, so its plane fits the photo */
 const artifacts = [
   {
     key: "film",
-    icon: Film,
     label: { en: "Film", cn: "胶片" },
     title: { en: "Film, by hand.", cn: "胶片，自己冲。" },
     caption: { en: "From taking the picture to developing the film.", cn: "从拍摄，到亲手冲洗。" },
     src: "/about/film-washing-3.png",
-    ratio: 1080 / 1440,
     alt: { en: "A gloved hand holding a reel of developed film above a sink", cn: "戴着手套的手在水槽上方拿着冲洗中的胶片卷" },
   },
   {
     key: "dice",
-    icon: Dices,
     label: { en: "Dice", cn: "骰子" },
     title: { en: "Made for game night.", cn: "给桌游加点光。" },
     caption: { en: "Wireless glowing dice, built with my roommate.", cn: "和室友一起做的无线发光骰子。" },
     src: "/about/illuminated-dice-2.png",
-    ratio: 1080 / 1002,
-    alt: { en: "Two illuminated dice glowing amber in a red dice tray", cn: "两颗泛着暖黄色光的骰子，放在红色骰盘里" },
+    alt: { en: "Two glowing dice in a dice tray", cn: "骰盘里两颗发光的骰子" },
   },
   {
     key: "cat",
-    icon: Cat,
     label: { en: "Cat", cn: "猫猫" },
     title: { en: "Meet my cat.", cn: "这是我的猫。" },
     caption: { en: "I love him sooooo much.", cn: "超级超级喜欢他。" },
     src: "/about/nvidia-line.png",
-    ratio: 1080 / 1553,
     alt: { en: "A tabby cat with white paws and chest looking up at the camera", cn: "白胸口、白爪子的狸花猫，抬头看着镜头" },
   },
   {
     key: "miku",
-    icon: Gamepad2,
     label: { en: "Miku", cn: "Miku" },
     title: { en: "A gift, drawn by hand.", cn: "亲手画的礼物。" },
     caption: { en: "A Miku Switch Lite, made for my girlfriend.", cn: "手绘 Miku Switch Lite，送给她的圣诞礼物。" },
     src: "/about/drawing-app.png",
-    ratio: 1080 / 1440,
-    alt: { en: "A turquoise Nintendo Switch Lite with hand-drawn Hatsune Miku on the back", cn: "湖蓝色 Switch Lite 背面手绘的初音未来" },
+    alt: { en: "A Nintendo Switch Lite with hand-drawn Hatsune Miku on the back", cn: "Switch Lite 背面的手绘初音未来" },
   },
 ] as const;
 
@@ -78,26 +70,27 @@ export function PersonalArtifacts() {
   }
 
   return (
-    <div className={styles.collection}>
-      <div className={styles.header}>
-        <p className={styles.eyebrow}>{locale === "cn" ? "工作之外" : "Off the clock"}</p>
-        <Link href="/about" className={styles.more}>
-          {locale === "cn" ? "更多生活切片" : "More little things"}
-          <ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
-        </Link>
-      </div>
-
-      <div className={styles.selectors} role="tablist" aria-label={locale === "cn" ? "选择一张生活照片" : "Choose a personal photo"}>
-        <span className={styles.selectionLine} style={{transform: `translateX(${selected * 100}%)`}} aria-hidden />
-        {artifacts.map((artifact, index) => {
-          const Icon = artifact.icon;
-          return (
+    <div className={shared.collection}>
+      <div className={shared.personalHeader}>
+        <h3>
+          <Link href="/about#about-life" className={`text-action ${shared.headingLink}`}>
+            {locale === "cn" ? "工作之外" : "Off the clock"}
+            <Icon name="arrow-up-right" size="control" />
+          </Link>
+        </h3>
+        <div
+          className={styles.selectors}
+          role="tablist"
+          aria-label={locale === "cn" ? "选择一张生活照片" : "Choose a personal photo"}
+        >
+          {artifacts.map((artifact, index) => (
             <button
               key={artifact.key}
               type="button"
               role="tab"
               id={`${figureId}-tab-${index}`}
-              className={styles.selector}
+              aria-label={artifact.label[locale]}
+              title={artifact.label[locale]}
               aria-selected={selected === index}
               aria-controls={figureId}
               tabIndex={selected === index ? 0 : -1}
@@ -105,39 +98,33 @@ export function PersonalArtifacts() {
               onClick={() => select(index)}
               onKeyDown={event => navigate(event, index)}
             >
-              <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
-              <span>{artifact.label[locale]}</span>
+              <Image src={artifact.src} width={40} height={40} alt="" />
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
-      <div id={figureId} className={styles.panel} role="tabpanel" tabIndex={0} aria-labelledby={`${figureId}-tab-${selected}`} aria-busy={selected !== displayed}>
-        <figure className={styles.figure}>
-          <div className={styles.frame}>
-            {artifacts.map((artifact, index) => (
-              <div key={artifact.key} className={styles.photograph} style={{ "--ratio": artifact.ratio } as CSSProperties} data-visible={displayed === index} aria-hidden={displayed !== index}>
-                <Image
-                  src={artifact.src}
-                  alt={artifact.alt[locale]}
-                  fill
-                  sizes="220px"
-                  className={styles.image}
-                  onLoad={() => {
-                    ready.current.add(index);
-                    if (selected === index) setDisplayed(index);
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          <figcaption className={styles.caption} aria-live="polite" aria-atomic="true">
-            <div key={current.key} className={styles.captionCopy}>
-              <h3 className={styles.title}>{current.title[locale]}</h3>
-              <p>{current.caption[locale]}</p>
-            </div>
-          </figcaption>
-        </figure>
+      <div id={figureId} className={shared.story} role="tabpanel" tabIndex={0} aria-labelledby={`${figureId}-tab-${selected}`} aria-busy={selected !== displayed}>
+        <div className={shared.frame}>
+          {artifacts.map((artifact, index) => (
+            <Image
+              key={artifact.key}
+              src={artifact.src}
+              alt={artifact.alt[locale]}
+              fill
+              sizes="192px"
+              aria-hidden={displayed !== index}
+              onLoad={() => {
+                ready.current.add(index);
+                if (selected === index) setDisplayed(index);
+              }}
+            />
+          ))}
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h4>{current.title[locale]}</h4>
+          <p>{current.caption[locale]}</p>
+        </div>
       </div>
     </div>
   );

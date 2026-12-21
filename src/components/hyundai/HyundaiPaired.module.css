@@ -1,15 +1,13 @@
 /* The paired design (board 33) on one sheet of the global stack: two
    raised environment planes, a ladder of five measures between their
    rails (the rails and rungs are the pairing, kept as lines), the five
-   steps on a slab, the outcome line. Planes, no edge, no rule; G2
-   corners. The one accent: the outcome's 8px square. */
+   steps on a slab, the outcome line. Planes, no edge, no rule.
+   The one accent: the outcome's 8px square. */
 .root { display: block; }
 .word { white-space: nowrap; }
 :global(html[lang="zh-CN"]) .root { line-break: strict; }
 
-.sheet { padding: 24px 20px 28px; }
-@media (min-width: 640px) { .sheet { padding: 32px; } }
-@media (min-width: 1024px) { .sheet { padding: 40px; } }
+.sheet { padding: var(--space-card); }
 
 .title { margin: 0 0 28px; }
 /* The statistic's t stays lower case in the caps label */
@@ -33,14 +31,14 @@
   justify-content: center;
   max-width: calc(50% - 6px);
   padding: 8px 12px;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised);
   text-align: center;
 }
 .envName {
-  color: #f3f3f3;
-  font-size: 15px;
+  color: var(--color-ink);
+  font-size: var(--type-detail);
+  font-weight: 400;
   line-height: 1.3;
 }
 @media (min-width: 768px) {
@@ -51,7 +49,7 @@
     min-height: 72px;
     padding: 16px 20px;
   }
-  .envName { font-size: 22px; }
+  .envName { font-size: var(--type-title); font-weight: 700; letter-spacing: var(--tracking-heading); }
 }
 
 .rungs {
@@ -89,7 +87,7 @@
 .measure {
   grid-column: 2;
   grid-row: 1;
-  color: #f3f3f3;
+  color: var(--color-ink);
   line-height: 22px;
   text-align: center;
   white-space: nowrap;
@@ -122,14 +120,14 @@
   grid-row: 3;
   max-width: 56ch;
   justify-self: center;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-align: center;
   text-wrap: balance;
 }
-.sep { color: #8c8c8c; }
+.sep { color: var(--color-mute); }
 @media (max-width: 767px) {
   .sep { display: none; }
-  .metaSrc { display: block; color: #f3f3f3; }
+  .metaSrc { display: block; color: var(--color-ink); }
   .rung {
     --pc: 47px;
     padding: 14px 0 16px;
@@ -141,14 +139,12 @@
 /* ══ The steps, on a slab ══ one chain of the five step titles, each a
    numbered square, joined by small arrows; the board's lines for each
    step in a collapsed row under it */
-/* a slab set on the sheet: the raised corner */
+/* A utility card set on the sheet. */
 .process.process {
   margin-top: 24px;
-  padding: 18px 20px;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  padding: var(--space-card);
+  border-radius: var(--aspen-radius-card);
 }
-@media (min-width: 640px) { .process.process { padding: 20px 28px; } }
 .chain {
   display: flex;
   flex-wrap: wrap;
@@ -180,12 +176,11 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--r-tag, 10px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #1c1c1c;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
-.stepTitle { color: #f3f3f3; }
+.stepTitle { color: var(--color-ink); }
 .arrow {
   position: relative;
   display: block;
@@ -221,25 +216,22 @@
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-feedback);
 }
 .moreSum::-webkit-details-marker { display: none; }
+.moreSum:focus-visible { color: var(--color-ink); }
 @media (hover: hover) {
-  .moreSum:hover { color: #f3f3f3; }
+  .moreSum:hover { color: var(--color-ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moreSum { transition: color var(--motion-feedback), transform var(--motion-feedback); }
+  .moreSum:active { transform: translateY(2px); }
 }
 /* the sign: a plus that turns to a cross when open */
 .plus {
-  position: relative;
   flex: none;
-  width: 9px;
-  height: 9px;
   transition: transform var(--t-2) var(--ease-arrive);
 }
-.plus i {
-  position: absolute;
-  background: currentColor;
-}
-.plus i:first-child { left: 0; right: 0; top: 4px; height: 1px; }
-.plus i:last-child { top: 0; bottom: 0; left: 4px; width: 1px; }
 .more[open] .plus { transform: rotate(45deg); }
 .moreList {
   display: grid;
@@ -263,10 +255,10 @@
 @media (min-width: 900px) {
   .moreItem { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
-.moreNum { color: #8c8c8c; }
+.moreNum { color: var(--color-mute); }
 .stepLine {
   max-width: 28ch;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 
@@ -304,7 +296,7 @@
   align-items: baseline;
   gap: 10px;
   margin: 10px 0 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-align: center;
 }
 .mark {

@@ -9,10 +9,7 @@
    is scaled to the field's width and centred, as the SVG's slice is). */
 .root { width: 100%; }
 
-.sheet { padding: 20px; }
-@media (min-width: 640px) {
-  .sheet { padding: 32px; }
-}
+.sheet { padding: var(--space-card); }
 
 .field {
   container-type: inline-size;
@@ -34,11 +31,11 @@
   height: 100%;
 }
 
-.gridDot { fill: #8c8c8c; }
+.gridDot { fill: var(--color-line); }
 
 .ring {
   fill: none;
-  stroke: #8c8c8c;
+  stroke: var(--color-soft);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -51,13 +48,13 @@
   vector-effect: non-scaling-stroke;
 }
 .spoke {
-  stroke: #8c8c8c;
+  stroke: var(--color-soft);
   stroke-width: 1;
   transform-box: fill-box;
   transform-origin: 0 50%;
 }
 .overlay {
-  stroke: #f3f3f3;
+  stroke: var(--color-ink);
   stroke-width: 1.5;
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
@@ -80,12 +77,12 @@
 .point {
   width: 8px;
   height: 8px;
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 .hub {
   width: 14px;
   height: 14px;
-  background: var(--accent, #f3f3f3);
+  background: var(--accent, var(--color-ink));
 }
 
 /* ── The labels ── */
@@ -121,21 +118,21 @@
 
 /* S4 */
 .name {
-  color: #f3f3f3;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
 }
 /* S6 */
 .reg,
 .hubLabel,
 .legend {
-  font-size: 15px;
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.5;
 }
-.reg { color: #8c8c8c; }
+.reg { color: var(--color-mute); }
 :is(.reg, .hubLabel, .legend):lang(zh) { line-height: 1.65; }
 
 .scope {
@@ -148,11 +145,11 @@
   box-sizing: border-box;
   width: 8px;
   height: 8px;
-  border: 1px solid #8c8c8c;
+  border: 1px solid var(--color-soft);
 }
 .sq[data-on="true"] {
-  border-color: #f3f3f3;
-  background: #f3f3f3;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
 }
 
 /* The hub's label, 16px under the ring's foot (--py is the foot, y 300).
@@ -161,7 +158,7 @@
   left: 50%;
   margin: 0;
   translate: -50% 16px;
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
 }
 
@@ -173,7 +170,7 @@
   flex-wrap: wrap;
   gap: 8px 24px;
   margin: 24px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .legendItem {
   display: inline-flex;
@@ -190,18 +187,18 @@
   box-sizing: border-box;
   width: 8px;
   height: 8px;
-  border: 1px solid #8c8c8c;
+  border: 1px solid var(--color-soft);
 }
 .legendSq[data-on="true"] {
-  border-color: #f3f3f3;
-  background: #f3f3f3;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
 }
 
-/* ── Pointing at a market: its spoke in ink, the other markets fade.
-   The hub and ring never fade. ── */
-.point,
-.market { transition: opacity var(--t-1, 160ms) var(--ease-arrive); }
-.field[data-active="true"] :is(.market, .point):not([data-on="true"]) { opacity: 0.45; }
+/* Keep labels legible while highlighting the selected spoke. */
+.point { transition: background-color var(--motion-feedback); }
+.market .name { transition: color var(--motion-feedback); }
+.field[data-active="true"] .point:not([data-on="true"]) { background: var(--color-soft); }
+.field[data-active="true"] .market:not([data-on="true"]) .name { color: var(--color-mute); }
 
 /* ── Entrance, once at 35% in view: the ring and hub, then the spokes
    out one by one, then the points with their labels, then the legend.
@@ -246,7 +243,7 @@
   .rowPoint {
     width: 8px;
     height: 8px;
-    background: #f3f3f3;
+    background: var(--color-ink);
   }
   .rowText {
     display: flex;
@@ -254,10 +251,13 @@
     min-width: 0;
   }
   .rowText .name {
-    font-size: 20px;
     white-space: normal;
   }
   .rowText .name:lang(zh) { word-break: keep-all; }
+  .rowText .reg,
+  .legend { font-size: var(--type-body); }
+  .legend { column-gap: 12px; }
+  .legendItem { gap: 4px; }
   .row .scope { margin-top: 0; }
 }
 

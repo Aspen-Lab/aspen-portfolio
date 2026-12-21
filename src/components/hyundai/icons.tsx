@@ -148,7 +148,7 @@ export function HmiIcon({
 /** The speed-limit sign: a white rounded sign with a black keyline,
     "SPEED" / "LIMIT" over the limit. `size` is its width in design px
     (57 in the final cluster); it is 40 : 51. */
-export function SpeedSign({ limit, size = 57 }: { limit: number; size?: number }) {
+export function SpeedSign({ limit, size = 57, compact = false }: { limit: number; size?: number; compact?: boolean }) {
   return (
     <svg
       viewBox="0 0 40 51"
@@ -161,13 +161,17 @@ export function SpeedSign({ limit, size = 57 }: { limit: number; size?: number }
       <rect x="0.4" y="0.4" width="39.2" height="50.2" rx="6" fill={HMI.sign} />
       <rect x="3.2" y="3.2" width="33.6" height="44.6" rx="3.8" fill="none" stroke={HMI.signInk} strokeWidth="1.4" />
       <g fill={HMI.signInk} textAnchor="middle" fontWeight="600">
-        <text x="20" y="14.6" fontSize="7.4" letterSpacing="-0.15">
-          SPEED
-        </text>
-        <text x="20" y="22.2" fontSize="7.4" letterSpacing="-0.15">
-          LIMIT
-        </text>
-        <text x="20" y="41.4" fontSize="20.5" letterSpacing="-0.4">
+        {!compact && (
+          <>
+            <text x="20" y="14.6" fontSize="7.4" letterSpacing="-0.15">
+              SPEED
+            </text>
+            <text x="20" y="22.2" fontSize="7.4" letterSpacing="-0.15">
+              LIMIT
+            </text>
+          </>
+        )}
+        <text x="20" y={compact ? 34 : 41.4} fontSize={compact ? 24 : 20.5} letterSpacing="-0.4">
           {limit}
         </text>
       </g>

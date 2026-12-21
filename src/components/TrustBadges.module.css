@@ -1,59 +1,31 @@
-/* A quiet row of marks underneath the introduction. */
-.rows { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
-.viewport { min-width: 0; flex: 1; overflow: hidden; }
-.track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
-.track[data-paused="true"] { animation-play-state: paused; }
-.badges { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 32px; min-width: 100vw; padding-right: 32px; }
-.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+.badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-grid);
+  color: var(--color-mute);
+}
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  background: transparent;
-  color: #8c8c8c;
-  font-size: 16px;
-  line-height: 1;
-  flex: none;
-  white-space: nowrap;
-  transition: color 180ms var(--ease-arrive);
+  min-height: 24px;
+  font-size: var(--type-detail);
+  line-height: 1.5;
 }
+
 .mark { width: 18px; height: 18px; flex: none; fill: currentColor; }
-.badge > span { min-width: 0; }
 .markWide { width: 30px; height: 15px; flex: none; fill: currentColor; }
-.nwss {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  flex: none;
-  filter: grayscale(1) invert(1);
-  opacity: 0.65;
-  /* The source is a dark emblem on white. Subtract its luminance from a
-     solid mask so the white JPEG background becomes transparent. */
-  mask-image: linear-gradient(#fff, #fff), url("/logos/nwss-mark.svg");
-  mask-size: 100% 100%;
-  mask-mode: alpha, luminance;
-  mask-composite: exclude;
-  -webkit-mask-image: linear-gradient(#fff, #fff), url("/logos/nwss-mark.svg");
-  -webkit-mask-size: 100% 100%;
-  -webkit-mask-composite: xor;
-}
 .logo { display: block; flex: none; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain; }
-.pause { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--color-mute); background: transparent; cursor: pointer; }
-.pause:hover { color: var(--color-ink); }
-.pause:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
-@media (hover: hover) {
-  .badge:hover { color: var(--color-ink); }
+@media (width < 1200px) {
+  .badges {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-@media (max-width: 767px) {
-  .rows { gap: 8px; }
-  .badges { gap: 18px; padding-right: 18px; }
-  .badge { min-height: 44px; font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .badge { transition: none; }
-  .track { width: auto; animation: none; }
-  .badges { min-width: 0; flex: 1; flex-wrap: wrap; justify-content: flex-start; padding-right: 0; }
-  .badges + .badges, .pause { display: none; }
+@media (width < 700px) {
+  .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .logo { max-width: 44%; }
+  .badge:has(.logo:only-child) .logo { max-width: 100%; }
 }

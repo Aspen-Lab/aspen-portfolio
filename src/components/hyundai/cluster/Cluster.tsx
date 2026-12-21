@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { BLUE_UI, BOARD21, DESIGN, HMI, ROUND2, TYPE, hmiFont, type Palette } from "../product";
 import { EgoCar, HmiIcon, OtherCar, SpeedSign, paletteGreen } from "../icons";
 import type { ClusterState, IconKey, IconSpec, Panel, Ring, Scene, Tone } from "./states";
+import { usePhoneLayout } from "./Stage";
 import s from "./cluster.module.css";
 
 /* ══ The Green UI instrument cluster, drawn in code ═══════════════════════
@@ -62,8 +63,11 @@ const textWidth = (text: string, size: number) => {
 /** The ring label: boards 34/37 and the videos set it a step above
     board 22's Title 3, at about 37 design px, lines 48.5 apart */
 const RING_LABEL = { size: 37, weight: 600, lead: 48.5 } as const;
-const PANEL_TITLE = TYPE.title3;
-const PANEL_SUB = TYPE.body1;
+// Recompute the pill and neighbouring icon positions with the actual type.
+const PANEL_TYPE = { title: TYPE.title3.size, sub: TYPE.body1.size, titleBase: 96, subBase: 131 };
+const PHONE_TYPE = { title: 48, sub: 42, titleBase: 94, subBase: 141 };
+const PHONE_EXPANDED = { ...PHONE_TYPE, title: 38, sub: 38 };
+const PANEL_SUB_INK = "#B8B8B8";
 
 /* ── Palettes ─────────────────────────────────────────────────────────── */
 
@@ -294,18 +298,19 @@ export function SpeedBlock({
   const set = cruise?.set;
   const sets = useTrail(String(set ?? ""), String(set ?? ""), set, still);
   const tones = ["green", "grey", "cyan"] as const;
-  const setColor = c.cruise[cruise?.tone ?? "green"];
+  const cruiseInk = { ...c.cruise, grey: HMI.sub };
+  const setColor = cruiseInk[cruise?.tone ?? "green"];
   return (
     <div className={`${s.part} ${hmiFont.className}`} data-part="speed" data-still={still || undefined}>
       {/* the cruise row, one layer per tone */}
       {tones.map((t) => (
         <Mark key={t} r={[0, 140, 360, 90]} style={{ opacity: cruise?.tone === t ? 1 : 0 }}>
           <rect x={SPEED.chipX} y={SPEED.chipY} width={56} height={20} rx={2} fill={c.cruise[t]} />
-          <Words x={SPEED.chipX + 28} y={SPEED.chipY + 14.6} size={13} weight={600} fill={HMI.bg} spacing={0.15}>
+          <Words x={SPEED.chipX + 28} y={SPEED.chipY + 14.6} size={13} weight={600} fill={t === "grey" ? HMI.text : HMI.bg} spacing={0.15}>
             CRUISE
           </Words>
           <rect x={0} y={SPEED.ruleY} width={SPEED.ruleW} height={4} fill={c.cruise[t]} />
-          <Words x={SPEED.chipX - 1.5} y={SPEED.setBase} size={27} weight={600} fill={c.cruise[t]} anchor="start">
+          <Words x={SPEED.chipX - 1.5} y={SPEED.setBase} size={27} weight={600} fill={cruiseInk[t]} anchor="start">
             mph
           </Words>
         </Mark>
@@ -512,8 +517,6 @@ const P = {
   foldPadR: 50,
   afterPadL: 40,
   afterPadR: 36,
-  titleBase: 96,
-  subBase: 131,
 };
 
 /** Each icon's box in the panel, design px (board 35 and video 40) */
@@ -530,7 +533,7 @@ type PanelLayout = {
   trail: number | null;
 };
 
-function layoutPanel(panel: Panel): PanelLayout {
+function layoutPanel(panel: Panel, type: typeof PHONE_TYPE): PanelLayout {
   let x = P.padL;
   const sign = x;
   x += P.signW;
@@ -549,7 +552,7 @@ function layoutPanel(panel: Panel): PanelLayout {
     return to;
   };
   const words = (title: string, sub: string) => {
-    const w = Math.max(textWidth(title, PANEL_TITLE.size), textWidth(sub, PANEL_SUB.size));
+    const w = Math.max(textWidth(title, type.title), textWidth(sub, type.sub));
     text = { x: x + P.gapSign, w, title, sub };
     x += P.gapSign + w;
   };
@@ -574,7 +577,7 @@ function layoutPanel(panel: Panel): PanelLayout {
       if (panel.icons.length > 0) x = row(panel.icons, x + P.gapText);
       if (panel.trail) {
         trail = x + P.gapText;
-        x = trail + textWidth("HDA", PANEL_TITLE.size);
+        x = trail + textWidth("HDA", type.title);
       }
       x += P.padR;
       break;
@@ -673,7 +676,9 @@ export function StatusPanel({
   still?: boolean;
 }) {
   const c = colors(palette);
-  const L = layoutPanel(panel);
+  const phone = usePhoneLayout();
+  const type = !phone ? PANEL_TYPE : panel.kind === "expanded" ? PHONE_EXPANDED : PHONE_TYPE;
+  const L = layoutPanel(panel, type);
   const sig = JSON.stringify(L);
   const iconX = useMemory(
     sig,
@@ -702,7 +707,7 @@ export function StatusPanel({
       <div className={`${s.fx} ${s.abs}`} style={{ ...at(0, P.cy - (P.signW * 51) / 80), transform: tx(L.sign) }}>
         {limits.map((it) => (
           <div key={it.key} className={`${s.fx} ${s.fade} ${s.stack}`} data-live={it.live} data-born={it.born || undefined}>
-            <SpeedSign limit={it.value} size={P.signW} />
+            <SpeedSign limit={it.value} size={P.signW} compact={phone} />
           </div>
         ))}
       </div>
@@ -710,10 +715,10 @@ export function StatusPanel({
       {texts.map((it) =>
         it.value === null ? null : (
           <Mark key={it.key} r={PANEL_R} live={it.live} born={it.born}>
-              <Words x={it.value.x + it.value.w / 2} y={P.titleBase} size={PANEL_TITLE.size} weight={PANEL_TITLE.weight} fill={HMI.text}>
+              <Words x={it.value.x + it.value.w / 2} y={type.titleBase} size={type.title} weight={TYPE.title3.weight} fill={HMI.text}>
                 {it.value.title}
               </Words>
-              <Words x={it.value.x + it.value.w / 2} y={P.subBase} size={PANEL_SUB.size} weight={PANEL_SUB.weight} fill={HMI.sub}>
+              <Words x={it.value.x + it.value.w / 2} y={type.subBase} size={type.sub} weight={TYPE.body1.weight} fill={PANEL_SUB_INK}>
                 {it.value.sub}
               </Words>
           </Mark>
@@ -721,7 +726,7 @@ export function StatusPanel({
       )}
       {/* the Blue UI's closing "HDA" */}
       <Mark r={PANEL_R} style={{ opacity: L.trail === null ? 0 : 1 }}>
-        <Words x={L.trail ?? L.main.x1 - P.padR} y={P.cy + 11.2} size={PANEL_TITLE.size} weight={PANEL_TITLE.weight} fill={BLUE_UI.cyan} anchor="start">
+        <Words x={L.trail ?? L.main.x1 - P.padR} y={P.cy + type.title * 0.35} size={type.title} weight={TYPE.title3.weight} fill={BLUE_UI.cyan} anchor="start">
           HDA
         </Words>
       </Mark>

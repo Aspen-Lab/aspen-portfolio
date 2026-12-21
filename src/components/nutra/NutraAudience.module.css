@@ -1,63 +1,29 @@
-/* One split card: Group A on the slab, Group B on a sheet over two back
-   planes. The two meet by tone, with no edge or rule anywhere; flat
-   fills, square marks, no gradient. The accent fills B's letter block and
-   nothing else. Type is the ramp (.t-label, .t-subhead, .t-small). */
 .fig { margin: 0; }
 
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 768px) {
-  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
-/* ── A: the slab ── on a phone it sits on top of B's sheet; from 768px
-   it is the left half, the same height as B's sheet (the stack's 16px
-   margin is matched below it). A split card: only the card's outer
-   corners are round (G2), where A and B meet they stay square. */
-.a.a {
+/* Round only the outside corners of the pair. */
+.a.a,
+.b.b {
   min-width: 0;
-  margin: 0 6px 0 0;
-  padding: 24px;
-  border-radius: var(--r-plane) var(--r-plane) 0 0;
-  corner-shape: squircle;
+  padding: var(--space-card);
 }
-@media (min-width: 640px) {
-  .a.a { margin-right: 9px; }
-}
-@media (min-width: 768px) {
-  .a.a {
-    margin: 0 0 16px;
-    padding: 40px;
-    border-radius: var(--r-plane) 0 0 var(--r-plane);
-  }
-}
-
-/* ── B: the front sheet, its two back sheets showing under it. The back
-   sheets are copies of the front one, so they take its corners: round on
-   the card's outside, square on the side that meets A. ── */
+.a.a { border-radius: var(--aspen-radius-card) var(--aspen-radius-card) 0 0; }
 .bStack {
   display: grid;
   min-width: 0;
 }
-.b.b,
-.bStack::before,
-.bStack::after {
-  border-radius: 0 0 var(--r-plane) var(--r-plane);
-  corner-shape: squircle;
-}
 .b.b {
   display: grid;
-  padding: 24px;
+  border-radius: 0 0 var(--aspen-radius-card) var(--aspen-radius-card);
 }
 @media (min-width: 768px) {
-  .b.b,
-  .bStack::before,
-  .bStack::after {
-    border-radius: 0 var(--r-plane) var(--r-plane) 0;
-  }
-  .b.b { padding: 40px; }
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a.a { border-radius: var(--aspen-radius-card) 0 0 var(--aspen-radius-card); }
+  .b.b { border-radius: 0 var(--aspen-radius-card) var(--aspen-radius-card) 0; }
 }
 
 /* ── One group ── */
@@ -84,32 +50,30 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
-  color: #8c8c8c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-well);
+  color: var(--color-mute);
   font-family: var(--font-sans);
-  font-size: 30px;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: var(--type-section);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
 }
 @media (min-width: 640px) {
   .letter {
     width: 64px;
     height: 64px;
-    font-size: 40px;
   }
 }
 .letter[data-front="true"] {
-  background: var(--accent, #f3f3f3);
-  color: #0f0f0f;
+  background: var(--accent, var(--color-ink));
+  color: var(--on-fill);
 }
 
 .names { min-width: 0; }
 .label { margin: 0; }
 .title { margin: 6px 0 0; }
-[data-side="A"] .title { color: #8c8c8c; }
+[data-side="A"] .title { color: var(--color-mute); }
 
 .rows {
   display: grid;
@@ -125,16 +89,16 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
-[data-side="A"] .row { color: #8c8c8c; }
+[data-side="A"] .row { color: var(--color-mute); }
 /* A 6px square, centred on the first line */
 .sq {
   flex: none;
   width: 6px;
   height: 6px;
   margin-top: calc((1lh - 6px) / 2);
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 [data-side="A"] .sq { background: #8c8c8c; }
 
@@ -143,7 +107,7 @@
   margin: auto 0 0;
   padding-top: 16px;
 }
-[data-side="B"] .tag { color: #f3f3f3; }
+[data-side="B"] .tag { color: var(--color-ink); }
 
 /* Chinese is held word by word, so no line ends inside a word */
 .word { white-space: nowrap; }

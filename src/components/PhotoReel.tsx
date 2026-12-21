@@ -1,178 +1,158 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
-
-/* A wall of photographs, and a viewer.
-   The reels used to be a sideways scroll of fixed-height tiles, each
-   forced into a declared ratio and cropped to it (Aspen: 「很多图片被裁
-   切，而且横向不好」). Now every photo keeps its own proportions — the
-   sizes come from the files — in a masonry of two or three columns that
-   fills the width, no cropping, no sideways scroll. Hovering shows the
-   frame number; clicking opens the frame full size, never cropped
-   (object-contain), with a readout, arrows, ← → and Esc. No corner marks
-   on either (「线框我们用面」): a photo is its own plane.
-   Captions are sentences, so they are set as sentences: the sans, in
-   sentence case, in mute, brightening with the photo on hover. Mono is
-   kept for the one thing that is a label — the frame index, set on a
-   small raised plane in the corner of the photo, and in the viewer's
-   readout. */
+import { Icon } from "@/components/Icon";
+import shared from "./Workshop.module.css";
+import styles from "./PhotoReel.module.css";
 
 export type Frame = {
   src: string;
   alt: string;
-  /** The file's own pixel size — the layout keeps this ratio exactly. */
   w: number;
   h: number;
   caption?: string;
-  priority?: boolean;
 };
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-const pad = (n: number) => String(n).padStart(2, "0");
+type Album = { key: string; label: string; frames: Frame[] };
 
-export function PhotoReel({ frames, label }: { frames: Frame[]; label: string }) {
-  const reduce = useReducedMotion();
+export function PhotoReel({ cn, albums }: { cn: boolean; albums: Album[] }) {
+  const id = useId();
+  const [active, setActive] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const album = albums?.[active];
+  if (!album) return null;
+  const { label, frames } = album;
+  const photo = open === null ? null : frames[open];
 
-  const step = useCallback(
-    (d: number) => setOpen((i) => (i === null ? null : (i + d + frames.length) % frames.length)),
-    [frames.length],
-  );
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number;
+    if (event.key === "ArrowRight") next = (index + 1) % albums.length;
+    else if (event.key === "ArrowLeft") next = (index + albums.length - 1) % albums.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = albums.length - 1;
+    else return;
+    event.preventDefault();
+    setActive(next);
+    tabs.current[next]?.focus();
+  }
 
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, step]);
+  function step(direction: number) {
+    setOpen(index => index === null ? null : (index + direction + frames.length) % frames.length);
+  }
 
-  const current = open === null ? null : frames[open];
+  function swipe(event: TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.touches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy))) step(dx < 0 ? 1 : -1);
+  }
 
   return (
     <>
-      {/* Masonry: CSS columns keep each photo at its own ratio; captions ride under their photo. */}
-      <div className="columns-2 lg:columns-3 gap-5 sm:gap-6 [&>*]:mb-5 sm:[&>*]:mb-6">
-        {frames.map((f, i) => (
-          <figure key={f.src} className="group break-inside-avoid">
+      <div role="tablist" aria-label={cn ? "生活相册" : "Photo albums"} className={`${shared.tabs} ${styles.albums}`}>
+        {albums.map((album, index) => (
+          <button
+            key={album.key}
+            type="button"
+            role="tab"
+            className={`tab-line ${shared.tab}`}
+            id={`${id}-tab-${index}`}
+            aria-selected={index === active}
+            aria-controls={id}
+            tabIndex={index === active ? 0 : -1}
+            ref={tab => { tabs.current[index] = tab; }}
+            onClick={() => setActive(index)}
+            onKeyDown={event => navigate(event, index)}
+          >
+            {album.label}
+          </button>
+        ))}
+      </div>
+
+      <div key={album.key} id={id} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} className={styles.wall}>
+        {frames.map((frame, index) => (
+          <figure key={frame.src} className={styles.frame}>
             <button
               type="button"
-              onClick={() => setOpen(i)}
-              aria-label={`${label} · ${pad(i + 1)} / ${pad(frames.length)}${f.caption ? ` · ${f.caption}` : ""}`}
-              className="relative block w-full plate plate-figure cursor-pointer"
+              className={styles.thumbnail}
+              aria-haspopup="dialog"
+              aria-label={`${cn ? "放大查看" : "Enlarge"} · ${frame.caption || frame.alt}`}
+              onClick={event => {
+                event.currentTarget.focus({ preventScroll: true });
+                setOpen(index);
+                viewer.current?.showModal();
+              }}
             >
               <Image
-                src={f.src}
-                alt={f.alt}
-                width={f.w}
-                height={f.h}
-                priority={f.priority}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 45vw, 30vw"
-                className="block w-full h-auto transition-transform duration-[900ms] group-hover:scale-[1.02]"
-                style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
+                src={frame.src}
+                alt={frame.alt}
+                width={frame.w}
+                height={frame.h}
+                sizes="(min-width: 1280px) 278px, (min-width: 1024px) 23vw, (min-width: 640px) 30vw, 46vw"
               />
             </button>
-            {/* No small index tag on the photo (it was "01 / 08" in 10px mono);
-                the caption is the one line under it, at 15px. */}
-            {f.caption && (
-              <figcaption className="mt-3 text-[15px] leading-[1.5] tracking-[-0.005em] text-mute text-pretty transition-colors duration-300 group-hover:text-ink">
-                {f.caption}
-              </figcaption>
-            )}
+            {frame.caption && <figcaption>{frame.caption}</figcaption>}
           </figure>
         ))}
       </div>
 
-      <AnimatePresence>
-        {current && open !== null && (
-          <motion.div
-            key="viewer"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${label} · ${pad(open + 1)} / ${pad(frames.length)}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
-            className="fixed inset-0 z-[90] bg-paper/96 backdrop-blur-[2px] flex flex-col"
-            onClick={() => setOpen(null)}
+      <dialog
+        ref={viewer}
+        className={styles.viewer}
+        aria-label={label}
+        onClose={() => setOpen(null)}
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        onKeyDown={event => {
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          step(event.key === "ArrowRight" ? 1 : -1);
+        }}
+      >
+        <div className={styles.controls}>
+          <button type="button" className="action-icon" aria-label={cn ? "关闭" : "Close"} onClick={() => viewer.current?.close()}>
+            <Icon name="x" size="control" />
+          </button>
+          <p aria-live="polite" aria-atomic="true">
+            {label}
+            {open !== null && <span>{open + 1} / {frames.length}</span>}
+          </p>
+          <button type="button" className="action-icon" aria-label={cn ? "上一张" : "Previous"} onClick={() => step(-1)}>
+            <Icon name="chevron-left" size="control" />
+          </button>
+          <button type="button" className="action-icon" aria-label={cn ? "下一张" : "Next"} onClick={() => step(1)}>
+            <Icon name="chevron-right" size="control" />
+          </button>
+        </div>
+        {photo && (
+          <figure
+            onTouchStart={event => {
+              const touch = event.touches[0];
+              touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+            }}
+            onTouchEnd={swipe}
           >
-            <div className="container-fluid flex items-center justify-between h-16 text-[15px] text-mute">
-              <span className="tabular-nums">
-                {label} <span className="text-mute">·</span> {open + 1} / {frames.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpen(null)}
-                aria-label="Close"
-                className="plate-button inline-flex items-center gap-2 min-h-11 px-4 text-mute hover:text-ink cursor-pointer"
-              >
-                Esc <X className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </div>
-
-            <div className="relative flex-1 min-h-0 container-fluid pb-6 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); step(-1); }}
-                aria-label="Previous"
-                className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 p-3 text-mute hover:text-ink cursor-pointer z-10"
-              >
-                <ChevronLeft className="w-6 h-6" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); step(1); }}
-                aria-label="Next"
-                className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 p-3 text-mute hover:text-ink cursor-pointer z-10"
-              >
-                <ChevronRight className="w-6 h-6" strokeWidth={1.5} />
-              </button>
-
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.figure
-                  key={current.src}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.28, ease: EASE }}
-                  className="relative flex flex-col items-center max-w-full max-h-full"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="relative p-5 sm:p-7">
-                    {/* The photo takes its own ratio and fits the viewport; nothing is cropped. */}
-                    <div
-                      className="relative plate overflow-hidden"
-                      style={{
-                        aspectRatio: `${current.w} / ${current.h}`,
-                        width: `min(calc(100vw - 8rem), calc((100vh - 14rem) * ${current.w} / ${current.h}), 1240px)`,
-                      }}
-                    >
-                      <Image src={current.src} alt={current.alt} fill sizes="92vw" className="object-contain" priority />
-                    </div>
-                  </div>
-                  {current.caption && (
-                    <figcaption className="mt-1 max-w-[56ch] px-4 text-center text-[17px] leading-[1.5] tracking-[-0.005em] text-mute text-pretty">
-                      {current.caption}
-                    </figcaption>
-                  )}
-                </motion.figure>
-              </AnimatePresence>
-            </div>
-          </motion.div>
+            <Image
+              key={photo.src}
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.w}
+              height={photo.h}
+              sizes="(min-width: 1280px) 1240px, 95vw"
+              loading="eager"
+            />
+            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+          </figure>
         )}
-      </AnimatePresence>
+      </dialog>
     </>
   );
 }

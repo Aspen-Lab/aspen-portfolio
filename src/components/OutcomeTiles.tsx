@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { useInView } from "motion/react";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import styles from "./OutcomeTiles.module.css";
 
 /* Outcome cards as planes: solid tiles with no edge, the figure large, a
@@ -88,8 +89,8 @@ function Tile({ item }: { item: OutcomeTile }) {
             <span />
           )}
           {item.href && (
-            <span aria-hidden className={styles.arrow}>
-              →
+            <span className={styles.arrow}>
+              <Icon name="arrow-right" size="control" />
             </span>
           )}
         </span>
@@ -113,15 +114,11 @@ export function OutcomeTiles({
   /** Columns from 1024px up (two from 640px); defaults to one per item */
   columns?: 2 | 3 | 4;
 }) {
-  // One type size for the row, set by its longest figure (code blocks
-  // are drawn, not set, so they do not count)
-  const chars = Math.max(3, ...items.filter((it) => it.viz !== "codes").map((it) => it.value.length));
   return (
     <ul
       className={styles.tiles}
       data-count={items.length}
       data-cols={columns ?? Math.min(4, Math.max(1, items.length))}
-      style={{ "--chars": chars } as CSSProperties}
     >
       {items.map((it) => (
         <li key={it.label} className={styles.item}>

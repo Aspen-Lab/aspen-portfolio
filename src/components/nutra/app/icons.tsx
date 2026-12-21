@@ -183,13 +183,13 @@ export function StepMark({ state }: { state: "todo" | "now" | "done" }) {
     return (
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden focusable="false">
         <circle cx="9" cy="9" r="9" fill="var(--o)" />
-        <path d="m9 4.6 1.3 2.7 2.9.4-2.1 2 .5 2.9L9 11.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fff" />
+        <path d="m9 4.6 1.3 2.7 2.9.4-2.1 2 .5 2.9L9 11.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="var(--nutra-on-brand)" />
       </svg>
     );
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden focusable="false">
       <circle cx="9" cy="9" r="9" fill="var(--g)" />
-      <path d="m5.3 9.3 2.5 2.4 4.9-5" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m5.3 9.3 2.5 2.4 4.9-5" fill="none" stroke="var(--nutra-on-brand)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -200,12 +200,12 @@ export function TipMark({ warn }: { warn?: boolean }) {
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden focusable="false">
       <circle cx="12" cy="12" r="12" fill={warn ? "var(--o)" : "var(--g)"} />
       {warn ? (
-        <g fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke="var(--nutra-on-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 6.2 18 16.6H6z" />
           <path d="M12 10.4v2.7M12 15.1v.01" />
         </g>
       ) : (
-        <g fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke="var(--nutra-on-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9.4 15.2c0-1.6-1.9-2.4-1.9-4.6a4.5 4.5 0 0 1 9 0c0 2.2-1.9 3-1.9 4.6z" />
           <path d="M10 17.6h4" />
         </g>

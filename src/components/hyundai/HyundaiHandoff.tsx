@@ -31,7 +31,7 @@ import styles from "./HyundaiHandoff.module.css";
    Entrance, once on view: the screen rises 8px and fades in, the rows
    step in 60ms apart, the notes land last. Reduced motion: the final
    frame, 160ms fades. On a phone the stage is a window on the cluster's
-   middle (design x 374–1374: the speed, the strip, the road and the
+   middle (design x 536–1396: the gears, the strip, the road and the
    car). */
 
 const COPY = {
@@ -87,7 +87,7 @@ export function HyundaiHandoff() {
       <div className={styles.card}>
         <div className={styles.stage}>
           <div className={styles.screen}>
-            <ClusterStage designW={ORIGINAL.w} designH={ORIGINAL.h} mobileWindow={1000} cx={874}>
+            <ClusterStage designW={ORIGINAL.w} designH={ORIGINAL.h} mobileWindow={860} cx={966}>
               <OriginalCluster hda={hda} />
             </ClusterStage>
             {/* The marks, in CSS px over the scaled render */}

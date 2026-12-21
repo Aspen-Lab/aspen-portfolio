@@ -15,6 +15,7 @@ import { LayerStack } from "@/components/LayerStack";
 import { ChapterNav } from "@/components/ChapterNav";
 import { StatGrid } from "@/components/StatGrid";
 import { MarketsRow } from "@/components/MarketsRow";
+import { Icon } from "@/components/Icon";
 import { IconList } from "@/components/IconList";
 import { RichText } from "@/components/RichText";
 import { Callout } from "@/components/Callout";
@@ -24,7 +25,7 @@ import { AnnotatedImage } from "@/components/AnnotatedImage";
 import { NonstopRoute } from "@/components/NonstopRoute";
 import { SurfaceLedger, SurfaceTabs } from "@/components/SurfaceLedger";
 import { EmailRender } from "@/components/EmailRender";
-import { Band, bandStyles } from "@/components/Band";
+import { Band } from "@/components/Band";
 import { OutcomeTiles } from "@/components/OutcomeTiles";
 import { LayerTabs } from "@/components/LayerSheet";
 import { OwnershipStrip } from "@/components/OwnershipStrip";
@@ -180,7 +181,7 @@ function emit(units: Unit[]): ReactNode[] {
   const out: ReactNode[] = [];
   const styled = (r: Run, key: number) =>
     r.tag === "strong" ? (
-      <strong key={key} className="font-medium text-ink">
+      <strong key={key} className="font-bold text-ink">
         {r.text}
       </strong>
     ) : r.tag === "em" ? (
@@ -337,30 +338,28 @@ export default async function CaseStudy({
 
   return (
     <article
-      className={`container-fluid pt-12 pb-24 ${styles.case}`}
+      className={`container-fluid ${styles.case}`}
+      data-chapters={chapters.length > 1 || undefined}
       data-layout={project.layout}
       style={project.accent ? ({ "--accent": project.accent } as React.CSSProperties) : undefined}
     >
-      <a href={`/${cn ? "cn" : "en"}?project=${encodeURIComponent(project.slug)}#work`} className={styles.back}>
-        <span aria-hidden className={styles.backArrow}>←</span>
+      <Link href="/#work" className={styles.back}>
+        <Icon name="arrow-left" className={styles.backArrow} />
         {cn ? "返回作品" : "Back to work"}
-      </a>
+      </Link>
 
       {/* Title on the left, the facts beside it at lg: the cover rises into
           the first screen instead of waiting under four rows of text. One
           kicker (the category, boxed); the client lives in the facts. */}
-      <div className="mt-12 grid gap-y-14 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end lg:gap-x-16 xl:gap-x-24">
+      <div className={styles.heroGrid}>
       <Reveal>
         <header className="max-w-4xl">
           <span className={styles.kicker}>{project.category}</span>
-          <h1
-            className="mt-6 type-display leading-[1.0] text-ink text-balance"
-            style={{ fontSize: "clamp(40px, 6vw, 84px)" }}
-          >
+          <h1 className="type-display text-ink">
             {cn ? <Hanzi text={project.title} /> : project.title}
           </h1>
           <p
-            className={`mt-8 text-[18px] leading-[1.6] text-mute max-w-2xl${cn && editorial ? ` ${KEEP_WORDS}` : ""}`}
+            className={`text-[length:var(--type-body)] text-mute max-w-2xl${cn && editorial ? ` ${KEEP_WORDS}` : ""}`}
           >
             {project.summary}
           </p>
@@ -369,17 +368,17 @@ export default async function CaseStudy({
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
-              className={`mt-7 ${styles.live}`}
+              className={styles.live}
             >
               {cn ? "访问" : "Visit"} {project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-              <span aria-hidden className={styles.liveArrow}>↗</span>
+              <Icon name="arrow-up-right" className={styles.liveArrow} />
             </a>
           )}
         </header>
       </Reveal>
 
       <Reveal delay={0.08}>
-        <dl className={`grid grid-cols-2 ${editorial ? "sm:grid-cols-3" : "sm:grid-cols-4"} lg:grid-cols-1 gap-x-8 gap-y-7 lg:gap-y-5 max-w-4xl`}>
+        <dl className={`${styles.facts} grid grid-cols-2 ${editorial ? "sm:grid-cols-3" : "sm:grid-cols-4"} lg:grid-cols-1 max-w-4xl`}>
           {facts.map((f, i) => (
             <div
               key={f.label}
@@ -396,9 +395,9 @@ export default async function CaseStudy({
       </Reveal>
       </div>
 
-      <Reveal delay={0.14}>
+      <Reveal delay={0.14} className={styles.heroBlock}>
         {project.cover && project.coverNotes ? (
-          <div className="mt-14">
+          <div>
             <AnnotatedImage
               src={project.cover}
               width={project.coverWidth ?? 1600}
@@ -415,7 +414,7 @@ export default async function CaseStudy({
           </div>
         ) : (
         <div
-          className="mt-14 aspect-[16/9] rounded-[var(--r-plane)] [corner-shape:squircle] overflow-hidden bg-cream relative"
+          className="aspect-[16/9] rounded-(--aspen-radius-feature) overflow-hidden bg-cream relative"
           style={project.coverBg ? { backgroundColor: project.coverBg } : undefined}
         >
           {project.heroVideo ? (
@@ -440,7 +439,7 @@ export default async function CaseStudy({
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-[15px] text-mute">
+              <span className="t-small text-mute">
                 cover · drop your hero shot here
               </span>
             </div>
@@ -452,7 +451,7 @@ export default async function CaseStudy({
       {/* The outcome ledger: one plane per figure, the figure large,
           stopping at the sections' right edge, clear of the chapter rail */}
       {project.metrics && project.metrics.length > 0 && (
-        <Reveal delay={0.18}>
+        <Reveal delay={0.18} className={styles.heroBlock}>
           <ul className={styles.ledger}>
             {project.metrics.map((m) => (
               <li key={m.label} className={styles.metric}>
@@ -482,8 +481,8 @@ export default async function CaseStudy({
       )}
 
       {project.status === "coming-soon" && (
-        <Reveal delay={0.22}>
-          <div className="mt-16">
+        <Reveal delay={0.22} className={styles.heroBlock}>
+          <div>
             <Callout variant="info" label={cn ? "说明" : "Heads up"}>
               {cn
                 ? "完整案例仍在整理中。正式发布之前，下面是简短版本；也[欢迎直接联系我，我很乐意当面讲解](mailto:xiaoyangw.design@gmail.com)。"
@@ -495,18 +494,18 @@ export default async function CaseStudy({
 
       {chapters.length > 1 && <ChapterNav chapters={chapters} />}
 
-      <div className={editorial ? "mt-[104px] md:mt-40" : chapters.length > 1 ? "mt-12" : "mt-24"}>
+      <div className={styles.sections}>
         {sections.map((s, i) => {
           const prevChapter = i > 0 ? sections[i - 1].chapter : undefined;
           const isFirstInChapter = s.chapter && s.chapter !== prevChapter;
           const chapterIndex = s.chapter ? chapters.indexOf(s.chapter) : -1;
 
           return (
-            <div key={`${s.heading}-${i}`}>
+            <div key={`${s.heading}-${i}`} className={styles.block}>
               {isFirstInChapter && (
                 <Reveal>
                   {/* The chapter's title alone: no index numeral before it */}
-                  <div id={`chapter-${chapterIndex + 1}`} data-chapter={chapterIndex} className={styles.chapter}>
+                  <div data-chapter={chapterIndex} className={styles.chapter}>
                     <span className={styles.chapterTitle}>{s.chapter}</span>
                   </div>
                 </Reveal>
@@ -517,20 +516,9 @@ export default async function CaseStudy({
               <Reveal delay={0.04} amount="some">
                 {/* Editorial: no max-w-5xl here; the CSS holds each child
                     to 64rem and lets a wide photograph take the container. */}
-                <section
-                  className={
-                    editorial
-                      ? i === 0
-                        ? undefined
-                        : "mt-[104px] md:mt-40"
-                      : `max-w-5xl ${isFirstInChapter ? "mt-0" : "mt-24"}`
-                  }
-                >
-                  <header className={editorial ? "mb-6 max-w-3xl" : "mb-10 max-w-3xl"}>
-                    <h2
-                      className="font-display font-light leading-[1.05] tracking-[-0.02em] text-ink text-balance"
-                      style={{ fontSize: "clamp(28px, 3.6vw, 44px)" }}
-                    >
+                <section className={`${styles.contentSection}${editorial ? "" : " max-w-5xl"}`}>
+                  <header className="max-w-3xl">
+                    <h2 className="type-section max-w-3xl text-ink">
                       {/* Headings may carry `code` too — never print backticks */}
                       {cn && !MARKUP.test(s.heading) ? (
                         <Hanzi text={s.heading} />
@@ -542,8 +530,8 @@ export default async function CaseStudy({
                   <RichText
                     className={
                       editorial
-                        ? `text-[18px] leading-[1.65] text-ink max-w-[40rem] ${cn ? KEEP_WORDS : "text-pretty"}`
-                        : "text-[17px] leading-[1.7] text-ink max-w-2xl"
+                        ? `text-[length:var(--type-body)] text-ink max-w-[40rem] ${cn ? KEEP_WORDS : "text-pretty"}`
+                        : "text-[length:var(--type-body)] text-ink max-w-2xl"
                     }
                   >
                     {s.body}
@@ -552,12 +540,12 @@ export default async function CaseStudy({
                       callout follows them all as the footnote, and a pull
                       quote closes the section. */}
                   {s.route && (
-                    <div className="mt-14">
+                    <div>
                       <NonstopRoute {...s.route} />
                     </div>
                   )}
                   {s.chart && (
-                    <div className="mt-10">
+                    <div>
                       <Chart
                         type={s.chart.type}
                         data={s.chart.data}
@@ -567,7 +555,7 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.userFlow && (
-                    <div className="mt-10">
+                    <div>
                       <UserFlow
                         steps={s.userFlow.steps}
                         branches={s.userFlow.branches}
@@ -576,17 +564,17 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.visual === "surfaces" && (
-                    <div className="mt-14">
+                    <div>
                       <SurfaceLedger />
                     </div>
                   )}
                   {s.visual === "email-render" && (
-                    <div className={editorial ? "mt-14" : "mt-12"}>
+                    <div>
                       <EmailRender />
                     </div>
                   )}
                   {s.statGrid && (
-                    <div className="mt-12">
+                    <div>
                       <StatGrid
                         items={s.statGrid.items.map((it) => ({
                           ...it,
@@ -597,12 +585,12 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.markets && s.markets.length > 0 && (
-                    <div className="mt-12">
+                    <div>
                       <MarketsRow items={s.markets} />
                     </div>
                   )}
                   {s.iconList && (
-                    <div className="mt-10">
+                    <div>
                       <IconList
                         items={s.iconList.items.map((it) => ({
                           ...it,
@@ -614,7 +602,7 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.layers && s.layers.length > 0 && (
-                    <div className="mt-12 max-w-4xl">
+                    <div className="max-w-4xl">
                       <LayerStack layers={s.layers} />
                     </div>
                   )}
@@ -622,7 +610,7 @@ export default async function CaseStudy({
                       Phones get the rows as stacked sheets (only one form
                       is ever displayed, so assistive tech reads it once). */}
                   {s.table && (
-                    <div className="mt-12">
+                    <div>
                       <table className={styles.table}>
                         <thead>
                           <tr>
@@ -666,7 +654,7 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.images && s.images.length === 1 && (
-                    <div className="mt-12 overflow-hidden rounded-[var(--r-plane)] [corner-shape:squircle] bg-cream">
+                    <div className="overflow-hidden rounded-(--aspen-radius-feature) bg-cream">
                       <Image
                         src={s.images[0]}
                         alt={`${s.heading} — figure`}
@@ -679,7 +667,7 @@ export default async function CaseStudy({
                     </div>
                   )}
                   {s.images && s.images.length > 1 && (
-                    <div className="mt-12">
+                    <div>
                       <Carousel
                         images={s.images}
                         alt={s.heading}
@@ -690,7 +678,6 @@ export default async function CaseStudy({
                   {s.figures?.map((figure) => figure.notes ? (
                     <div
                       key={figure.src}
-                      className={editorial ? "mt-14" : "mt-12"}
                       data-stage={figure.stage}
                     >
                       <AnnotatedImage
@@ -709,13 +696,13 @@ export default async function CaseStudy({
                       />
                     </div>
                   ) : (
-                    <figure key={figure.src} className="mt-10">
+                    <figure key={figure.src}>
                       <a
                         href={figure.src}
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`${figure.alt} — ${cn ? "查看原图" : "View full-size image"}`}
-                        className="block overflow-hidden rounded-[var(--r-plane)] [corner-shape:squircle] bg-cream"
+                        className={`${styles.figureLink} block overflow-hidden rounded-(--aspen-radius-feature) bg-cream`}
                       >
                         <Image
                           src={figure.src}
@@ -726,16 +713,17 @@ export default async function CaseStudy({
                           className="block h-auto w-full"
                         />
                       </a>
-                      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[15px] leading-relaxed text-mute">
+                      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-(--space-grid) gap-y-1 t-small leading-relaxed text-mute">
                         <span>{figure.caption ?? figure.alt}</span>
-                        <span className="text-mute">
-                          {cn ? "点击图片查看原图 ↗" : "Open image at full size ↗"}
+                        <span className={styles.figCaptionHint}>
+                          {cn ? "点击图片查看原图" : "Open image at full size"}
+                          <Icon name="arrow-up-right" size="compact" />
                         </span>
                       </figcaption>
                     </figure>
                   ))}
                   {s.videos?.map((video) => (
-                    <figure key={video.src} className="mt-10">
+                    <figure key={video.src}>
                       <video
                         src={video.src}
                         poster={video.poster}
@@ -745,19 +733,19 @@ export default async function CaseStudy({
                         playsInline
                         preload="none"
                         aria-label={video.title}
-                        className="block h-auto w-full rounded-[var(--r-plane)] [corner-shape:squircle] bg-cream"
+                        className="block h-auto w-full rounded-(--aspen-radius-feature) bg-cream"
                       >
                         <a href={video.src}>
                           {cn ? "观看演示视频" : "Watch the prototype video"}
                         </a>
                       </video>
-                      <figcaption className="mt-3 text-[15px] leading-relaxed text-mute">
+                      <figcaption className="mt-3 t-small leading-relaxed text-mute">
                         {video.title}
                       </figcaption>
                     </figure>
                   ))}
                   {s.callout && (
-                    <div className="mt-10">
+                    <div>
                       <Callout
                         variant={s.callout.variant}
                         label={s.callout.label}
@@ -774,7 +762,7 @@ export default async function CaseStudy({
                         “
                       </span>
                       <blockquote>
-                        <p className={`type-display ${styles.quoteText}`}>
+                        <p className={styles.quoteText}>
                           {cn ? <Hanzi text={s.pullQuote.text} /> : s.pullQuote.text}
                         </p>
                       </blockquote>
@@ -808,14 +796,14 @@ export default async function CaseStudy({
                     alt=""
                     fill
                     sizes="(max-width: 768px) 100vw, 600px"
-                    className={styles.plateImage}
+                    className={styles.nextImage}
                     style={{ objectFit: "cover", objectPosition: next.coverPosition }}
                   />
                 )}
               </span>
             </span>
             <span className={styles.nextText}>
-              <span className={`type-display ${styles.nextTitle}`}>
+              <span className={styles.nextTitle}>
                 {cn ? <Hanzi text={nextTitle} /> : nextTitle}
               </span>
               {!nextInEnglish && (
@@ -823,7 +811,9 @@ export default async function CaseStudy({
               )}
               <span className={styles.nextGo}>
                 {cn ? "阅读案例" : "Read the case study"}
-                <span aria-hidden className={styles.nextArrow}>→</span>
+                <span className={styles.nextArrow}>
+                  <Icon name="arrow-right" size="control" />
+                </span>
               </span>
             </span>
           </Link>
@@ -857,9 +847,6 @@ const nutraVisual = (v: string | undefined): v is NutraVisual => !!v && v.starts
 /** Hyundai's code-drawn figures, one or two per section (Section.visuals),
     and its hero, loaded the same way through HyundaiFigure. */
 const hyundaiVisual = (v: string | undefined): v is HyundaiVisual => !!v && v.startsWith("hyundai-");
-
-/** The banded entrance: fade and rise 8px over 720ms on --ease-arrive */
-const ARRIVE = { y: 8, duration: 0.72, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
 
 /** Large text, Chinese held word by word (a heading, the title) */
 function Plain({ text, cn }: { text: string; cn: boolean }) {
@@ -905,8 +892,8 @@ function BandedCase({
   blocks.push({ kind: "next" });
 
   const host = project.liveUrl?.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  /* An image frame is a tile: the tile's plane, no edge, its G2 corner */
-  const frame = "rounded-[var(--r-plane)] [corner-shape:squircle] bg-(--tile)";
+  /* Use the feature radius for media across case studies. */
+  const frame = "rounded-(--aspen-radius-feature) bg-(--tile)";
 
   const renderSection = (s: Section, i: number) => {
     const prevChapter = i > 0 ? sections[i - 1].chapter : undefined;
@@ -916,7 +903,7 @@ function BandedCase({
     const intro = (
       <>
         <header className="max-w-3xl">
-          <h2 className={styles.h2}>
+          <h2 className="type-section max-w-3xl text-ink">
             {/* Headings may carry `code` too — never print backticks */}
             {MARKUP.test(s.heading) ? (
               <RichText as="span">{s.heading}</RichText>
@@ -950,12 +937,11 @@ function BandedCase({
         intro
       );
 
-    /* Every drawing sits right under the text it draws, 56px apart; the
-       callout follows them all as the section's footnote. */
+    /* Drawings follow the text, with the callout last. */
     const figures: ReactNode[] = [];
     const fig = (key: string, node: ReactNode) =>
       figures.push(
-        <div key={key} className="mt-14">
+        <div key={key}>
           {node}
         </div>,
       );
@@ -1037,7 +1023,7 @@ function BandedCase({
     s.figures?.forEach((figure) =>
       figures.push(
         figure.notes ? (
-          <div key={figure.src} className="mt-14" data-stage={figure.stage}>
+          <div key={figure.src} data-stage={figure.stage}>
             <AnnotatedImage
               src={figure.src}
               width={figure.width}
@@ -1058,13 +1044,13 @@ function BandedCase({
             />
           </div>
         ) : (
-          <figure key={figure.src} className="mt-14">
+          <figure key={figure.src}>
             <a
               href={figure.src}
               target="_blank"
               rel="noreferrer"
               aria-label={`${figure.alt} — ${cn ? "查看原图" : "View full-size image"}`}
-              className={`block overflow-hidden ${frame}`}
+              className={`${styles.figureLink} block overflow-hidden ${frame}`}
             >
               <Image
                 src={figure.src}
@@ -1078,7 +1064,8 @@ function BandedCase({
             <figcaption className={styles.figCaption}>
               <span>{cn ? heldWords(figure.caption ?? figure.alt) : (figure.caption ?? figure.alt)}</span>
               <span className={styles.figCaptionHint}>
-                {cn ? "点击图片查看原图 ↗" : "Open image at full size ↗"}
+                {cn ? "点击图片查看原图" : "Open image at full size"}
+                <Icon name="arrow-up-right" size="compact" />
               </span>
             </figcaption>
           </figure>
@@ -1087,7 +1074,7 @@ function BandedCase({
     );
     s.videos?.forEach((video) =>
       figures.push(
-        <figure key={video.src} className="mt-14">
+        <figure key={video.src}>
           <video
             src={video.src}
             poster={video.poster}
@@ -1124,17 +1111,17 @@ function BandedCase({
     return (
       <>
         {isFirstInChapter && (
-          <Reveal {...ARRIVE}>
+          <Reveal>
             {/* The chapter's title alone: no index numeral before it */}
-            <div id={`chapter-${chapterIndex + 1}`} data-chapter={chapterIndex} className={`${styles.chapter} ${styles.bandChapter}`}>
+            <div data-chapter={chapterIndex} className={`${styles.chapter} ${styles.bandChapter}`}>
               <span className={styles.chapterTitle}>{cn && s.chapter ? heldWords(s.chapter) : s.chapter}</span>
             </div>
           </Reveal>
         )}
         {/* A section runs 800–1500px tall on a phone: it rises as its
             heading enters, not once a fifth of it is on screen. */}
-        <Reveal {...ARRIVE} delay={0.06} amount="some">
-          <section id={`s-${pad(i + 1)}`} className={styles.bandSection}>
+        <Reveal delay={0.06} amount="some">
+          <section id={`s-${pad(i + 1)}`} className={styles.contentSection}>
             {lead}
             {figures}
           </section>
@@ -1146,7 +1133,7 @@ function BandedCase({
   const renderQuote = (text: string, attribution?: string) => {
     const quoted = /^[“"]/.test(text) ? text : `“${text}”`;
     return (
-      <Reveal {...ARRIVE}>
+      <Reveal>
         <figure className={styles.quoteBand}>
           <blockquote>
             <p className={styles.quoteBandText} data-hang="">
@@ -1170,7 +1157,7 @@ function BandedCase({
   const nextLead = next.summary.match(/^.*?(?:。|[.!?](?= ))/)?.[0] ?? next.summary;
   const renderNext = () => (
     <div data-chapters-end>
-      <Reveal {...ARRIVE}>
+      <Reveal>
         <Link href={`/work/${next.slug}`} className={styles.nextSplit}>
           <span className={styles.nextMedia}>
             {/* The print always fills: the hero's "contain" and its edge
@@ -1210,8 +1197,8 @@ function BandedCase({
             )}
             <span className={styles.nextSplitGo}>
               {cn ? "阅读案例" : "Read the case study"}
-              <span aria-hidden className={styles.nextSplitArrow}>
-                →
+              <span className={styles.nextArrow}>
+                <Icon name="arrow-right" size="control" />
               </span>
             </span>
           </span>
@@ -1224,20 +1211,21 @@ function BandedCase({
     <article
       className={styles.case}
       data-bands=""
+      data-chapters={chapters.length > 1 || undefined}
       data-layout={project.layout}
-      style={{ "--accent": project.accent } as React.CSSProperties}
+      style={{ "--accent": project.accent, "--on-fill": project.onAccent } as React.CSSProperties}
     >
-      <Band className={bandStyles.hero}>
-        <a href={`/${cn ? "cn" : "en"}?project=${encodeURIComponent(project.slug)}#work`} className={styles.back}>
-          <span aria-hidden className={styles.backArrow}>←</span>
+      <Band>
+        <Link href="/#work" className={styles.back}>
+          <Icon name="arrow-left" className={styles.backArrow} />
           {cn ? "返回作品" : "Back to work"}
-        </a>
+        </Link>
 
         <div className={styles.heroGrid}>
-          <Reveal {...ARRIVE}>
+          <Reveal>
             <header className="max-w-4xl">
               <span className={styles.kicker}>{project.category}</span>
-              <h1 className={styles.heroTitle}>
+              <h1 className="type-display text-ink">
                 <Plain text={project.title} cn={cn} />
               </h1>
               <p className={`${styles.heroSummary}${cn ? ` ${CN_PROSE}` : ""}`}>
@@ -1245,20 +1233,20 @@ function BandedCase({
               </p>
               {/* The page's one solid button: an ink fill, dark words */}
               {project.liveUrl && project.accent ? (
-                <a href={project.liveUrl} target="_blank" rel="noreferrer" className={`mt-10 ${styles.cta}`}>
+                <a href={project.liveUrl} target="_blank" rel="noreferrer" className={`action-primary ${styles.cta}`}>
                   {cn ? "访问" : "Visit"} {host}
-                  <span aria-hidden className={styles.ctaArrow}>↗</span>
+                  <Icon name="arrow-up-right" />
                 </a>
               ) : project.liveUrl ? (
-                <a href={project.liveUrl} target="_blank" rel="noreferrer" className={`mt-8 ${styles.live}`}>
+                <a href={project.liveUrl} target="_blank" rel="noreferrer" className={styles.live}>
                   {cn ? "访问" : "Visit"} {host}
-                  <span aria-hidden className={styles.liveArrow}>↗</span>
+                  <Icon name="arrow-up-right" className={styles.liveArrow} />
                 </a>
               ) : null}
             </header>
           </Reveal>
 
-          <Reveal {...ARRIVE} delay={0.06}>
+          <Reveal delay={0.06}>
             <dl className={`${styles.facts} grid grid-cols-2 ${editorial ? "sm:grid-cols-3" : "sm:grid-cols-4"} lg:grid-cols-1 max-w-4xl`}>
               {facts.map((f, i) => (
                 <div
@@ -1275,9 +1263,9 @@ function BandedCase({
           </Reveal>
         </div>
 
-        <Reveal {...ARRIVE} delay={0.12}>
+        <Reveal delay={0.12} className={styles.heroBlock}>
           {project.cover && project.coverNotes ? (
-            <div className="mt-14">
+            <div>
               <AnnotatedImage
                 src={project.cover}
                 width={project.coverWidth ?? 1600}
@@ -1295,7 +1283,7 @@ function BandedCase({
             </div>
           ) : (
             <div
-              className={`mt-14 ${project.heroVisual ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/9]"} overflow-hidden relative ${frame}`}
+              className={`${project.heroVisual ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/9]"} overflow-hidden relative ${frame}`}
               style={project.coverBg ? { backgroundColor: project.coverBg } : undefined}
             >
               {/* A code-drawn hero (Nutra's app, Hyundai's cluster) comes first, then a video, then the cover */}
@@ -1330,10 +1318,8 @@ function BandedCase({
         {/* The outcome tiles: every figure in ink, each linked to the
             section that shows its evidence */}
         {project.metrics && project.metrics.length > 0 && (
-          <Reveal {...ARRIVE} delay={0.18}>
-            <div className="mt-4 sm:mt-6">
-              <OutcomeTiles items={project.metrics} />
-            </div>
+          <Reveal delay={0.18} className={styles.heroBlock}>
+            <OutcomeTiles items={project.metrics} />
           </Reveal>
         )}
       </Band>
@@ -1341,7 +1327,7 @@ function BandedCase({
       {chapters.length > 1 && <ChapterNav chapters={chapters} plate />}
 
       {/* One content band: every block sits on the same dark ground */}
-      <Band className={bandStyles.tight}>
+      <Band className={styles.sections}>
         {blocks.map((b) => (
           <div key={b.kind === "next" ? "next" : `${b.kind}-${b.i}`} className={styles.block}>
             {b.kind === "section"

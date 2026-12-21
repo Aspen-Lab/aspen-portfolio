@@ -1,0 +1,10 @@
+/* The night */
+.px { fill: var(--frame-ink); }
+.far { opacity: 0.22; }
+.near { opacity: 0.36; }
+.snow { opacity: 0.6; }
+.ground { fill: var(--night); }
+.moon { fill: #f3f3f3; }
+.cloud { fill: #1c1c1c; }
+.star { fill: #8c8c8c; }
+.bright { fill: #8c8c8c; }

@@ -1,6 +1,5 @@
 {
   "Nav": {
-    "building": "Building Axel",
     "available": "可入职",
     "work": "作品",
     "about": "关于",
@@ -8,12 +7,10 @@
     "contact": "联系"
   },
   "Hero": {
-    "intro": "Axel 创始设计工程师。",
     "eyebrow": "Axel (YC W19) 创始设计工程师 · 西雅图 Bellevue",
-    "name": "Aspen W.",
-    "motto": "交互是为了|让人有限的注意力|去控制更复杂的工具。",
+    "portrait": "Aspen 的 ASCII 字符肖像",
+    "motto": "<line>好工具让你掌控更多，</line><line>却占用更少的注意力。</line>",
     "location": "西雅图 Bellevue",
-    "headlineLine2": "设计 ❤️ 工程",
     "headlineLine3a": "一股",
     "headlineLine3Italic": "杠杆",
     "headlineLine3b": "力量。",
@@ -63,41 +60,47 @@
     "closerLook": "接下来，挑一个项目，看看具体的设计与实现。",
     "backToWork": "返回精选作品",
     "work": "精选作品",
-    "system": "设计系统",
+    "system": "Aspen 设计系统",
     "stack": "技术栈",
     "side": "副业项目"
   },
   "SelectedWork": {
-    "inProgress": "进行中",
+    "ongoing": "进行中",
+    "inProgress": "案例整理中",
     "cover": "封面",
     "more": "更多项目",
     "projects": {
       "axel": {
         "title": "Axel — 把设计做到上线",
+        "coverLine": "航班搜索与预订",
         "category": "旅行 · 金融科技",
         "summary": "在 Axel，我设计产品体验，并把它们写成附带可运行预览的生产级 React PR；品牌、广告创意和邮件，也在我的工作范围内。",
         "role": "创始设计工程师 · 全职"
       },
       "nutra": {
         "title": "Nutra — 面向普通人的金融科技",
+        "coverLine": "预算管理与储蓄",
         "category": "金融科技",
         "summary": "一款给普通人用的预算 App。游戏化、友好，面向想存钱但很难长期坚持的人。85% 测试者反馈动机提升，90% 喜欢它的游戏化体验。",
         "role": "UI/UX 与产品设计"
       },
       "tiktok": {
         "title": "TikTok Pay KYC — 多市场规模化",
+        "coverLine": "跨市场身份验证",
         "category": "金融科技",
         "summary": "为 TikTok Pay、Shop、Live 设计覆盖越南、马来西亚、印尼和美国的 KYC 流程。越南新用户完成率 70% → 90%，供应商对接 SOP 将集成周期缩短约 40%。",
         "role": "产品设计实习生"
       },
       "hyundai": {
         "title": "Hyundai IONIQ 6 — 为 L2+ 信任感设计",
+        "coverLine": "IONIQ 6 驾驶辅助系统",
         "category": "企业赞助项目",
         "summary": "围绕 HDA 2.0 的人机控制权切换，开展真实道路与模拟器研究，并设计三组 UI 方案。原型研究中，绿色 UI 的信心评分比原始界面高 10%。",
         "role": "HMI 设计师"
       },
       "cone": {
         "title": "Field of Vision — 面向视障行人的可穿戴系统",
+        "coverLine": "步行导航概念界面",
         "category": "无障碍设计",
         "summary": "为视障行人设计的可穿戴与界面系统，获得 2025 iF Design Award 与 Red Dot Design Award。",
         "role": "产品设计师与研究员"
@@ -105,12 +108,16 @@
     }
   },
   "TechStack": {
-    "intro": "从设计到上线，我在 Axel 交付生产代码，也开发自己的产品。",
-    "modules": "{count} 个模块",
-    "live": "在线",
-    "whereItLives": "用在哪里"
+    "intro": "在 Axel 和自己的项目里，我负责界面设计与前端开发。",
+    "categories": "技术栈分类"
   },
   "SideProjects": {
+    "intro": "工作之外，我也做工具、游戏和交互原型。",
+    "view": "项目视图",
+    "gallery": "画廊视图",
+    "list": "列表视图",
+    "inphaseIntro": "在这段模拟通话中，Juno 向候选人了解他们对下一份工作的期待。",
+    "tryPrototype": "体验原型",
     "replay": "↻ 重播",
     "replayIntro": "重播介绍",
     "productsTitle": "产品",
@@ -220,9 +227,23 @@
     "cell": "{date} · {count} 次提交"
   },
   "DesignSystem": {
-    "pause": "暂停动画",
-    "play": "播放动画",
-    "open": "进入设计系统"
+    "open": "打开指南",
+    "kit": "下载 UI Kit",
+    "pause": "暂停叶子动画",
+    "play": "播放叶子动画",
+    "preview": "Aspen 标志预览",
+    "ascii": "ASCII",
+    "symbol": "图形",
+    "logo": "组合标志",
+    "foundations": "设计基础",
+    "typography": "字体排版",
+    "typographyDetail": "试排 Lato 标题和正文。",
+    "color": "色彩",
+    "colorDetail": "对比同一组件的深浅两种主题。",
+    "spacing": "间距与形状",
+    "spacingDetail": "在 4 px 网格上调整内边距和圆角。",
+    "icons": "图标",
+    "iconsDetail": "预览线性和像素图标，导出 SVG。"
   },
   "Radar": {
     "aria": "六个维度的能力雷达图",

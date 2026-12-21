@@ -5,8 +5,6 @@
    tone), and the accent fills only its 8px square. Type is the ramp
    (.t-label, .t-subhead, .t-small). Inside the phone the product's own
    language applies (app/phone.module.css). */
-/* The figure is a .paper-stack: the whole split card rests on the
-   global sheet stack, two back sheets offset under it */
 .root { display: block; }
 
 .card {
@@ -14,8 +12,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "kick" "rows" "stage" "detail" "foot";
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab, #0f0f0f);
 }
 /* Below lg the slab's parts take their own rows round the phone */
@@ -44,7 +41,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 24px 16px 0;
+  padding: var(--space-card) var(--space-card) 0;
 }
 .kickerMark {
   flex: none;
@@ -60,7 +57,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
-  padding: 16px;
+  padding: var(--space-card);
   list-style: none;
 }
 .item { min-width: 0; }
@@ -75,22 +72,19 @@
   height: 100%;
   padding: 14px 14px 16px;
   border: 0;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: transparent;
   color: var(--color-ink);
   text-align: left;
-  transition:
-    transform var(--t-1) var(--ease-arrive),
-    background-color var(--t-1) var(--ease-arrive);
 }
 /* Rows are words on the card's ground tone, as tabs are: the row in
    view, and the one pointed at, stand on the surface plane */
 @media (hover: hover) {
-  .row:hover { background: #1c1c1c; }
+  .row[data-on="false"]:hover { background-color: var(--color-surface-hover); }
 }
-.row[data-on="true"] { background: #1c1c1c; }
-.row:active { transform: translateY(1px); }
+.row[data-on="false"]:focus-visible { background-color: var(--color-surface-hover); }
+.row[data-on="false"]:active { background-color: var(--color-surface-active); }
+.row[data-on="true"] { background: var(--color-selected); }
 .row:focus-visible { outline-offset: 3px; }
 
 /* The square's row keeps the label line's height (15px × 1.4) it had
@@ -143,11 +137,11 @@
 .detail {
   grid-area: detail;
   display: grid;
-  padding: 20px 16px 0;
+  padding: var(--space-card) var(--space-card) 0;
 }
 .detailText {
   grid-area: 1 / 1;
-  color: var(--color-body, #f3f3f3);
+  color: var(--color-body, var(--color-ink));
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
 }
@@ -162,30 +156,48 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin: 24px 16px 0;
-  padding: 0 0 24px;
+  margin: var(--space-block) var(--space-card) 0;
+  padding-bottom: var(--space-card);
 }
 .note {
-  color: var(--color-soft, #8c8c8c);
+  color: var(--color-mute);
   text-wrap: balance;
 }
 .reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: none;
   padding: 4px 0;
   border: 0;
   background: none;
   color: var(--color-mute, #8c8c8c);
 }
+.reset:focus-visible { color: var(--color-ink); }
 @media (hover: hover) {
   .reset:hover { color: var(--color-ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reset { transition: color var(--motion-feedback), transform var(--motion-feedback); }
+  .reset:active { transform: translateY(2px); }
+}
+
+@media (max-width: 479px) {
+  .stage {
+    --phone-scale: max(0.85, var(--s));
+    padding-inline: 4px;
+  }
+  .fit {
+    width: min(360px, 100%);
+    height: calc(760px * var(--phone-scale));
+  }
+  .row { padding-inline: 10px; }
+  .titleSm { font-size: var(--type-body); }
+  .detailText { font-size: var(--type-body); }
 }
 
 @media (min-width: 640px) {
   .stage { padding: 40px 24px; }
-  .kicker { padding: 32px 32px 0; }
-  .rows { padding: 20px 32px; }
-  .detail { padding: 24px 32px 0; }
-  .foot { margin: 32px 32px 0; padding-bottom: 32px; }
 }
 
 /* ── lg: the split. The phone's sheet left, the slab right; the kicker
@@ -205,7 +217,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 40px;
+    padding: var(--space-card);
   }
   .kicker { padding: 0; }
   /* The rows, parted by space: no rule between them. At rest they lie on
@@ -223,10 +235,6 @@
     padding: 20px 16px 22px;
     background: transparent;
   }
-  @media (hover: hover) {
-    .row:hover { background: #1c1c1c; }
-  }
-  .row[data-on="true"] { background: var(--sheet, #1c1c1c); }
   .row:focus-visible { outline-offset: -1px; }
   .idx { align-self: start; padding-top: 6px; }
   .title { display: block; }
@@ -254,6 +262,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .row { transition: none; }
-  .row:active { transform: none; }
   .sq::after { transition: opacity var(--t-1) var(--ease-arrive); }
 }

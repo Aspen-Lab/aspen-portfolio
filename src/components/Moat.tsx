@@ -1,84 +1,48 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { memo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useLocale } from "next-intl";
 import { useInView } from "motion/react";
-import {
-  PencilRuler,
-  TrendingUp,
-  GitPullRequest,
-  Award,
-  Building2,
-  LineChart,
-} from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
-import { combos } from "@/lib/work";
-import type { Combo, Project } from "@/lib/work";
+import { combos, type Combo, type Project } from "@/lib/work";
 import { axelProject, axelProjectCn } from "@/lib/axel";
-import { Reveal } from "./Reveal";
 import styles from "./Moat.module.css";
 
-/* Six proof points, one at a time: the claim on the left, and beside it a
-   sheet drawn in Latent Health's plot language (latenthealth.com,
-   "Platform") — cream card, hairline grid, mono ticks, one focus mark with
-   a dashed hexagon and a boxed tag on a dashed leader. Every figure on a
-   sheet is one the copy already states; where there is no number (the
-   delivery chain, the founding path, the awards) the sheet draws the
-   order of things, not a measurement. Flat fills only; no gradients.
-
-   All six stay mounted, stacked in one cell; choosing one only flips a
-   data attribute, and the swap is a CSS cross-fade of opacity and
-   transform, so it can be interrupted midway and nothing is torn down or
-   rebuilt. */
-
-const ICONS: ComponentType<SVGProps<SVGSVGElement>>[] = [
-  PencilRuler,
-  TrendingUp,
-  GitPullRequest,
-  Award,
-  Building2,
-  LineChart,
-];
-
-/* A translation of `combos` in src/lib/work.ts, entry for entry: no claim
-   here that the English does not make. */
 const COMBOS_CN: Combo[] = [
   {
     index: "01",
-    title: "世界级 Figma 能力",
-    proof: "集成周期快 40%",
-    body: "我在 TikTok Pay PIPO UED 写的供应商对接 SOP 成为跨市场标准 —— VN / MY / ID 的集成周期缩短约 40%。Tokens、组件、错误状态、边界情况全部覆盖。",
+    title: "供应商接入",
+    proof: "周期缩短约 40%",
+    body: "我为 TikTok Pay 编写了供应商接入指南，帮助越南、马来西亚和印度尼西亚的团队统一接入流程和验收标准。",
   },
   {
     index: "02",
-    title: "被 TikTok 背书",
-    proof: "完成率 70 → 90%",
-    body: "越南 KYC 新用户完成率提升 20 个百分点。系统在实习结束后继续沿用，成为团队默认 playbook。设计能变成流程制度，就是最硬的背书。",
+    title: "身份验证",
+    proof: "70% → 90%",
+    body: "我们在 TikTok Pay 的身份验证流程中显示当前进度，也让用户在证件识别出错时可以纠正。越南新用户的完成率随之提升。",
   },
   {
     index: "03",
-    title: "前端，直接以 PR 交付",
-    proof: "Axel 创始设计工程师",
-    body: "从产品设计到生产环境前端，以可审阅的 PR 交付。在 Axel，我在设计与工程之间双向打通，并把体验延伸到品牌、营销活动和 79 个交易类邮件模板。",
+    title: "Axel",
+    proof: "从设计到代码",
+    body: "作为 Axel 的创始设计工程师，我把自己设计的界面写成前端代码，提交给团队评审。我也负责品牌、广告和邮件体验。",
   },
   {
     index: "04",
-    title: "iF + Red Dot + IDEA",
-    proof: "一年三个奖",
-    body: "iF Design、Red Dot 和 IDEA Student Award，都在 2025 年 —— 获奖的是 Field of Vision（视障手杖）和 CryoSave（CDC NWSS 包装）。HCI 与行为科学的训练为手艺托底。",
+    title: "设计奖项",
+    proof: "2025 年获得三项设计奖",
+    body: "获奖作品包括为视障人士设计的手杖 Field of Vision，以及为 CDC NWSS 实验室设计的包装系统 CryoSave。",
   },
   {
     index: "05",
-    title: "创始人式产品判断",
+    title: "XING Art",
     proof: "$300K · 1K+ 用户",
-    body: "XING Art：联合创办、MiraclePlus '25 $300K pre-seed、产品跑到真实规模，后续转为股东 + advisor。我会读 GMV / MRR / funnels —— 在 brief 出现前先找到问题。",
+    body: "我联合创办了 XING Art，参与产品设计。2025 年，我们获得了 MiraclePlus 的种子前轮投资。后来我转为股东和顾问。",
   },
   {
     index: "06",
-    title: "市场品味，被 P&L 验证",
-    proof: "200%+ 年化",
-    body: "个人投资组合 200%+ 年化。产品和市场本质是同一个问题：什么会复利、什么是噪音、什么被错误定价。能找到 alpha 的直觉，也能找到值得 shipping 的概念。",
+    title: "个人投资",
+    proof: "年化收益 200%+",
+    body: "这是我个人投资组合的年化收益。我会比较一项投资的长期增长潜力和当前价格所反映的市场预期。",
   },
 ];
 
@@ -126,10 +90,8 @@ function Focus({
   );
 }
 
-/* ─── Bars on an axis ─────────────────────────────────────────────────
-   Rows of flat bars over a hairline grid. The focus row carries the
-   accent (from `from`, when only the change is the point); `ghost` draws
-   a dashed, unfilled stretch: a cut that was saved, or an open end. */
+/* The bright section of a bar shows the change. The dimmer tail shows
+   time saved or an open-ended value. */
 
 type Row = {
   label: string;
@@ -275,23 +237,13 @@ function Path({ steps }: { steps: { label: string; tag?: string }[] }) {
   );
 }
 
-/* ─── The sheet ───────────────────────────────────────────────────────
-   One kicker on top, the drawing, and at most one line of note in body
-   type underneath — no small print. */
-
 function Sheet({ kicker, foot, children }: { kicker: string; foot?: ReactNode; children: ReactNode }) {
   return (
-    <div className={styles.sheetWrap}>
-      <figure className={styles.sheet}>
-        <figcaption className={styles.kicker}>{kicker}</figcaption>
-        <div className={styles.drawing}>{children}</div>
-        {foot && (
-          <div className={styles.foot}>
-            {typeof foot === "string" ? <p className={styles.note}>{foot}</p> : foot}
-          </div>
-        )}
-      </figure>
-    </div>
+    <figure className={styles.sheet}>
+      <figcaption className={styles.kicker}>{kicker}</figcaption>
+      <div className={styles.drawing}>{children}</div>
+      {foot}
+    </figure>
   );
 }
 
@@ -316,15 +268,11 @@ function Count({ n, label }: { n: number; label: string }) {
   );
 }
 
-/* The role as src/lib/axel.ts draws it: one chain from problem to
-   production, the same stages and wording as the case study. The case
-   study's own chain was cut in the Axel story round (51a7063), which left
-   this sheet empty; until it returns there, the sheet keeps the stages
-   it had. */
+/* Keep a local fallback when the Axel case has no process diagram. */
 const roleSpan = (p: Project) => p.sections?.find((s) => s.span)?.span;
 const ROLE_KEPT = {
-  en: { stages: ["Explore", "Design", "Build", "Test", "Ship"], total: "One role, problem to production" },
-  cn: { stages: ["探索", "设计", "实现", "测试", "上线"], total: "一个岗位，从问题到上线" },
+  en: { stages: ["Explore", "Design", "Build", "Test", "Ship"], total: "From discovery to launch" },
+  cn: { stages: ["探索", "设计", "实现", "测试", "上线"], total: "从探索到上线" },
 };
 const ROLE = { en: roleSpan(axelProject) ?? ROLE_KEPT.en, cn: roleSpan(axelProjectCn) ?? ROLE_KEPT.cn };
 
@@ -334,17 +282,14 @@ function Widget({ index, cn }: { index: number; cn: boolean }) {
       // "Integration cycles cut ~40%": the standard cycle is the base (100),
       // the SOP cycle stops about 40% short of it.
       return (
-        <Sheet
-          kicker={cn ? "集成周期 · 标准 = 100" : "Integration cycle\u00a0· standard = 100"}
-          foot={cn ? "TikTok Pay PIPO 供应商对接，VN / MY / ID" : "TikTok Pay PIPO vendor integration, VN / MY / ID"}
-        >
+        <Sheet kicker={cn ? "接入周期 · 原流程为 100" : "Integration time · baseline = 100"}>
           <Bars
             max={100}
             ticks={[{ at: 0, label: "0" }, { at: 25 }, { at: 50 }, { at: 75 }, { at: 100, label: "100" }]}
             tag={cn ? "约 −40%" : "≈ −40%"}
             rows={[
-              { label: cn ? "标准流程" : "Standard", to: 100 },
-              { label: cn ? "有 SOP" : "With SOP", to: 60, ghost: [60, 100], focus: true },
+              { label: cn ? "原流程" : "Before", to: 100 },
+              { label: cn ? "使用接入指南" : "With the guide", to: 60, ghost: [60, 100], focus: true },
             ]}
           />
         </Sheet>
@@ -352,45 +297,39 @@ function Widget({ index, cn }: { index: number; cn: boolean }) {
 
     case 1:
       return (
-        <Sheet
-          kicker={cn ? "KYC 完成率 · 越南" : "KYC completion · Vietnam"}
-          foot={cn ? "新用户流程，前后两版" : "New-user flow, before and after"}
-        >
+        <Sheet kicker={cn ? "越南新用户身份验证完成率" : "Identity check completion in Vietnam"}>
           <Bars
             max={100}
             ticks={[{ at: 0, label: "0" }, { at: 25 }, { at: 50, label: "50%" }, { at: 75 }, { at: 100, label: "100%" }]}
-            tag="+20 pp"
+            tag={cn ? "提升 20 个百分点" : "+20 percentage points"}
             rows={[
-              { label: cn ? "v1 · 之前" : "v1 · before", value: "70%", to: 70 },
-              { label: cn ? "v2 · 之后" : "v2 · after", value: "90%", to: 90, from: 70, focus: true },
+              { label: cn ? "改版前" : "Before", value: "70%", to: 70 },
+              { label: cn ? "改版后" : "After", value: "90%", to: 90, from: 70, focus: true },
             ]}
           />
         </Sheet>
       );
 
     case 2: {
-      // The claim is "design through production frontend, delivered as
-      // reviewable PRs" at Axel: the chain is that role's own stages, and
-      // what comes out of the last one is the PR.
       const role = cn ? ROLE.cn : ROLE.en;
       return (
         <Sheet
-          kicker={role?.total ?? (cn ? "从问题到上线" : "Problem to production")}
+          kicker={role.total}
           foot={
             <Count
               n={79}
-              label={cn ? "Axel 的交易类邮件模板，从 onboarding 到取消" : "Transactional email templates at Axel, onboarding to cancellation"}
+              label={cn ? "个交易类邮件模板，覆盖注册、取消等环节" : "Transactional email templates, from signup to cancellation"}
             />
           }
         >
-          {role && <Chain stops={role.stages} tag={cn ? "可审阅的 PR" : "Reviewable PR"} />}
+          <Chain stops={role.stages} tag={cn ? "提交代码评审" : "Pull request"} />
         </Sheet>
       );
     }
 
     case 3:
       return (
-        <Sheet kicker={cn ? "获奖 · 2025" : "Recognition · 2025"}>
+        <Sheet kicker={cn ? "奖项与作品" : "Awards and projects"}>
           <ol className={styles.awards}>
             {AWARDS.map((a, i) => (
               <li key={a.name} className={styles.award} style={v({ "--i": i })}>
@@ -404,26 +343,22 @@ function Widget({ index, cn }: { index: number; cn: boolean }) {
 
     case 4:
       return (
-        <Sheet kicker={cn ? "XING Art · 创业路径" : "XING Art · the path"}>
+        <Sheet kicker={cn ? "XING Art 里程碑" : "XING Art milestones"}>
           <Path
             steps={[
               { label: cn ? "联合创办 XING Art" : "Co-founded XING Art" },
               { label: cn ? "$300K 种子前轮" : "$300K pre-seed", tag: "MiraclePlus '25" },
-              { label: cn ? "产品跑到规模 · 1K+ 用户" : "Product at scale · 1K+ users" },
-              { label: cn ? "转为股东 + advisor" : "Shareholder + advisor" },
+              { label: cn ? "用户达到 1K+" : "Reached 1K+ users" },
+              { label: cn ? "转任股东和顾问" : "Shareholder and advisor" },
             ]}
           />
         </Sheet>
       );
 
     case 5:
-      // "200%+": the bar stops at 200 and the dashed stretch past it is
-      // the plus, an open end rather than a second number.
+      // The dimmer tail stands for the plus sign in 200%+.
       return (
-        <Sheet
-          kicker={cn ? "年化收益" : "Annualized return"}
-          foot={cn ? "和判断产品的是同一种直觉" : "The same instinct that ships products"}
-        >
+        <Sheet kicker={cn ? "年化收益" : "Annualized return"}>
           <Bars
             max={250}
             ticks={[
@@ -445,88 +380,78 @@ function Widget({ index, cn }: { index: number; cn: boolean }) {
   }
 }
 
-/* ─── One entry ──────────────────────────────────────────────────────
-   The claim and its sheet. Memoized: a switch re-renders only the entry
-   leaving and the entry arriving, and each of those only flips `data-on`
-   and `inert` on its root. */
-
 const Entry = memo(function Entry({ combo, index, cn, on }: { combo: Combo; index: number; cn: boolean; on: boolean }) {
   return (
-    <div id={`combo-${combo.index}`} className={styles.entry} data-on={on} inert={!on}>
+    <div
+      id={`combo-${combo.index}`}
+      className={styles.entry}
+      role="tabpanel"
+      aria-labelledby={`combo-tab-${combo.index}`}
+      aria-hidden={!on}
+      tabIndex={on ? 0 : -1}
+      inert={!on}
+    >
       <div className={styles.copy}>
-        <p className={`type-display ${styles.proof}`}>{combo.proof}</p>
+        <h3 className={styles.proof}>{combo.proof}</h3>
         <p className={styles.body}>{combo.body}</p>
       </div>
-
       <Widget index={index} cn={cn} />
     </div>
   );
 });
 
-/* ─── Main section ─────────────────────────────────────────────────── */
-
-/* Lives at the bottom of /about now — it used to own a home tab, but the
-   home page reads better with four. `inPage` drops the tab-panel padding
-   so it sits in the About rhythm instead of floating. */
 export function Moat({ inPage = false }: { inPage?: boolean }) {
   const cn = useLocale() === "cn";
-  const t = useTranslations("Moat");
   const panel = useRef<HTMLDivElement>(null);
-  // The sheets draw themselves once the panel is on screen; after that,
-  // each entry draws as it is chosen.
-  const inView = useInView(panel, { once: true, amount: 0.35 });
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const inView = useInView(panel, { once: true, amount: "some" });
   const [active, setActive] = useState(0);
-  const localizedCombos = cn ? COMBOS_CN : combos;
+  const items = cn ? COMBOS_CN : combos;
+
+  function select(index: number) {
+    setActive(index);
+    tabs.current[index]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number;
+    if (event.key === "ArrowRight") next = (index + 1) % items.length;
+    else if (event.key === "ArrowLeft") next = (index + items.length - 1) % items.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else return;
+
+    event.preventDefault();
+    select(next);
+    tabs.current[next]?.focus({ preventScroll: true });
+  }
 
   return (
-    <section id="combo" className={inPage ? "pb-8 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20" : "container-fluid pt-14 pb-32 scroll-mt-16 md:scroll-mt-28 lg:scroll-mt-20"}>
-      <Reveal>
-        <p className="type-display text-ink leading-[1.15] max-w-3xl mb-12" style={{ fontSize: "clamp(30px, 4.2vw, 54px)" }}>
-          {t.rich("intro", {
-            i: (chunks: ReactNode) => <span className={styles.em}>{chunks}</span>,
-            ink: (chunks: ReactNode) => <span className="block mt-5 font-sans text-[18px] sm:text-[21px] leading-relaxed text-mute tracking-normal">{chunks}</span>,
-          })}
-        </p>
-      </Reveal>
-
-      {/* The selector — six named pills, each with its mark (it was six bare
-          numerals, 01–06: Aspen, 2026-10-25: 「这些小数字没意义」). The
-          chosen one is the white plane with black words, as in the nav; an
-          entry is chosen by click, tap or keyboard, never by passing over
-          it. */}
-      <Reveal delay={0.05}>
-        <div className={`${styles.tabs} mb-10`}>
-          {localizedCombos.map((c, i) => {
-            const Icon = ICONS[i];
-            return (
-              <button
-                key={c.index}
-                type="button"
-                aria-pressed={active === i}
-                aria-controls={`combo-${c.index}`}
-                onClick={() => setActive(i)}
-                className={styles.tab}
-              >
-                <Icon width={16} height={16} strokeWidth={1.5} aria-hidden />
-                {c.title}
-              </button>
-            );
-          })}
-        </div>
-      </Reveal>
-
-      {/* Detail panel — the six entries, stacked in one cell */}
-      <Reveal delay={0.1}>
-        <div ref={panel} className={styles.panel} data-run={inView}>
-          <div className={styles.frame}>
-            <div className={styles.entries}>
-              {localizedCombos.map((c, i) => (
-                <Entry key={c.index} combo={c} index={i} cn={cn} on={active === i} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </Reveal>
-    </section>
+    <div id={inPage ? undefined : "combo"} className={inPage ? undefined : `container-fluid ${styles.section}`}>
+      <div role="tablist" aria-label={cn ? "亮点主题" : "Highlight topics"} className={styles.tabs}>
+        {items.map((item, i) => (
+          <button
+            key={item.index}
+            ref={(button) => { tabs.current[i] = button; }}
+            id={`combo-tab-${item.index}`}
+            type="button"
+            role="tab"
+            className="tab-line"
+            aria-selected={active === i}
+            aria-controls={`combo-${item.index}`}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => select(i)}
+            onKeyDown={(event) => navigate(event, i)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <div ref={panel} className={styles.panel} data-run={inView}>
+        {items.map((item, i) => (
+          <Entry key={item.index} combo={item} index={i} cn={cn} on={active === i} />
+        ))}
+      </div>
+    </div>
   );
 }

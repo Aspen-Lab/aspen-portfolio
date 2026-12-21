@@ -3,20 +3,17 @@
 .ledger {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-grid);
 }
 @media (min-width: 640px) {
-  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ledger[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
   .ledger[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-
-/* Each entry measures itself, so the figure can size to its column. */
 .entry {
   position: relative;
-  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
   grid-template-areas:
@@ -24,9 +21,8 @@
     "value text";
   column-gap: 16px;
   align-items: start;
-  padding: 18px 20px 22px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  padding: var(--space-card);
+  border-radius: var(--aspen-radius-card);
   background: var(--color-cream);
 }
 @media (min-width: 640px) {
@@ -36,7 +32,6 @@
       "num icon"
       "value value"
       "text text";
-    padding: 20px 24px 24px;
   }
 }
 
@@ -44,28 +39,22 @@
   grid-area: icon;
   justify-self: end;
   display: block;
-  height: 16px;
   color: var(--color-soft);
 }
-
-/* One size for every figure: the column, shared out across the widest
-   figure's characters (0.56em is a little over Geist's average glyph). */
 .value {
   grid-area: value;
   display: block;
   margin-top: 18px;
   color: var(--color-ink);
-  font-size: clamp(32px, calc((100cqi - 16px) * 0.54 / (var(--chars) * 0.56)), 56px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
+  font-size: var(--type-section);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 640px) {
   .value {
     margin-top: 26px;
-    font-size: clamp(36px, calc(100cqi / (var(--chars) * 0.56)), 56px);
   }
 }
 
@@ -74,14 +63,14 @@
 
 .label {
   color: var(--color-ink);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--type-body);
+  font-weight: 700;
   line-height: 1.4;
 }
 .hint {
   margin-top: 4px;
   color: var(--color-mute);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   text-wrap: pretty;
 }

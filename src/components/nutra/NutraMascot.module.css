@@ -10,8 +10,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
 }
 @media (min-width: 1024px) {
   .box { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
@@ -19,11 +18,8 @@
 
 .sheet {
   min-width: 0;
-  padding: 24px 20px;
+  padding: var(--space-card);
   background: var(--sheet, #1c1c1c);
-}
-@media (min-width: 640px) {
-  .sheet { padding: 40px; }
 }
 
 .title { margin: 0; }
@@ -45,12 +41,12 @@
   display: flex;
   flex-wrap: wrap;
   margin: 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .wordItem { white-space: nowrap; }
 .sep {
   margin: 0 0.6em;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 .loop {
@@ -75,7 +71,7 @@
   gap: 10px;
   min-width: 0;
   padding: 14px 16px 16px;
-  border-radius: var(--r-raised);
+  border-radius: 16px;
   corner-shape: squircle;
   background: var(--raised, #1c1c1c);
   transition: background-color var(--t-1, 160ms) var(--ease-arrive);
@@ -97,7 +93,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 /* The reward: the figure's one focus, a filled square by its index */
 .node[data-focus] .index::after {
@@ -110,14 +106,14 @@
 
 /* S6, the product string as the app prints it; a short one never breaks */
 .string {
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: balance;
 }
 .string[data-short] { white-space: nowrap; }
 /* On /cn: what the string says, under it */
 .gloss {
   margin-top: -4px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 /* Product render: the app's Save Money chip (boards 039, 042) */
@@ -128,8 +124,8 @@
   border-radius: 8px;
   background: #323232;
   color: #ff901a;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--type-detail);
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
   white-space: nowrap;
@@ -154,11 +150,11 @@
   border: 0 solid;
 }
 .base {
-  color: #8c8c8c;
+  color: var(--color-mute);
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
 }
 .lit {
-  color: #f3f3f3;
+  color: var(--color-ink);
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
 }
@@ -308,12 +304,12 @@
   }
 }
 .app {
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
 }
 .precedent dd { margin: 0; }
 .quote {
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 .refLabel { margin: 0; }
@@ -330,18 +326,15 @@
 @media (min-width: 640px) {
   .precedent:has(.chipsCell) { align-items: center; }
 }
-.market { color: #f3f3f3; }
+.market { color: var(--color-ink); }
 
 /* ── The slab: why a nut ── */
 .why.why {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 20px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .why.why { padding: 40px; }
 }
 
 /* The acorn's stage: empty slab round one plain square plane */
@@ -359,8 +352,7 @@
   place-items: center;
   width: 160px;
   height: 160px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--sheet, #1c1c1c);
 }
 /* 120px tall, at the cutout's own proportions */
@@ -387,7 +379,7 @@
 .key:nth-last-child(-n + 2) { padding-bottom: 0; }
 .keyWord {
   min-width: 0;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 /* Wide: the four keywords are four rows that share the slab's remaining
    height, so the slab stands as tall as the sheet */

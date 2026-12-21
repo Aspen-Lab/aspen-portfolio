@@ -1,25 +1,111 @@
 @import "tailwindcss";
+@import "./interactions.css";
 
-@theme {
-  --color-paper: #0f0f0f;
-  --color-cream: #1c1c1c;
-  --color-line: #1c1c1c;
-  --color-ink: #f3f3f3;
-  --color-mute: #8c8c8c;
-  --color-soft: #8c8c8c;
+@font-face {
+  font-family: "Aspen Motto SC";
+  src: url("/fonts/aspen-motto-sc.woff2") format("woff2");
+  font-weight: 480;
+  font-display: swap;
+}
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Roboto, Arial, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Roboto, Arial, sans-serif;
+@theme static {
+  /* Aspen / Axel dark mode. The site uses the system canvas and panel,
+     with well and raised reserved for controls inside them. */
+  --color-paper: #1b1b1b;
+  --color-cream: #262626;
+  --color-well: #343434;
+  --color-raised: #4f4f4f;
+  --color-line: #464646;
+  --color-surface-hover: var(--color-well);
+  --color-surface-active: var(--color-line);
+  --color-selected: var(--color-raised);
+
+  /* Keep supporting text opaque even on a selected segment. Soft is
+     for marks and icons, disabled for unavailable controls. */
+  --color-ink: #fff;
+  --color-mute: #c1c1c1;
+  --color-disabled: #949494;
+  --color-soft: color-mix(in srgb, var(--color-mute) 40%, var(--color-disabled));
+  --color-on-action: var(--color-paper);
+  --color-on-action-muted: var(--color-raised);
+
+  --font-sans: var(--font-lato), "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Code", monospace;
 }
 
-/* One family: the names the site used for its old faces now point at
-   the system font, so every stylesheet written against them follows. */
 :root {
-  --font-switzer: var(--font-sans);
-  --font-newsreader: var(--font-display);
-  --font-geist-sans: var(--font-sans);
+  color-scheme: dark;
+  --color-focus: var(--color-ink);
+  --surface-rim: inset 0 1px var(--color-line);
+
+  /* Aspen Design System · 4px spacing scale */
+  --aspen-space-1: 4px;
+  --aspen-space-2: 8px;
+  --aspen-space-3: 12px;
+  --aspen-space-4: 16px;
+  --aspen-space-5: 20px;
+  --aspen-space-6: 24px;
+  --aspen-space-8: 32px;
+  --aspen-space-12: 48px;
+
+  /* Aspen Design System: compact controls, cards, feature media and actions. */
+  --aspen-radius-small: 12px;
+  --aspen-radius-card: 20px;
+  --aspen-radius-feature: 26px;
+  --aspen-radius-pill: 999px;
+
+  /* Only the page layout owns the distance between adjacent sections. */
+  --gutter: var(--aspen-space-12);
+  --space-section: var(--aspen-space-12);
+  --space-column: var(--aspen-space-12);
+  --space-block: var(--aspen-space-8);
+  --space-heading: var(--aspen-space-6);
+  --space-grid: var(--aspen-space-6);
+  --space-card: var(--aspen-space-6);
+  --nav-height: 80px;
+  --anchor-offset: calc(var(--nav-height) + var(--space-heading));
+
+  /* Aspen UI scale with two larger steps for editorial headings.
+     Keep long-form reading at 16px and reserve 12px for chart labels. */
+  --type-micro: 0.75rem;
+  --type-detail: 0.875rem;
+  --type-body: 1rem;
+  --type-title: 1.25rem;
+  --type-section: 2rem;
+  --type-display: 4rem;
+  --tracking-heading: -0.035em;
+  --tracking-copy: -0.012em;
+  --leading-copy: 1.5;
+  --leading-title: 1.2;
 }
+
+:root:lang(zh) {
+  --tracking-heading: -0.01em;
+  --tracking-copy: 0em;
+  --leading-copy: 1.75;
+  --leading-title: 1.35;
+}
+
+@media (max-width: 1023px) {
+  :root { --gutter: var(--aspen-space-8); }
+}
+
+@media (max-width: 699px) {
+  :root {
+    --gutter: var(--aspen-space-5);
+    --space-column: var(--aspen-space-6);
+    --space-block: var(--aspen-space-6);
+    --space-heading: var(--aspen-space-4);
+    --space-grid: var(--aspen-space-4);
+    --space-card: var(--aspen-space-4);
+    --nav-height: 64px;
+    --type-section: 1.75rem;
+    --type-display: 2.5rem;
+  }
+}
+
+html { scrollbar-gutter: stable; }
 
 html,
 body {
@@ -31,12 +117,12 @@ body {
   position: fixed;
   z-index: 100;
   top: 12px;
-  left: 20px;
-  padding: 12px 18px;
-  border-radius: 999px;
+  left: var(--gutter);
+  padding: var(--aspen-space-3) var(--aspen-space-5);
+  border-radius: var(--aspen-radius-pill);
   background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 15px;
+  color: var(--color-on-action);
+  font-size: var(--type-detail);
   transform: translateY(calc(-100% - 20px));
 }
 
@@ -46,55 +132,56 @@ body {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "tnum";
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--leading-copy);
+  letter-spacing: var(--tracking-copy);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* A flat ground, no grain (2026-10-25): with two greys, the surface
-     plane has to read against the ground itself, and the grain's noise
-     lifted the ground to the plane's own tone. */
-  background-color: var(--color-paper);
 }
 
-/* The headline role. Everything at display size (the hero statement,
-   section titles, case-study titles) is SF Pro at 300 with tight
-   tracking; the text is the same family at its regular weight. Weight
-   and tracking live here so the call sites only say what size and
-   colour they want. For Chinese the same stack resolves to PingFang SC,
-   the system grotesk at the same light, slightly looser setting. */
-.type-display {
-  font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.03em;
-}
-html[lang="zh-CN"] .type-display {
-  font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.02em;
+@layer components {
+  .type-display,
+  .type-section {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .type-display { font-size: var(--type-display); line-height: 1.1; }
+  .type-section { font-size: var(--type-section); line-height: 1.15; }
+  .type-display:lang(zh),
+  .type-section:lang(zh) { line-height: 1.2; }
+
+  /* Keep the homepage title and section headings separate from body typography. */
+  .type-editorial {
+    font-family: var(--font-geist-sans), var(--font-sans);
+    font-synthesis: none;
+  }
+  .type-editorial:lang(zh) {
+    font-family: "Aspen Motto SC", "Songti SC", "Noto Serif CJK SC", serif;
+    font-weight: 480;
+    letter-spacing: 0;
+  }
 }
 
-/* ── Plate ── the flat card. Latent's panel, not a keycap: one hairline,
-   a near-paper fill, 2px corners, no bevel, no shadow, no gradient, no
-   sunken well. On hover only the hairline brightens and the figure takes
-   a breath; the reticle draws the registration corners, so the plate
-   itself draws nothing else. .card-material below is the same material
-   at the chart sheet's 4px corner, for panels that are not links. */
+/* Preserve the icon box when a label wraps or the available width contracts. */
+:where(svg[data-icon-size]) { flex: none; }
+
+/* Shared plates separate content from the page with a step in tone. */
 .plate {
   background: var(--color-cream);
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  transition: background-color 180ms var(--ease-arrive);
+  border-radius: var(--aspen-radius-card);
+  transition: background-color var(--motion-feedback);
 }
-/* No edge to brighten: the plane itself lifts a tone */
-.plate:hover {
-  background: #1c1c1c;
+.plate:focus-visible { background: var(--color-surface-hover); }
+@media (hover: hover) {
+  .plate:hover { background: var(--color-surface-hover); }
 }
 .plate:active {
-  background: #1c1c1c;
-  transition-duration: 90ms;
+  background: var(--color-surface-active);
 }
-/* The figure sits edge to edge inside the plate. The rule that separates
-   it from the text is a utility on the element (bottom on a card, right
-   on the wide feature), so the material does not assume a layout. */
 .plate-figure {
   position: relative;
   overflow: hidden;
@@ -103,37 +190,36 @@ html[lang="zh-CN"] .type-display {
 .plate-figure > img {
   display: block;
   width: 100%;
-  transition: transform 700ms var(--ease-arrive);
+  transition: transform var(--motion-reveal);
 }
-.plate:hover .plate-figure > img {
-  transform: scale(1.02);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plate:hover .plate-figure > img { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plate:focus-visible .plate-figure > img { transform: scale(1.02); }
 }
 /* The flat button: a raised plane, no edge; it lifts a tone on hover. */
 .plate-button {
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
-  transition: background-color 180ms var(--ease-arrive), color 180ms var(--ease-arrive);
+  border-radius: var(--aspen-radius-pill);
+  background: var(--color-well);
+  transition: background-color var(--motion-feedback), color var(--motion-feedback);
 }
-.plate-button:hover {
-  background: #1c1c1c;
+@media (hover: hover) {
+  .plate-button:hover { background: var(--color-raised); }
 }
+.plate-button:focus-visible { background: var(--color-raised); }
+.plate-button:active { background: var(--color-surface-active); }
 
 ::selection {
   background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-a,
-button {
-  transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--color-on-action);
 }
 
 .container-fluid {
   width: 100%;
   max-width: 1280px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  padding-inline: var(--gutter);
 }
 
 .link {
@@ -148,120 +234,38 @@ button {
   height: 1px;
   background: currentColor;
   transform-origin: left;
-  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-switch);
 }
 .link-rev::after {
   transform: scaleX(0);
   transform-origin: right;
 }
-.link-rev:hover::after {
+@media (hover: hover) {
+  .link-rev:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+.link-rev:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
 }
 
-/* ── Sheet ── .card-material is Latent's chart sheet: the cream fill, one
-   hairline, 4px corners. It was a raised keycap (top catch-light, bottom
-   shadow, a 14px corner and a 3px hover lift); the site takes no bevels,
-   drop shadows or gradient fills now (Aspen, 2026-10-19), so the sheet
-   sits flat on the ground and the hairline is the only edge. Hover and
-   keyboard focus inside it brighten that hairline a step; nothing moves.
-   Hover is gated to real pointers so a tap does not leave it lit. */
+/* A shared surface for charts and other grouped content. */
 .card-material {
   background: var(--color-cream);
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  transition: background-color 180ms var(--ease-arrive);
+  border-radius: var(--aspen-radius-card);
+  transition: background-color var(--motion-feedback);
 }
-/* Planes, not frames: hover and focus lift the plane a tone */
 .card-material:has(:focus-visible) {
-  background: #1c1c1c;
+  background: var(--color-surface-hover);
 }
 @media (hover: hover) {
   .card-material:hover {
-    background: #1c1c1c;
+    background: var(--color-surface-hover);
   }
 }
 
-/* The second sheet. Latent sets a primary chart on a twin sheet, offset
-   10px right and down in a darker fill, where the old card used a drop
-   shadow for lift. Wrap a .card-material in it (MorphChart's .sheetWrap
-   is the same drawing, scoped to that module). The margins keep the
-   offset sheet inside the wrapper's box so it never collides with the
-   next block. */
-.sheet-stack {
-  position: relative;
-  isolation: isolate;
-  margin-right: 10px;
-  margin-bottom: 10px;
-}
-.sheet-stack::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: translate(10px, 10px);
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  /* two greys leave no darker tone for a back sheet: the sheet stands alone */
-  background: transparent;
-  pointer-events: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .card-material { transition: none; }
-}
-
-/* One motion vocabulary. Ease-out-expo for arrivals, a short settle with
-   a whisper of overshoot for hover, and three tempos borrowed from the
-   design system: press / feedback / entrance. */
-@theme {
-  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --t-press: 90ms;
-  --t-feedback: 200ms;
-  --t-enter: 320ms;
-}
-
-/* Hero entrance — CSS keyframes, not JS, so the choreography starts at
-   first paint instead of waiting for hydration (the bio sat invisible
-   ~1.5s after the page had painted, which was the LCP). Same curves and
-   delays as before; each element passes its delay in --d.
-   .hero-rise: a line slides up out of its overflow-hidden mask.
-   .hero-fade-up: fade + lift + unblur for the widgets below. */
-@keyframes hero-rise {
-  from { transform: translateY(106%); opacity: 0.55; }
-  60%  { opacity: 1; }
-  to   { transform: none; opacity: 1; }
-}
-@keyframes hero-fade-up {
-  from { opacity: 0; transform: translateY(9px); filter: blur(3px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes hero-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.hero-rise {
-  animation: hero-rise 1.16s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
-}
-/* The hero's horizon: one hairline drawn out from the centre, once */
-@keyframes hero-horizon {
-  from { transform: scaleX(0); }
-  to { transform: none; }
-}
-.hero-horizon {
-  transform-origin: center;
-  animation: hero-horizon 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-horizon { animation: none; }
-}
-.hero-fade-up {
-  animation: hero-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise { animation: hero-fade 0.9s ease-out var(--d, 0s) both; }
-  .hero-fade-up { animation: hero-fade 0.4s ease-out var(--d, 0s) both; }
 }
 
 /* "leverage": set apart by full ink alone (no italic, no gradient fill) */
@@ -295,6 +299,11 @@ button {
 }
 
 /* ── react-notion-x dark overrides ───────────────────────────────────────── */
+.notion-root .notion {
+  --notion-font: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: var(--leading-copy);
+}
 .notion-root .notion-page {
   background: transparent;
   padding: 0;
@@ -308,10 +317,21 @@ button {
 .notion-root .notion-page-title-text {
   color: var(--color-ink);
 }
-.notion-root .notion-h1,
-.notion-root .notion-h2,
-.notion-root .notion-h3 {
+.notion-root .notion-h {
   color: var(--color-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+}
+.notion-root .notion-h1 {
+  font-size: var(--type-section);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.notion-root .notion-h2 { font-size: var(--type-title); }
+.notion-root .notion-h3 { font-size: var(--type-body); }
+.notion-root :is(.notion-code, .notion-inline-code) {
+  font-family: var(--font-mono);
+  font-size: var(--type-detail);
 }
 .notion-root .notion-gray,
 .notion-root .notion-quote {
@@ -319,22 +339,23 @@ button {
 }
 .notion-root .notion-link {
   color: var(--color-ink);
-  border-bottom: 1px solid #1c1c1c;
+  border-bottom: 1px solid var(--color-line);
 }
 .notion-root .notion-hr {
   border-color: var(--color-line);
 }
 .notion-root .notion-callout {
-  background: #1c1c1c;
-  border: 1px solid #1c1c1c;
-  border-radius: 8px;
+  background: var(--color-cream);
+  border: 1px solid var(--color-line);
+  border-radius: var(--aspen-radius-card);
 }
 .notion-root .notion-code {
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-cream);
 }
 .notion-root .notion-collection-header,
 .notion-root .notion-collection-row {
-  border-color: #1c1c1c;
+  border-color: var(--color-line);
 }
 .notion-root .notion-table-of-contents-item {
   color: var(--color-mute);
@@ -345,146 +366,62 @@ button {
 .notion-root .notion-toggle summary {
   color: var(--color-ink);
 }
-.notion-root img {
-  border-radius: 8px;
+.notion-root .notion-asset-wrapper-image img {
+  border-radius: var(--aspen-radius-card);
 }
 
 
-/* Native affordances stay sharp: buttons get the hand. */
 button:not(:disabled) {
   cursor: pointer;
 }
 
-/* A fine dot pointer; position never attaches to the hovered control. */
-html.cursor-orb-active, html.cursor-orb-active * { cursor: none !important; }
-.cursor-dots {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 100;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-9999px, -9999px, 0);
-  will-change: transform;
-  transition: opacity 100ms ease;
-  color: var(--color-ink);
+/* Center both hotspots on the same pixel. A faint edge keeps the dot
+   visible over light project covers, with no pointer tracking in JS. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='4' fill='white' fill-opacity='.62' stroke='black' stroke-opacity='.3'/%3E%3C/svg%3E") 8 8, auto;
+  }
+  :is(a[href], button:enabled, [role="button"], summary):not([aria-disabled="true"]) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='6' fill='white' fill-opacity='.68' stroke='black' stroke-opacity='.34'/%3E%3C/svg%3E") 8 8, pointer;
+  }
 }
-.cursor-dots[data-vis="1"] { opacity: .8; }
-.cursor-dots[data-interactive="true"][data-vis="1"] { opacity: 1; }
-.cursor-dots > span {
-  position: absolute;
-  left: -6px;
-  top: -6px;
-  display: grid;
-  grid-template-columns: repeat(3, 2px);
-  gap: 3px;
-  transition: transform 70ms linear;
-}
-.cursor-dots i {
-  --x: 0;
-  --y: 0;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .58;
-  transition: transform 90ms cubic-bezier(.2,.8,.2,1), opacity 70ms linear;
-}
-.cursor-dots i:nth-child(3n + 1) { --x: -1; }
-.cursor-dots i:nth-child(3n) { --x: 1; }
-.cursor-dots i:nth-child(-n + 3) { --y: -1; }
-.cursor-dots i:nth-child(n + 7) { --y: 1; }
-.cursor-dots i:nth-child(2n) { opacity: .85; }
-.cursor-dots i:nth-child(5) { opacity: 0; }
-.cursor-dots[data-interactive="true"] i {
-  transform: translate(calc(var(--x) * 2px), calc(var(--y) * 2px));
-  opacity: 1;
-}
-.cursor-dots[data-pressed="true"] > span { transform: scale(.72); }
 
-/* Monochrome focus ring — replaces the UA default everywhere. It follows
-   the element's own (G2) corners, so it sets no radius of its own. */
+/* Use the same visible keyboard treatment throughout the dark chrome. */
 :focus-visible {
-  outline: 2px solid #8c8c8c;
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
-/* ══ Planes, not frames (one dark system) ═════════════════════════════════════════════════
-   The whole site in Kenya Hara's manner (Aspen, 2026-10-23: 「整体我们走
-   原研哉风格吧 线框我们用面」): areas are told apart by the tone of flat,
-   opaque planes, never by outlines. No 1px edge around any plane, no
-   boxed tags or chips, no shadow, no gradient. Mass comes from a few dark
-   tones: the ground, a plane a step above it (tiles, sheets), a raised
-   plane on top of that (chips, tags, buttons), and the slab a step below
-   it (notes, the text half of a card). A chart sheet sits on two back
-   planes, stepping down into the ground. The page accent is never a
-   token: it fills only a chart's one focus mark. The --edge family is
-   kept as a name but draws nothing, so every outline written against it
-   is gone at once. */
+/* Shared editorial planes and chart colors. Case artwork can set its own palette. */
 :root {
-  /* G2 corners (Aspen, 2026-10-24: 「G2 圆角」): continuous-curvature
-     corners, a squircle where the browser draws one (corner-shape) and a
-     round corner where it does not. One radius per role: a plane (sheet,
-     slab, tile, card, media), a raised thing set on a plane (button, tab,
-     chip, field), a small tag. Data marks (points, legend and matrix
-     squares) stay square. */
-  /* A CSS squircle reads tighter than a round corner of the same radius
-     (22px looks like about 12px), so the radii are set for the curve
-     they draw, not the number. */
-  --r-plane: 32px;
-  --r-raised: 16px;
-  --r-tag: 10px;
-  /* planes */
-  --slab: #0f0f0f;
-  /* Two tones only: planes are the surface grey on the flat ground, and
-     anything set on a plane steps back down to the ground. */
-  --tile: #1c1c1c;
-  --sheet: #1c1c1c;
-  /* Two greys only: what sits on a sheet or tile steps down to the
-     ground tone, so planes alternate surface and ground */
-  --raised: #0f0f0f;
+  --slab: color-mix(in srgb, var(--color-paper), var(--color-cream));
+  --tile: var(--color-cream);
+  --sheet: var(--color-cream);
+  --raised: var(--color-well);
   --edge: transparent;
-  /* kept aliases: no plane is outlined */
   --slab-line: transparent;
   --tile-line: transparent;
   --paper-edge: transparent;
-  --slab-rule: #1c1c1c;
-  --paper: #1c1c1c;
-  /* the back planes behind a chart sheet: two greys leave no tone to
-     step down to, so a sheet stands alone */
+  --slab-rule: var(--color-line);
+  --paper: var(--color-cream);
   --paper-back-1: transparent;
   --paper-back-1-edge: transparent;
   --paper-back-2: transparent;
   --paper-back-2-edge: transparent;
-  /* chart structure and marks */
-  /* grid lines are cut into the sheet in the ground tone; the axis is a
-     line in the text grey */
-  --grid: #0f0f0f;
-  --axis: #8c8c8c;
-  --grey-1: #8c8c8c;
-  --grey-2: #8c8c8c;
-  --grey-3: #8c8c8c;
-  --mark: #8c8c8c;
-  --tick: #8c8c8c;
-  --on-fill: #0f0f0f;
-  /* motion: feedback, state, entrance; stagger, rise, dim */
-  --t-1: 160ms;
-  --t-2: 360ms;
-  --t-3: 720ms;
+  --grid: var(--color-line);
+  --axis: var(--color-soft);
+  --grey-1: var(--color-mute);
+  --grey-2: var(--color-soft);
+  --grey-3: color-mix(in srgb, var(--color-mute), var(--color-well));
+  --mark: var(--color-mute);
+  --tick: var(--color-soft);
+  --on-fill: var(--color-on-action);
   --step: 60ms;
   --rise: 8px;
-  --dim: 0.45;
+  --dim: 0.8;
 }
 
-/* The banded pages' one focus ring: 1px ink, 3px off, following the
-   element's own corners. The inset variant is for cells inside a
-   clipped box. */
-[data-bands] :focus-visible {
-  outline: 1px solid #f3f3f3;
-  outline-offset: 3px;
-}
+/* Keep rings visible on controls clipped to their container. */
 [data-bands] [data-ring="inset"]:focus-visible {
   outline-offset: -1px;
 }
@@ -492,65 +429,24 @@ html.cursor-orb-active, html.cursor-orb-active * { cursor: none !important; }
 /* Layered, so a component's own module (unlayered) and Tailwind's
    utilities both override these without a specificity fight. */
 @layer components {
-  /* ── Sheet stack ── Latent's chart sheet: the front sheet on two back
-     sheets offset (4, 8) and (9, 16), no rotation. The margins keep the
-     back sheets inside the wrapper's box. The stack is static. */
+  /* Figure wrappers align with the full content column. */
   .paper-stack {
     position: relative;
     isolation: isolate;
-    margin: 0 9px 16px 0;
-  }
-  .paper-stack::before,
-  .paper-stack::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--r-plane);
-    corner-shape: squircle;
-    pointer-events: none;
-  }
-  .paper-stack::before {
-    z-index: -1;
-    background: var(--paper-back-1);
-    transform: translate(4px, 8px);
-  }
-  .paper-stack::after {
-    z-index: -2;
-    background: var(--paper-back-2);
-    transform: translate(9px, 16px);
-  }
-  @media (max-width: 639px) {
-    .paper-stack { margin: 0 6px 11px 0; }
-    .paper-stack::before { transform: translate(3px, 5px); }
-    .paper-stack::after { transform: translate(6px, 11px); }
-  }
-  /* [data-lift] (unused on the banded pages now): the front sheet rises
-     off the stack under a real pointer or keyboard focus. Transform only. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .paper-stack[data-lift] > .paper,
-    .paper-stack[data-lift]::before,
-    .paper-stack[data-lift]::after {
-      transition: transform 320ms var(--ease-arrive);
-    }
-    .paper-stack[data-lift]:is(:hover, :focus-within) > .paper { transform: translate(-3px, -3px); }
-    .paper-stack[data-lift]:is(:hover, :focus-within)::before { transform: translate(6px, 11px); }
-    .paper-stack[data-lift]:is(:hover, :focus-within)::after { transform: translate(13px, 22px); }
+    min-width: 0;
   }
 
   /* The front sheet: a dark plane a step above the ground */
   .paper {
     position: relative;
-    border-radius: var(--r-plane);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-card);
     background: var(--paper);
     color: var(--color-ink);
   }
 
-  /* ── Slab ── the text half of a card, the one plane darker than the
-     ground */
+  /* The text half of a split card sits between the page and the figure. */
   .slab {
-    border-radius: var(--r-plane);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-card);
     background: var(--slab);
     color: var(--color-ink);
   }
@@ -558,9 +454,8 @@ html.cursor-orb-active, html.cursor-orb-active * { cursor: none !important; }
   /* ── Tile ── an outcome card: an opaque plane, a
      big figure inside, no edge. */
   .tile {
-    padding: 28px 28px 24px;
-    border-radius: var(--r-plane);
-    corner-shape: squircle;
+    padding: var(--space-card);
+    border-radius: var(--aspen-radius-card);
     background: var(--tile);
   }
 
@@ -570,132 +465,77 @@ html.cursor-orb-active, html.cursor-orb-active * { cursor: none !important; }
   .boxed-tag[data-dark] {
     display: inline-block;
     padding: 4px 9px;
-    border-radius: var(--r-tag);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-small);
     background: var(--raised);
-    color: #f3f3f3;
-    font-family: var(--font-sans);
-    font-size: 15px;
+    color: var(--color-ink);
+    font-size: var(--type-detail);
     font-weight: 400;
-    line-height: 1.35;
+    line-height: 1.4;
     white-space: nowrap;
   }
 
-  /* ── Chip ── a content item set on a sheet (cargo, regulators, tools,
-     SOP codes): a raised plane, no edge, words in S6 or a code in S7. */
   .chip {
     display: inline-flex;
     align-items: center;
     padding: 6px 12px;
-    border-radius: var(--r-raised);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-pill);
     background: var(--raised);
-    color: #f3f3f3;
-    font-size: 15px;
+    color: var(--color-ink);
+    font-size: var(--type-detail);
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1.4;
     white-space: nowrap;
   }
-  .chip[data-code] {
-    font-family: var(--font-mono);
-    font-size: 15px;
-  }
+  .chip[data-code] { border-radius: var(--aspen-radius-small); }
+  .chip[data-code],
+  .t-label[data-code] { font-family: var(--font-mono); }
 
-  /* ── Type ramp (S2–S7) ── exact values; a component picks a style and
-     sets no other size. S1 is the H1 alone (case.module.css). */
+  /* Editorial roles shared across case studies. */
+  .t-figure,
+  .t-heading {
+    color: var(--color-ink);
+    font-size: var(--type-section);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: var(--tracking-heading);
+  }
   .t-figure {
-    color: #f3f3f3;
-    font-family: var(--font-sans);
-    font-size: clamp(44px, 3vw + 20px, 64px);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .t-heading {
     max-width: 48rem;
-    color: #f3f3f3;
-    font-family: var(--font-sans);
-    font-size: clamp(28px, 2.4vw + 12px, 44px);
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  /* No "halt": PingFang ignores it in Chrome (measured) */
-  html[lang="zh-CN"] .t-heading {
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
   .t-subhead {
-    color: #f3f3f3;
-    font-family: var(--font-sans);
-    font-size: 22px;
-    font-weight: 400;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    font-size: var(--type-title);
+    font-weight: 700;
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-heading);
     text-wrap: balance;
   }
   .t-body {
     max-width: 40rem;
-    color: #f3f3f3;
-    font-family: var(--font-sans);
-    font-size: 18px;
+    color: var(--color-ink);
+    font-size: var(--type-body);
     font-weight: 400;
-    line-height: 1.65;
+    line-height: var(--leading-copy);
+    letter-spacing: var(--tracking-copy);
     text-wrap: pretty;
   }
-  .t-body strong { font-weight: 500; color: #f3f3f3; }
+  .t-body strong { font-weight: 700; color: var(--color-ink); }
   .t-body em { font-style: italic; }
-  html[lang="zh-CN"] .t-body { line-height: 1.8; }
-  html[lang="zh-CN"] .t-body em { font-style: normal; color: #f3f3f3; }
-  .t-small {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-  html[lang="zh-CN"] .t-small { line-height: 1.65; }
-  /* S7, the label: 15px in the text grey, as written — no mono caps, no
-     tracking (Aspen, 2026-10-25: 「千万不要用小字，特别讨厌」). A code
-     (data-code: a file name, a hex, a signal) keeps the mono face. */
+  .t-body:lang(zh) em { font-style: normal; color: var(--color-ink); }
+  .t-small,
   .t-label {
-    color: #8c8c8c;
-    font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--type-detail);
     font-weight: 400;
-    line-height: 1.4;
+    line-height: 1.45;
+    letter-spacing: var(--tracking-copy);
+  }
+  .t-label {
+    color: var(--color-mute);
     font-variant-numeric: tabular-nums;
-  }
-  .t-label[data-code] { font-family: var(--font-mono); }
-  @media (max-width: 639px) {
-    .t-subhead { font-size: 20px; }
-    .t-body { font-size: 17px; }
-  }
-}
-
-/* The nav bar once content passes under it: the ground's own tone,
-   translucent and blurred, no rule under it (Nav.tsx). */
-.bar-lifted {
-  background-color: rgb(15 15 15 / 0.84);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-/* Phone typography: three shared sizes for headings, reading text and
-   supporting labels. Embedded project illustrations keep their own scale. */
-@media (max-width: 767px) {
-  :where(header, main, footer, nav, aside, section, article, div, p, span, a, button, label, li, dd, td, th, blockquote, strong, em, b, i, pre, code, kbd, samp, time, output):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
-    font-size: 14px !important;
-  }
-  :where(h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, .type-display, .type-display *, .t-heading, .t-heading *, .t-subhead, .t-subhead *):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
-    font-size: 16px !important;
-  }
-  :where(small, small *, dt, dt *, figcaption, figcaption *, .t-small, .t-small *, .t-label, .t-label *):not(svg, svg *, [data-type-art], [data-type-art] *, [aria-hidden="true"], [aria-hidden="true"] *) {
-    font-size: 12px !important;
-  }
-  :where(input, textarea, select):not([data-type-art], [data-type-art] *) {
-    font-size: 16px !important;
   }
 }

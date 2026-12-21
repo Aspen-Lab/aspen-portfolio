@@ -1,153 +1,76 @@
-.identity { display: flex; min-width: 0; align-items: center; gap: 12px; }
-.building { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; color: var(--color-ink); }
-.sparkle { display: inline-block; color: #d8efae; animation: sparkle 3s ease-in-out infinite; }
-@keyframes sparkle { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.12); } }
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding: 0 18px 0 6px;
-  border-radius: 999px;
-  background: #1c1c1c;
-  color: var(--color-ink);
-  font-size: 15px;
-  white-space: nowrap;
-  transition: background-color 200ms var(--ease-arrive), color 200ms var(--ease-arrive);
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
-.locationShort { display: none; }
-/* The map: a small ground-tone tile in the capsule — side streets in the
-   surface grey, the main road in the text grey, a live pin */
-.map { display: block; width: 32px; height: 32px; flex: none; overflow: hidden; border-radius: 10px; corner-shape: squircle; background: #0f0f0f; }
-.map svg { display: block; width: 100%; height: 100%; }
-.street { fill: none; stroke: #1c1c1c; stroke-width: 2.2; }
-.road { fill: none; stroke: #8c8c8c; stroke-width: 1.6; stroke-linecap: round; }
-.pin { fill: #3cc65b; fill-rule: evenodd; }
-.ping { fill: #3cc65b; transform-box: fill-box; transform-origin: center; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
-@keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
 
-/* Text navigation with a quiet marker for the current page. */
-.pages {
+.inner,
+.pages,
+.home,
+.page,
+.lang {
   display: flex;
   align-items: center;
-  gap: 4px;
 }
-.page {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  color: var(--color-mute);
-  font-size: 15px;
-  white-space: nowrap;
-  touch-action: manipulation;
-  transition: color 200ms var(--ease-arrive);
-}
-.page[aria-current="page"] { color: var(--color-ink); }
-.page[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 1px; background: currentColor; }
 
-/* The language: one button that names the other one */
+.inner {
+  min-height: var(--nav-height);
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home,
+.page,
 .lang {
-  display: inline-grid;
-  place-items: center;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 10px;
-  background: transparent;
-  color: var(--color-mute);
-  font-size: 15px;
+  min-height: 44px;
   white-space: nowrap;
-  cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 200ms var(--ease-arrive), color 200ms var(--ease-arrive);
 }
 
-/* On phones, one compact bar carries identity and status; the menu keeps
-   all destinations together without needing a second permanent row. */
-.menuButton { display: none; }
-.mobileMenu { display: none; }
-@media (max-width: 767px) {
-  .identity { gap: 6px; flex: 1; }
-  .brand { min-width: 22px; }
-  .brand > span > span { display: none; }
-  .status { gap: 4px; padding: 0; background: transparent; color: var(--color-mute); }
-  .locationFull { display: none; }
-  .locationShort { display: inline; }
-  .map { width: 18px; height: 18px; background: transparent; }
-  .building { gap: 4px; }
-  .menuButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 3px;
-    flex: none;
-    min-width: 44px;
-    height: 44px;
-    color: var(--color-ink);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .menuChevron, .menuChevronOpen { flex: none; transition: transform 180ms var(--ease-arrive); }
-  .menuChevronOpen { transform: rotate(180deg); }
-  .menuButton:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 1px; }
-  .mobileMenu {
-    position: absolute;
-    top: calc(100% - 2px);
-    left: max(1.25rem, 4vw);
-    right: max(1.25rem, 4vw);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    padding: 8px;
-    border-radius: 16px;
-    background: #1c1c1c;
-    box-shadow: 0 12px 32px rgb(0 0 0 / .25);
-  }
-  .mobilePage, .mobileLanguage {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: 10px;
-    color: var(--color-mute);
-    text-align: left;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .mobilePage[aria-current="page"] { color: var(--color-ink); background: #303030; }
-  .mobilePage:focus-visible, .mobileLanguage:focus-visible { outline: 1px solid var(--color-ink); outline-offset: -2px; }
+.home { min-width: 44px; }
+.home img { width: 112px; height: auto; }
+
+.pages {
+  gap: var(--aspen-space-8);
+  font-size: var(--type-body);
+  line-height: 1.25;
 }
 
-@media (hover: hover) {
-  .status:hover { background: #f3f3f3; color: #0f0f0f; }
-  .page:hover, .lang:hover { color: var(--color-ink); }
+.page,
+.lang {
+  position: relative;
+  justify-content: center;
+  color: var(--color-mute);
 }
-.status:focus-visible, .page:focus-visible, .lang:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 3px; }
 
+.page { --tab-line-bottom: 6px; }
+.home:active { opacity: 0.8; }
+
+.lang {
+  /* Align the last label to the gutter while keeping a wide touch target. */
+  padding-inline: var(--aspen-space-3);
+  margin-inline: calc(-1 * var(--aspen-space-3));
+}
+
+@media (max-width: 699px) {
+  .home img { width: 96px; }
+  .pages { gap: var(--aspen-space-4); }
+}
+
+@media (max-width: 419px) {
+  .home img { width: 80px; }
+  .pages { gap: var(--aspen-space-3); }
+}
+
+/* Show only the leaf from the same SVG when the links need the space. */
 @media (max-width: 359px) {
-  .page { padding: 0 12px; }
-  .status { padding: 0 14px 0 6px; }
-  .locationFull { display: none; }
-  .locationShort { display: inline; }
-}
-@media (max-width: 479px) {
-  .identity { gap: 5px; }
-  .brand > span > span { display: none; }
-  .building { gap: 4px; font-size: 14px; }
-}
-@media (max-width: 359px) {
-  .identity { gap: 3px; }
-  .status { gap: 3px; padding: 0; }
-  .map { width: 6px; height: 6px; border-radius: 50%; background: #3cc65b; }
-  .map svg { display: none; }
-  .building { gap: 3px; }
-  .menuButton { gap: 1px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .status, .page, .lang { transition: none; }
-  .ping { display: none; }
-  .sparkle { animation: none; }
-  .menuChevron, .menuChevronOpen { transition: none; }
+  .home img {
+    width: 24px;
+    height: 38px;
+    object-fit: cover;
+    object-position: left;
+  }
 }

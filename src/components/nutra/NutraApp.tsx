@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef } from "react";
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import { INITIAL, reducer } from "./app/model";
 import { Phone } from "./app/Phone";
 import styles from "./NutraApp.module.css";
@@ -133,6 +134,7 @@ export function NutraApp() {
           <div className={styles.foot}>
             <p className={`t-small ${styles.note}`}>{hold(copy.note, styles.word)}</p>
             <button type="button" className={`t-label ${styles.reset}`} onClick={() => dispatch({ type: "reset" })}>
+              <Icon name="rotate-ccw" size="compact" />
               {copy.reset}
             </button>
           </div>

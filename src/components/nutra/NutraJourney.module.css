@@ -1,11 +1,4 @@
-/* The journey band, before (s-03) and after (s-11): one sheet on two back
-   planes, five stage columns over a "Feelings & thought" band, a slab
-   for the reading under it. No column rules and no row rule: the five
-   columns are held by the stage words alone, and the column in view is a
-   raised plane. Flat fills, filled square marks, no gradient. The only
-   lines are the curves (data) and a tag's leader. The curve is ink; the
-   accent fills the one focus square of each state (the lowest point;
-   Rewards). */
+/* Five stages above the journey curve, with a summary below. */
 .root {
   --lead: 40px;
   --px: 12px;
@@ -25,7 +18,7 @@
 }
 
 /* The sheet clips: at the first and last stage the raised column runs on
-   to the sheet's edge, and there it takes the sheet's own G2 corners */
+   to the sheet's edge, and there it takes the sheet's own corners */
 .sheet.sheet {
   overflow: hidden;
   padding: 0;
@@ -92,7 +85,7 @@
   min-width: 0;
   height: 44px;
   padding: 0 8px;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-align: left;
 }
 @media (min-width: 768px) {
@@ -106,7 +99,7 @@
 .stageName {
   display: none;
   max-width: 100%;
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -123,14 +116,17 @@
 .root[data-stage] .stageNum,
 .root[data-stage] .stageName {
   color: var(--color-mute);
-  transition: color var(--t-1, 160ms) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 .root[data-show="0"] .stage[data-k="0"] :is(.stageNum, .stageName),
 .root[data-show="1"] .stage[data-k="1"] :is(.stageNum, .stageName),
 .root[data-show="2"] .stage[data-k="2"] :is(.stageNum, .stageName),
 .root[data-show="3"] .stage[data-k="3"] :is(.stageNum, .stageName),
-.root[data-show="4"] .stage[data-k="4"] :is(.stageNum, .stageName) { color: #f3f3f3; }
-.stage[data-k]:active { transform: translateY(1px); }
+.root[data-show="4"] .stage[data-k="4"] :is(.stageNum, .stageName) { color: var(--color-ink); }
+.root[data-stage] .stage:focus-visible :is(.stageNum, .stageName) { color: var(--color-ink); }
+@media (hover: hover) {
+  .root[data-stage] .stage:hover :is(.stageNum, .stageName) { color: var(--color-ink); }
+}
 .grid[data-live] { cursor: pointer; }
 
 /* ── The band ── */
@@ -165,7 +161,7 @@
 .phoneName {
   grid-area: 1 / 1;
   justify-self: end;
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
@@ -249,20 +245,13 @@
   transform: translateX(-50%);
 }
 
-/* ── The reading, on the slab under the sheet: right edge on the front
-   sheet's, clear of the back sheets (the stack's own margin collapses
-   into this one) ── */
-.readout.readout {
-  display: grid;
-  margin: 22px 6px 0 0;
-  padding: 24px 20px;
+/* Both readings line up with the full width of the journey. */
+.readout.readout,
+.afterRead.afterRead {
+  margin-top: var(--space-grid);
+  padding: var(--space-card);
 }
-@media (min-width: 640px) {
-  .readout.readout {
-    margin: 28px 9px 0 0;
-    padding: 36px 40px;
-  }
-}
+.readout.readout { display: grid; }
 .read {
   grid-area: 1 / 1;
   display: grid;
@@ -306,15 +295,15 @@
 .readMore dd { margin: 0; }
 .thought.thought {
   max-width: none;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
 .thought,
 .action,
 .goal,
 .afterLead,
 .afterNote { text-wrap: pretty; }
-.action { color: #f3f3f3; }
-.goal { color: #8c8c8c; }
+.action { color: var(--color-ink); }
+.goal { color: var(--color-mute); }
 
 /* ────────────── After: board 036, two lines, one emphasised ────────────── */
 .after {
@@ -337,7 +326,7 @@
 .after .stage {
   cursor: default;
 }
-.after .stageName { color: #f3f3f3; }
+.after .stageName { color: var(--color-ink); }
 
 /* A stage's two names, the revised map's and the first map's, in one
    cell: the view on show prints its own (opacity only) */
@@ -434,7 +423,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .swatch {
   flex: none;
@@ -447,7 +436,7 @@
   background: var(--grey-2, #8c8c8c);
 }
 .after[data-view="after"] .legendItem[data-line="after"],
-.after[data-view="before"] .legendItem[data-line="before"] { color: #f3f3f3; }
+.after[data-view="before"] .legendItem[data-line="before"] { color: var(--color-ink); }
 .legendNode { display: flex; }
 .nodeSwatch {
   flex: none;
@@ -473,26 +462,15 @@
   align-items: baseline;
   gap: 8px;
 }
-.phoneKeyName { color: #f3f3f3; }
+.phoneKeyName { color: var(--color-ink); }
 
-/* The reading */
-.afterRead.afterRead {
-  margin: 22px 6px 0 0;
-  padding: 24px 20px;
-}
-@media (min-width: 640px) {
-  .afterRead.afterRead {
-    margin: 28px 9px 0 0;
-    padding: 36px 40px;
-  }
-}
 .afterLead {
   max-width: 40em;
   margin: 0;
 }
 .afterNote {
   margin: 12px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 /* Chinese is held word by word, so no line ends inside a word */
@@ -552,5 +530,4 @@
   .hi::before,
   .hi::after,
   .twin > span { transition-duration: var(--t-1, 160ms); }
-  .stage[data-k]:active { transform: none; }
 }

@@ -23,5 +23,3 @@ export function Band({
     </div>
   );
 }
-
-export const bandStyles = styles;

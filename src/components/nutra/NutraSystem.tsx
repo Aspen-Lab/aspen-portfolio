@@ -14,7 +14,7 @@ import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { Calendar, Check, ChevronLeft, ChevronRight, Lightbulb, Plus, Search, SlidersVertical, Star, TriangleAlert } from "lucide-react";
 import { hold } from "@/lib/hold";
-import { NUTRA, NUTRA_BODY, NUTRA_UI, nutraFont } from "./product";
+import { NUTRA, NUTRA_BODY, NUTRA_TEXT_VARS, NUTRA_UI, nutraFont } from "./product";
 import styles from "./NutraSystem.module.css";
 
 /* Nutra's design system, live (s-10). Three numbered tabs over one sheet
@@ -41,11 +41,11 @@ import styles from "./NutraSystem.module.css";
    keeps 160ms fades. Interactions move transform and opacity only. */
 
 const PRODUCT_VARS = {
+  ...NUTRA_TEXT_VARS,
   "--n-orange": NUTRA.orange,
   "--n-green": NUTRA.green,
   "--n-bg": NUTRA.bg,
   "--n-surface": NUTRA.surface,
-  "--n-700": NUTRA.grey700,
   "--n-500": NUTRA.grey500,
   "--n-150": NUTRA.grey150,
   "--n-100": NUTRA.grey100,

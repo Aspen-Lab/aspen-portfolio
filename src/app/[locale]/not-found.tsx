@@ -11,18 +11,15 @@ export default async function NotFound() {
   const t = await getTranslations("NotFound");
 
   return (
-    <section className="container-fluid pt-24 pb-32 sm:pt-36 sm:pb-44">
+    <section className="container-fluid pt-(--space-section)">
       <Reveal>
-        <p className="text-[15px] text-mute">
+        <p className="t-label">
           {t("eyebrow")}
         </p>
       </Reveal>
 
       <Reveal delay={0.05}>
-        <h1
-          className="mt-10 type-display text-ink leading-[0.96]"
-          style={{ fontSize: "clamp(48px, 8.4vw, 124px)" }}
-        >
+        <h1 className="mt-(--space-heading) type-display text-ink">
           {t("headline1")}
           <br />
           {t("headline2a")}
@@ -33,13 +30,13 @@ export default async function NotFound() {
       </Reveal>
 
       <Reveal delay={0.12}>
-        <p className="mt-12 max-w-xl text-[18px] leading-[1.6] text-mute">
+        <p className="mt-(--space-heading) max-w-xl t-body text-mute">
           {t("body")}
         </p>
       </Reveal>
 
       <Reveal delay={0.18}>
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-[16px] text-mute">
+        <div className="mt-(--space-block) flex flex-wrap items-center gap-x-6 gap-y-3 text-mute">
           <Link href="/" className="link link-rev text-ink">
             {t("backHome")}
           </Link>

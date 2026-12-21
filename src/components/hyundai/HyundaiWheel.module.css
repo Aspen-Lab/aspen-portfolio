@@ -1,7 +1,7 @@
 /* A split card on the sheet stack: the wheel on a plain plane with its
    controls on a slab strip under it (7/12), board 42's pros and cons on a
    slab (5/12). No edge round it or between its parts, no rule between
-   the lists; G2 corners on its outside. The accent is only the pin the
+   the lists. The accent is only the pin the
    callout sets on the fixed screen. */
 .root {
   display: block;
@@ -15,8 +15,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab);
 }
 @media (min-width: 1024px) {
@@ -89,6 +88,8 @@
 .stage[data-mode="wheel"] { --follow: 1; }
 @media (max-width: 639px) {
   .stage { margin-top: 12px; }
+  .segInner button { padding-inline: 6px; text-wrap: balance; }
+  .turnLabel { font-size: var(--type-body); }
 }
 /* The canvas keeps the wheel's 480 × 400 whatever the stage's shape, so
    the callout's label stays on its leaders */
@@ -149,7 +150,7 @@
   position: absolute;
   left: calc(260 / 480 * 100%);
   top: calc(42 / 400 * 100%);
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
   transform: translate(-50%, -100%);
 }
@@ -167,10 +168,9 @@
 /* The angle, at the label's 15px (mono figures, no tracking) */
 .readout {
   min-width: 4ch;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-align: right;
-  font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--type-detail);
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 640px) {
@@ -189,21 +189,13 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
-  background-color: #1c1c1c;
-  color: #f3f3f3;
+  border-radius: var(--aspen-radius-pill);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: var(--type-body);
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--t-1) var(--ease-arrive);
 }
-@media (hover: hover) {
-  .step:hover { background-color: #f3f3f3; color: #0f0f0f; }
-}
-.step:active { transform: translateY(1px); }
 .track {
   position: relative;
   display: block;
@@ -221,7 +213,7 @@
 }
 .range::-webkit-slider-runnable-track {
   height: 1px;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 .range::-webkit-slider-thumb {
   width: 12px;
@@ -229,20 +221,20 @@
   margin-top: -5.5px;
   border: 0;
   border-radius: 0;
-  background: #f3f3f3;
+  background: var(--color-ink);
   -webkit-appearance: none;
   appearance: none;
 }
 .range::-moz-range-track {
   height: 1px;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 .range::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border: 0;
   border-radius: 0;
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 .range:focus-visible { outline-offset: 3px; }
 .zero {
@@ -251,7 +243,7 @@
   top: calc(50% + 4px);
   width: 1px;
   height: 6px;
-  background: #8c8c8c;
+  background: var(--color-soft);
   pointer-events: none;
 }
 
@@ -260,11 +252,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 20px 28px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .right.right { padding: 36px 40px 40px; }
 }
 .kicker {
   display: flex;
@@ -282,7 +271,7 @@
 .group + .group { margin-top: 44px; }
 .groupHead {
   margin: 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .list {
   display: grid;
@@ -296,10 +285,10 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: baseline;
 }
-.text { color: #8c8c8c; }
+.text { color: var(--color-mute); }
 .text strong {
-  color: #f3f3f3;
-  font-weight: 500;
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
 /* ── Entrance, once on view ── */
@@ -342,5 +331,4 @@
   .rim,
   .hub { transition: none; }
   .callout { transition: opacity 160ms linear; }
-  .step:active { transform: none; }
 }

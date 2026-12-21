@@ -24,23 +24,25 @@
   min-width: 0;
   padding: 12px;
   border: 0;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: none;
-  color: var(--color-ink, #f3f3f3);
+  color: var(--color-ink);
   text-align: left;
   cursor: pointer;
-  transition: transform var(--t-1, 160ms) var(--ease-arrive);
 }
-.tab:active { transform: translateY(1px); }
 .tabLabel {
   color: var(--color-mute);
-  transition: color var(--t-1, 160ms) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 @media (hover: hover) {
   .tab:hover .tabLabel { color: var(--color-ink); }
 }
 .tab:focus-visible .tabLabel { color: var(--color-ink); }
+.tab:not([aria-selected="true"]):focus-visible { background-color: var(--color-surface-hover); }
+@media (hover: hover) {
+  .tab:not([aria-selected="true"]):hover { background-color: var(--color-surface-hover); }
+}
+.tab:not([aria-selected="true"]):active { background-color: var(--color-surface-active); }
 .tab[data-on="true"] .tabLabel { color: var(--color-ink); }
 .tabLabel {
   min-width: 0;
@@ -57,9 +59,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-selected);
   opacity: 0;
   transition: opacity var(--t-2, 360ms) var(--ease-arrive);
 }
@@ -125,30 +126,23 @@
   align-items: flex-start;
   gap: 12px;
   min-width: 0;
-  padding: 16px 16px 14px;
-  color: #f3f3f3;
+  color: var(--color-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    transform var(--t-1, 160ms) var(--ease-arrive),
-    background-color var(--t-1, 160ms) var(--ease-arrive);
 }
-@media (min-width: 640px) {
-  .tileBtn { padding: 24px 24px 20px; }
-}
-.tileBtn:active { transform: translateY(1px); }
 @media (hover: hover) {
-  .tileBtn.tileBtn:hover { background-color: #1c1c1c; }
+  .tileBtn.tileBtn[aria-expanded="false"]:hover { background-color: var(--color-surface-hover); }
 }
+.tileBtn.tileBtn[aria-expanded="false"]:focus-visible { background-color: var(--color-surface-hover); }
+.tileBtn.tileBtn[aria-expanded="false"]:active { background-color: var(--color-surface-active); }
 .tileBtn::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: var(--aspen-radius-card);
+  background: var(--color-selected);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
@@ -169,7 +163,7 @@
   right: 16px;
   width: 8px;
   height: 8px;
-  background: var(--accent, #f3f3f3);
+  background: var(--accent, var(--color-ink));
 }
 @media (min-width: 640px) {
   .focusSq { top: 24px; right: 24px; }
@@ -180,7 +174,7 @@
    line never holds a lone word */
 .q {
   display: block;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 .count { margin-top: auto; }
@@ -201,13 +195,7 @@
 }
 .ideasSheet {
   display: grid;
-  padding: 20px;
-}
-@media (min-width: 640px) {
-  .ideasSheet { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .ideasSheet { padding: 40px; }
+  padding: var(--space-card);
 }
 .idea {
   grid-area: 1 / 1;
@@ -268,15 +256,12 @@
 .ideaQ {
   max-width: 44rem;
   margin: 0;
-  color: #f3f3f3;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
-}
-@media (max-width: 639px) {
-  .ideaQ { font-size: 20px; }
 }
 /* The ideas sit on the sheet's foot: a shorter set leaves its air under
    the question, not under the chips */
@@ -304,13 +289,7 @@
    Three columns of trees. A node is a raised plane; a child hangs off its
    parent's trunk (x = 6px under the parent) by an elbow that turns into
    it with a 6px head. --cy is a one-line node's centre line. */
-.lifeSheet { padding: 20px; }
-@media (min-width: 640px) {
-  .lifeSheet { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .lifeSheet { padding: 40px; }
-}
+.lifeSheet { padding: var(--space-card); }
 
 .life {
   --gap: 10px;
@@ -354,7 +333,7 @@
   display: block;
   height: 40px;
   margin: 12px 0 8px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .colLinkLine {
   position: absolute;
@@ -414,11 +393,11 @@
   position: relative;
   max-width: 100%;
   padding: 9px 13px;
-  border-radius: var(--r-raised);
+  border-radius: 16px;
   corner-shape: squircle;
   background: var(--raised, #1c1c1c);
-  color: #f3f3f3;
-  font-size: 15px;
+  color: var(--color-ink);
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 20px;
   outline-offset: 3px;
@@ -432,7 +411,7 @@
   width: 8px;
   height: 8px;
   margin-right: 10px;
-  background: var(--accent, #f3f3f3);
+  background: var(--accent, var(--color-ink));
   vertical-align: 1px;
 }
 
@@ -448,7 +427,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 .esLabel { min-width: 0; }
 
@@ -461,7 +440,7 @@
 .sub {
   position: relative;
   padding: 1px 0 1px 14px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .sub::before {
   content: "";
@@ -483,7 +462,7 @@
   content: "–";
   position: absolute;
   left: 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 /* ── Connectors, drawn twice: grey under ink ── */
@@ -510,9 +489,9 @@
   position: absolute;
   inset: 0;
 }
-.base { color: #8c8c8c; }
+.base { color: var(--color-mute); }
 .lit {
-  color: #f3f3f3;
+  color: var(--color-ink);
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
 }
@@ -575,7 +554,7 @@
   display: none;
   height: 1px;
   background: #8c8c8c;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .feed[data-to="node"] {
   right: 100%;
@@ -613,9 +592,9 @@
   display: flex;
   align-items: center;
 }
-.bBase { color: #8c8c8c; }
+.bBase { color: var(--color-mute); }
 .bLit {
-  color: #f3f3f3;
+  color: var(--color-ink);
   opacity: 0;
   transition: opacity var(--t-1, 160ms) var(--ease-arrive);
 }
@@ -627,7 +606,7 @@
 .bLine[data-end] { width: 10px; }
 .branch .headR { position: static; }
 .bLabel { padding: 0 8px; }
-.bLit .bLabel { color: #f3f3f3; }
+.bLit .bLabel { color: var(--color-ink); }
 
 /* A phone, or three columns under 1280px, has no room for the label on
    the line: it sits over the node as a caption, and the elbow (lifted by
@@ -649,9 +628,9 @@
    turn into Not on track, and its label, all ink */
 .kid[data-focus] > .elbow .base,
 .kid[data-focus] > .branched > .branch .bBase,
-.kid[data-focus] > .branched > .branch .bLabel { color: #f3f3f3; }
+.kid[data-focus] > .branched > .branch .bLabel { color: var(--color-ink); }
 .kid[data-trunk-ink] > .elbow .base .v,
-.subs[data-trunk-ink] > .elbow .base .v { background: #f3f3f3; }
+.subs[data-trunk-ink] > .elbow .base .v { background: var(--color-ink); }
 
 /* A parent pointed at or focused: its outgoing connectors ink */
 .life[data-node="create"] :is(.kid[data-from="create"] > .elbow, .kid[data-from="create"] > .branched > .branch, .subs[data-from="create"] > .elbow) :is(.lit, .bLit),
@@ -664,7 +643,7 @@
 .life[data-node="reminder"] .node[data-id="reminder"],
 .life[data-node="solution"] .node[data-id="solution"],
 .life[data-node="celebrate"] .node[data-id="celebrate"],
-.life[data-node="recall"] .node[data-id="recall"] { background: #f3f3f3; color: #0f0f0f; }
+.life[data-node="recall"] .node[data-id="recall"] { background: var(--color-ink); color: var(--on-fill); }
 
 /* The legend counts the ink squares */
 .legend {
@@ -715,7 +694,5 @@
   .node,
   .lit,
   .bLit { transition: none; }
-  .tab:active,
-  .tileBtn:active { transform: none; }
   .hmw .idea { animation: none; }
 }

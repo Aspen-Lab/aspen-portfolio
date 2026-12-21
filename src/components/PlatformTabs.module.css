@@ -10,29 +10,21 @@
   grid-template-areas: "intro" "tabs" "panel" "details";
 }
 .intro { grid-area: intro; min-width: 0; }
-.panel { grid-area: panel; min-width: 0; margin-top: 32px; }
-.tabs { grid-area: tabs; display: grid; margin-top: 32px; }
-.details { grid-area: details; min-width: 0; margin-top: 24px; }
+.panel { grid-area: panel; min-width: 0; margin-top: var(--space-block); }
+.tabs { grid-area: tabs; display: grid; margin-top: var(--space-block); }
+.details { grid-area: details; min-width: 0; margin-top: var(--space-heading); }
 @media (min-width: 1024px) {
   .root {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas: "intro panel" "tabs panel" "details panel";
-    column-gap: 56px;
+    column-gap: var(--space-column);
     align-items: start;
   }
   .panel { margin-top: 0; }
-  .tabs { margin-top: 40px; }
-  .details { margin-top: 24px; }
 }
 
-.sheet { padding: 20px; }
-@media (min-width: 640px) {
-  .sheet { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .sheet { padding: 40px; }
-}
+.sheet { padding: var(--space-card); }
 
 /* ── Tabs ── an S7 kicker, an S4 title, the rows set apart by space
    alone. The selected row's lower edge carries the 2px ink fill, its one
@@ -51,23 +43,20 @@
   background: none;
   color: var(--color-ink);
   text-align: left;
-  transition: transform var(--t-1) var(--ease-arrive);
+  transition: transform var(--motion-feedback);
 }
 .tab:first-child { padding-top: 0; }
-.tab:active { transform: translateY(1px); }
-.title { transition: color var(--t-1) var(--ease-arrive); }
+.tab:active { transform: translateY(2px); }
+.title { transition: color var(--motion-feedback); }
 .tab[aria-selected="false"] .title { color: var(--color-mute); }
 @media (hover: hover) {
   .tab:hover .title { color: var(--color-ink); }
 }
 .tab:focus-visible .title { color: var(--color-ink); }
-
-/* S7, the label (globals.css .t-label): 15px sans as written, no mono
-   caps, no tracking */
 .kicker {
-  color: var(--color-soft);
+  color: var(--color-mute);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -81,16 +70,22 @@
 .title {
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
-@media (max-width: 639px) {
-  .title { font-size: 20px; }
-}
 .word { white-space: nowrap; }
+
+@media (max-width: 699px) {
+  .root[data-count="3"] .tabs { grid-template-columns: minmax(0, 1fr); }
+  .root[data-count="3"] .kicker { font-size: var(--type-body); }
+  .root[data-count="3"] .title {
+    line-height: var(--leading-title);
+    overflow-wrap: anywhere;
+  }
+}
 
 .bar {
   position: absolute;
@@ -111,7 +106,7 @@
 }
 /* A chosen tab: the old fill retracts and the new one wipes in, as the
    EmailRender tabs do. Autoplay drives the fill with the keyframes below. */
-.root[data-auto="false"] .fill { transition: transform var(--t-2) var(--ease-arrive); }
+.root[data-auto="false"] .fill { transition: transform var(--motion-switch); }
 .root[data-auto="false"] .tab[aria-selected="true"] .fill { transform: none; }
 .root[data-auto="true"] .tab[aria-selected="true"] .fill {
   animation: ptFill var(--dwell) linear forwards;
@@ -145,32 +140,31 @@
     gap: 8px;
     padding: 16px;
     overflow: hidden;
-    border-radius: var(--r-raised);
-    corner-shape: squircle;
+    border-radius: var(--aspen-radius-small);
     background: var(--tile);
     transition:
-      transform var(--t-1) var(--ease-arrive),
-      background-color var(--t-1) var(--ease-arrive);
+      transform var(--motion-feedback),
+      background-color var(--motion-feedback);
   }
   @media (hover: hover) {
-    .root[data-count="4"] .tab:hover { background: #1c1c1c; }
+    .root[data-count="4"] .tab:hover { background: var(--color-surface-hover); }
   }
-  .root[data-count="4"] .tab:focus-visible { background: #1c1c1c; }
+  .root[data-count="4"] .tab:focus-visible { background: var(--color-surface-hover); }
+  .root[data-count="4"] .tab[aria-selected="true"] { background: var(--color-selected); }
 }
 
 /* ── The sheet contract ── a caller's panels and marks, keyed by tab k:
    [data-pt="k"]      a whole state, shown only while k is active
    [data-pt-lit="k"]  fades in while k is active
-   [data-pt-dim="k"]  rests at .45, full while k is active
+   [data-pt-dim="k"]  uses secondary text, ink while k is active
    A crossfade: both sides start at once. The outgoing state fades out
-   over 160ms and only then hides and drops back 8px; the incoming fades
-   in and rises 8px over 360ms. Opacity, transform and visibility only. */
+   before hiding and dropping back 8px. The incoming rises 8px. */
 .root :global([data-pt]) {
   opacity: 0;
   transform: translateY(8px);
   visibility: hidden;
   transition:
-    opacity var(--t-1) var(--ease-arrive),
+    opacity var(--motion-feedback),
     transform 0s linear var(--t-1),
     visibility 0s linear var(--t-1);
 }
@@ -184,17 +178,17 @@
   transform: none;
   visibility: visible;
   transition:
-    opacity var(--t-2) var(--ease-arrive),
-    transform var(--t-2) var(--ease-arrive),
+    opacity var(--motion-switch),
+    transform var(--motion-switch),
     visibility 0s;
 }
 .root :global([data-pt-lit]) {
   opacity: 0;
-  transition: opacity var(--t-2) var(--ease-arrive);
+  transition: opacity var(--motion-switch);
 }
 .root :global([data-pt-dim]) {
   color: var(--color-mute);
-  transition: color var(--t-2) var(--ease-arrive);
+  transition: color var(--motion-switch);
 }
 .root:global([data-active="0"]) :global(:is([data-pt-lit="0"], [data-pt-dim="0"])),
 .root:global([data-active="1"]) :global(:is([data-pt-lit="1"], [data-pt-dim="1"])),
@@ -209,8 +203,7 @@
 .root:global([data-active="4"]) :global([data-pt-dim="4"]),
 .root:global([data-active="5"]) :global([data-pt-dim="5"]) { color: var(--color-ink); }
 
-/* Reduced motion: no autoplay, no rise, no press; swaps keep a 160ms
-   opacity fade */
+/* Reduced motion: no autoplay, rise or press. */
 @media (prefers-reduced-motion: reduce) {
   .tab { transition: none; }
   .tab:active { transform: none; }
@@ -222,7 +215,7 @@
   .root.root :global([data-pt]) {
     transform: none;
     transition:
-      opacity var(--t-1) var(--ease-arrive),
+      opacity var(--motion-feedback),
       visibility 0s linear var(--t-1);
   }
   .root.root:global([data-active="0"]) :global([data-pt="0"]),
@@ -233,12 +226,12 @@
   .root.root:global([data-active="5"]) :global([data-pt="5"]) {
     transform: none;
     transition:
-      opacity var(--t-1) var(--ease-arrive),
+      opacity var(--motion-feedback),
       visibility 0s;
   }
   .root.root :global([data-pt-lit]),
   .root.root :global([data-pt-dim]) {
     transform: none;
-    transition: opacity var(--t-1) var(--ease-arrive);
+    transition: opacity var(--motion-feedback);
   }
 }

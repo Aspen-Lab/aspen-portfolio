@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowDownRight, MapPin } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
 import { ContactNote } from "@/components/contact/ContactNote";
-import { ContactChannels } from "@/components/contact/ContactChannels";
-import { contactInfo, socials } from "@/lib/contact";
 import type { Locale } from "@/i18n/routing";
 import { pageMeta } from "@/lib/seo";
 import styles from "./contact.module.css";
@@ -22,38 +18,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 export default async function Contact({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const cn = locale === "cn";
-  const links = socials.filter((social) => social.href && social.platform !== "Email");
 
   return (
-    /* No small print (Aspen, 2026-10-25: 「千万不要用小字，特别讨厌」): the
-       mono masthead and the two mono kickers are gone — the nav names the
-       page and the letter names Aspen — and every other line is 15px or
-       more. */
-    <article className={`container-fluid ${styles.page}`}>
-      <section className={styles.hero} aria-labelledby="contact-title">
-        <Reveal className={styles.statement}>
-          <h1 id="contact-title" className={`type-display ${styles.headline}`}>
-            {cn ? "好想法，" : "Good things"}<br />
-            {cn ? "从一句你好" : "start with"}<br />
-            <em>{cn ? "开始。" : "hello."}</em><span className={styles.asterisk} aria-hidden>✳</span>
-          </h1>
-          <p className={styles.intro}>
-            {cn ? "设计、前端、品牌，或一个还没成形的点子。都可以从聊聊开始。" : "Product, code, brand, or an idea that's still taking shape. I'd love to hear what you're thinking."}
-          </p>
-          <div className={styles.signature}>
-            <span>Aspen W.</span>
-            <p><MapPin size={16} strokeWidth={1.5} aria-hidden />Bellevue, Washington</p>
-          </div>
-        </Reveal>
-        <Reveal delay={0.12} className={styles.note}><ContactNote cn={cn} email={contactInfo.email} /></Reveal>
-      </section>
-      <section className={styles.connections} aria-labelledby="contact-elsewhere">
-        <div className={styles.sectionHead}>
-          <h2 id="contact-elsewhere" className="type-display">{cn ? "也在这些地方。" : "Elsewhere, too."}</h2>
-          <ArrowDownRight size={30} strokeWidth={1} aria-hidden />
-        </div>
-        <ContactChannels cn={cn} items={links} />
-      </section>
+    <article id="contact" className={`container-fluid ${styles.page}`} aria-labelledby="contact-title">
+      <ContactNote cn={cn}>
+        <h1 id="contact-title" className="type-display">
+          {cn ? "聊聊吧。" : "Let’s talk."}
+        </h1>
+        <p className={styles.intro}>
+          {cn
+            ? <>我是 Aspen W.，<span>Axel 的创始设计工程师。</span><span>现居华盛顿州贝尔维尤。</span></>
+            : "I’m Aspen W., founding design engineer at Axel, based in Bellevue, Washington."}
+        </p>
+      </ContactNote>
     </article>
   );
 }

@@ -1,0 +1,66 @@
+.field {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  width: min(100vw, 2048px);
+  height: var(--portrait-size);
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 14% 87%, transparent);
+}
+.field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait {
+  position: relative;
+  width: var(--portrait-size);
+  /* Four columns and three rows of 3 × 4 px type per 12 px step. */
+  width: round(nearest, var(--portrait-size), 12px);
+  aspect-ratio: 1;
+  font-family: var(--font-mono);
+  flex: none;
+}
+.portrait canvas {
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 700px) {
+  .field { height: 100%; }
+  .portrait { margin-right: 2cqi; }
+}
+
+@media (min-width: 2048px) {
+  .field {
+    mask-image: linear-gradient(transparent, black 14% 87%, transparent),
+      linear-gradient(90deg, transparent, black 15% 85%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field canvas {
+    animation: appear 900ms ease-out backwards;
+  }
+  .portrait canvas {
+    animation: breathe 9s ease-in-out infinite;
+  }
+  .portrait[data-paused] canvas { animation-play-state: paused; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes breathe {
+  50% { opacity: 0.91; }
+}
+
+@media (max-width: 699px) {
+  .portrait { translate: 8% 0; }
+}

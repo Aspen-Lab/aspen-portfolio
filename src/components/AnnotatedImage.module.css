@@ -8,14 +8,9 @@
 .figure { position: relative; }
 
 .frame {
-  /* The picture is dark-native: its markers keep the dark tokens
-     wherever the frame sits */
-  --color-cream: var(--tile, #1c1c1c);
-  --color-ink: #f3f3f3;
   position: relative;
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--color-cream);
   isolation: isolate;
 }
@@ -26,10 +21,7 @@
   cursor: help;
 }
 
-/* Numbered markers: a still 28px raised plane, digits in ink, 15px like
-   the note numbers they match (mono, no tracking). Lit, an ink square
-   with dark digits fades in over it, so the change is an opacity, not a
-   repaint; they never pulse or grow. */
+/* Keep numbered markers aligned with the list. */
 .marker {
   position: absolute;
   z-index: 3;
@@ -38,16 +30,14 @@
   width: 28px;
   height: 28px;
   margin: -14px 0 0 -14px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
-  background: var(--raised, #1c1c1c);
-  color: #f3f3f3;
-  font-family: var(--font-mono);
-  font-size: 15px;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-size: var(--type-detail);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   cursor: help;
-  transition: opacity var(--t-1, 160ms) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 .marker::before {
   content: attr(data-n);
@@ -56,14 +46,13 @@
   display: grid;
   place-items: center;
   border-radius: inherit;
-  corner-shape: squircle;
-  background: #f3f3f3;
-  color: #0f0f0f;
+  background: var(--color-ink);
+  color: var(--color-on-action);
   opacity: 0;
-  transition: opacity var(--t-1, 160ms) var(--ease-arrive);
+  transition: opacity var(--motion-feedback);
 }
 .marker[data-on="true"]::before { opacity: 1; }
-.marker[data-dim="true"] { opacity: var(--dim, 0.45); }
+.marker[data-dim="true"] { color: var(--color-mute); }
 
 /* The one line under the picture, when the page shows it */
 .caption {
@@ -101,26 +90,24 @@
   width: 100%;
   height: 100%;
   padding: 16px 12px 14px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: transparent;
   text-align: left;
   cursor: pointer;
   transition:
-    opacity var(--t-1, 160ms) var(--ease-arrive),
-    background-color var(--t-1, 160ms) var(--ease-arrive),
-    transform var(--t-1, 160ms) var(--ease-arrive);
+    background-color var(--motion-feedback),
+    transform var(--motion-feedback);
 }
-.note:active { transform: translateY(1px); }
-.note[data-on="true"] { background: var(--tile, #1c1c1c); }
-.note[data-dim="true"] { opacity: var(--dim, 0.45); }
+.note:active { transform: translateY(2px); }
+.note[data-on="true"] { background: var(--color-selected); }
+.note[data-dim="true"] .title { color: var(--color-mute); }
 
 /* The number in soft grey; lit, an ink copy fades in over it */
 .num {
   position: relative;
   grid-row: span 2;
   padding-top: 5px;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 .num::before {
   content: attr(data-n);
@@ -129,10 +116,10 @@
   left: 0;
   color: var(--color-ink);
   opacity: 0;
-  transition: opacity var(--t-1, 160ms) var(--ease-arrive);
+  transition: opacity var(--motion-feedback);
 }
 .note[data-on="true"] .num::before { opacity: 1; }
-.title { color: var(--color-ink); }
+.title { color: var(--color-ink); transition: color var(--motion-feedback); }
 .text {
   margin-top: 4px;
   color: var(--color-mute);
@@ -159,12 +146,11 @@
 /* On the slab the lifted note is a plane a step above it. On a phone it
    comes within 12px of the slab's foot (8px at the sides), so its corner
    is the slab's minus 12px: concentric, never larger. */
-.joined .note { border-radius: calc(var(--r-plane) - 12px); }
-.joined .note[data-on="true"] { background: var(--tile, #1c1c1c); }
+.joined .note { border-radius: calc(var(--aspen-radius-feature) - var(--aspen-space-3)); }
 .slab { display: block; }
 .slab .caption {
   display: block;
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-heading);
 }
 .kicker {
   display: flex;
@@ -182,18 +168,16 @@
    as one block. Its notes reach 12px into the slab's padding on three
    sides, so their copy keeps to the slab's measure. */
 .figure[data-layout="attached"] .frame {
-  border-radius: var(--r-plane) var(--r-plane) 0 0;
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature) var(--aspen-radius-feature) 0 0;
 }
 .figure[data-layout="attached"] .slab.slab {
   padding: 24px 20px;
-  border-radius: 0 0 var(--r-plane) var(--r-plane);
-  corner-shape: squircle;
+  border-radius: 0 0 var(--aspen-radius-feature) var(--aspen-radius-feature);
 }
 .figure[data-layout="attached"] .notes { margin: 0 -12px -12px; }
 @media (min-width: 640px) {
   .figure[data-layout="attached"] .slab.slab { padding: 40px; }
-  .figure[data-layout="attached"] .notes { column-gap: 24px; }
+  .figure[data-layout="attached"] .notes { column-gap: var(--space-grid); }
   .figure[data-layout="attached"] .note { padding: 20px 12px 16px; }
 }
 
@@ -204,8 +188,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
 }
 .figure[data-layout="split"] .frame { border-radius: 0; }
 .figure[data-layout="split"] .slab.slab {
@@ -226,10 +209,10 @@
 .figure[data-layout="split"] .notes {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
-  margin: 24px -12px -12px;
+  margin: var(--space-heading) -12px -12px;
 }
 @media (min-width: 1024px) {
-  .figure[data-layout="split"] .notes { margin-top: auto; padding-top: 32px; }
+  .figure[data-layout="split"] .notes { margin-top: auto; padding-top: var(--space-block); }
 }
 .figure[data-layout="split"] .note {
   grid-template-columns: 32px minmax(0, 1fr);
@@ -240,7 +223,7 @@
 .figure[data-layout="split"] .num::before { top: 6px; }
 .figure[data-layout="split"] .text { margin-top: 8px; }
 
-/* Reduced motion: fades and the plane's lift stay, as 160ms; nothing moves */
+/* Keep the selection visible without moving the note. */
 @media (prefers-reduced-motion: reduce) {
   .note:active { transform: none; }
 }

@@ -8,13 +8,7 @@
 }
 
 .sheet.sheet {
-  padding: 12px;
-}
-@media (min-width: 640px) {
-  .sheet.sheet { padding: 32px; }
-}
-@media (min-width: 1280px) {
-  .sheet.sheet { padding: 40px; }
+  padding: var(--space-card);
 }
 
 /* ══ The map (1024px and up) ══ */
@@ -104,8 +98,8 @@
 
 /* The chip's one variant: the focus, filled with the accent */
 .chip[data-focus="true"] {
-  background: var(--accent, #f3f3f3);
-  color: #0f0f0f;
+  background: var(--accent, var(--color-ink));
+  color: var(--on-fill);
 }
 
 /* ══ Five places (below 1024px) ══ each a head and its chips straight
@@ -137,7 +131,7 @@
 .phrase[data-long="true"] { white-space: normal; }
 .sep {
   margin-left: 0.5em;
-  color: #8c8c8c;
+  color: var(--color-mute);
 }
 
 /* Where the place sits on the map: a 2×2 of grey squares, one marked in
@@ -160,7 +154,7 @@
 .glyph i:nth-child(2) { right: 0; top: 0; }
 .glyph i:nth-child(3) { left: 0; bottom: 0; }
 .glyph i:nth-child(4) { right: 0; bottom: 0; }
-.glyph b { background: #f3f3f3; }
+.glyph b { background: var(--color-ink); }
 .glyph[data-q="tl"] b { left: 0; top: 0; }
 .glyph[data-q="tm"] b { left: 4px; top: 0; }
 .glyph[data-q="tr"] b { right: 0; top: 0; }

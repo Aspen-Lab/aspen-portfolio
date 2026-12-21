@@ -3,133 +3,163 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Icon, type IconName } from "./Icon";
+import { WorkshopVisual, type Study } from "./WorkshopVisual";
 import styles from "./CapabilityRadar.module.css";
 
 type Bilingual = { en: string; cn: string };
 type Discipline = {
-  key: string;
+  key: Study;
+  icon: IconName;
   label: Bilingual;
-  shortLabel: Bilingual;
-  scope: Bilingual;
-  evidence: Bilingual;
-  outputs: Bilingual;
+  title: Bilingual;
+  body: Bilingual;
+  tools: Bilingual;
   links: { href: string; label: string }[];
 };
 
-// These are areas of ownership, not a self-assessed proficiency scale.
-// Evidence is grounded in the Axel, Hyundai and TikTok case studies.
+// Each Axel link opens the chapter that shows this part of the work.
 const disciplines: Discipline[] = [
   {
     key: "product",
+    icon: "layers",
     label: { en: "Product design", cn: "产品设计" },
-    shortLabel: { en: "Product design", cn: "产品设计" },
-    scope: { en: "Shape the experience", cn: "定义产品体验" },
-    evidence: { en: "Turn product problems into flows, components and interaction states, then carry those decisions into the running product.", cn: "从产品问题出发，梳理流程、组件和交互状态，再把设计决策推进到实际产品中。" },
-    outputs: { en: "Figma · flows · design tokens · prototypes", cn: "Figma · 用户流程 · 设计变量 · 原型" },
-    links: [{ href: "/work/axel", label: "Axel" }],
+    title: { en: "A flight in one sentence", cn: "用一句话搜航班" },
+    body: {
+      en: "I design how Axel turns “Seattle to LA, Friday morning” into flights you can compare and book.",
+      cn: "我设计了 Axel 的对话式搜索。说一句「周五早上从西雅图去洛杉矶」，就能比较航班并预订。",
+    },
+    tools: { en: "Figma · User flows · Prototypes", cn: "Figma · 用户流程 · 交互原型" },
+    links: [{ href: "/work/axel#s-02", label: "Axel" }],
   },
   {
     key: "frontend",
-    label: { en: "Frontend engineering", cn: "前端工程" },
-    shortLabel: { en: "Frontend", cn: "前端工程" },
-    scope: { en: "Ship production PRs", cn: "直接交付生产代码 PR" },
-    evidence: { en: "Build the components, responsive layouts and motion myself. My main deliverable is a reviewable PR with a working preview.", cn: "亲自实现组件、响应式布局和动效。我的主要交付物，是带有运行预览、可以直接评审的 PR。" },
-    outputs: { en: "React · Next.js · TypeScript · QA", cn: "React · Next.js · TypeScript · 测试" },
-    links: [{ href: "/work/axel", label: "Axel" }],
+    icon: "code",
+    label: { en: "Frontend", cn: "前端开发" },
+    title: { en: "A preview with every PR", cn: "每次提交，都能预览" },
+    body: {
+      en: "I build responsive components and motion, then share a working preview so the team can try each change.",
+      cn: "我写组件、做响应式布局和动效，提交 PR 时附上可交互的预览，方便团队评审。",
+    },
+    tools: { en: "React · Next.js · TypeScript", cn: "React · Next.js · TypeScript" },
+    links: [{ href: "/work/axel#s-01", label: "Axel" }],
   },
   {
     key: "brand",
-    label: { en: "Brand & campaigns", cn: "品牌与广告" },
-    shortLabel: { en: "Brand & campaigns", cn: "品牌与广告" },
-    scope: { en: "Connect brand to product", cn: "连接品牌与产品" },
-    evidence: { en: "Own visual identity and core campaign creative, carrying the same direction from the ad into the landing page and product.", cn: "负责品牌视觉和核心广告创意，让广告、落地页和产品保持连贯的视觉方向。" },
-    outputs: { en: "Identity · campaign creative · landing pages", cn: "品牌视觉 · 广告创意 · 落地页" },
-    links: [{ href: "/work/axel", label: "Axel" }],
+    icon: "pen",
+    label: { en: "Brand", cn: "品牌设计" },
+    title: { en: "From ad to product", cn: "从广告到产品" },
+    body: {
+      en: "I carry Axel’s pixel moon and mountain skyline from the first ad a traveler sees to the screens they book on.",
+      cn: "从旅客看到的第一则广告，到最终预订的界面，我用像素月亮和山脉串起 Axel 的品牌视觉。",
+    },
+    tools: { en: "Identity · Campaigns · Landing pages", cn: "品牌视觉 · 广告创意 · 落地页" },
+    links: [{ href: "/work/axel#s-03", label: "Axel" }],
   },
   {
     key: "email",
-    label: { en: "Email experiences", cn: "邮件体验" },
-    shortLabel: { en: "Email experiences", cn: "邮件体验" },
-    scope: { en: "Make every message work", cn: "把邮件作为产品来做" },
-    evidence: { en: "Design and implement transactional emails, handle event data and missing states, and check rendering before delivery.", cn: "设计并实现交易类邮件，处理事件数据与缺失状态，检查不同场景下的渲染效果。" },
-    outputs: { en: "Customer.io · Liquid · templates · testing", cn: "Customer.io · Liquid · 模板 · 测试" },
-    links: [{ href: "/work/axel", label: "Axel" }],
+    icon: "mail",
+    label: { en: "Email", cn: "邮件体验" },
+    title: { en: "79 email templates", cn: "79 套邮件模板" },
+    body: {
+      en: "I design and code Axel’s emails, from signup to cancellation. I test how they read when booking details are missing.",
+      cn: "从注册到取消预订，我设计并开发 Axel 的邮件模板，逐项检查预订信息缺失时的显示效果。",
+    },
+    tools: { en: "Customer.io · Liquid · Render tests", cn: "Customer.io · Liquid · 渲染测试" },
+    links: [{ href: "/work/axel#s-04", label: "Axel" }],
   },
   {
     key: "ai",
+    icon: "spark",
     label: { en: "AI workflow", cn: "AI 工作流" },
-    shortLabel: { en: "AI workflow", cn: "AI 工作流" },
-    scope: { en: "Iterate, then verify", cn: "快速实现，认真验证" },
-    evidence: { en: "Use AI coding tools to explore and implement faster, while owning the final experience, code review and checks.", cn: "用 AI 编码工具加快探索与实现，同时对最终体验、代码评审和验证负责。" },
-    outputs: { en: "Claude Code · Cursor · previews · verification", cn: "Claude Code · Cursor · 预览 · 验证" },
-    links: [{ href: "/work/axel", label: "Axel" }],
+    title: { en: "From prototype to review", cn: "从原型到代码评审" },
+    body: {
+      en: "I use AI to prototype ideas and write code. I review the changes and test the interactions myself.",
+      cn: "我用 AI 工具探索方案、编写代码，再亲自审查改动，测试交互效果。",
+    },
+    tools: { en: "Claude Code · Cursor · QA", cn: "Claude Code · Cursor · 测试" },
+    links: [{ href: "/work/axel#s-05", label: "Axel" }],
   },
   {
     key: "research",
+    icon: "compass",
     label: { en: "Research", cn: "用户研究" },
-    shortLabel: { en: "Research", cn: "用户研究" },
-    scope: { en: "Design for trust", cn: "用研究建立信任" },
-    evidence: { en: "Bring usability and trust into complex decisions, from L2+ driving interfaces to onboarding and payment verification.", cn: "把可用性和信任带入复杂决策，覆盖 L2+ 驾驶界面、新用户流程与支付身份验证。" },
-    outputs: { en: "User research · usability · HMI · KYC", cn: "用户研究 · 可用性 · HMI · KYC" },
+    title: { en: "Designing for trust", cn: "为信任而设计" },
+    body: {
+      en: "I study what helps drivers trust an assistive display and what people need to know before verifying their identity.",
+      cn: "我研究哪些信息能让驾驶者信任辅助驾驶界面，以及用户在验证身份前需要了解什么。",
+    },
+    tools: { en: "Usability studies · HMI · KYC", cn: "可用性研究 · 人机界面 · 身份验证" },
     links: [{ href: "/work/hyundai", label: "Hyundai" }, { href: "/work/tiktok", label: "TikTok Pay" }],
   },
 ];
 
 export function CapabilityRadar() {
-  const cn = useLocale() === "cn";
-  const tr = (value: Bilingual) => cn ? value.cn : value.en;
+  const locale = useLocale() === "cn" ? "cn" : "en";
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(0);
   const current = disciplines[active];
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next = index;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % disciplines.length;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + disciplines.length - 1) % disciplines.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = disciplines.length - 1;
-    else return;
+    const count = disciplines.length;
+    const columns = Number(getComputedStyle(event.currentTarget).getPropertyValue("--columns"));
+    let next: number;
+    switch (event.key) {
+      case "ArrowRight": next = (index + 1) % count; break;
+      case "ArrowLeft": next = (index + count - 1) % count; break;
+      case "ArrowDown": next = (index + columns) % count; break;
+      case "ArrowUp": next = (index + count - columns) % count; break;
+      case "Home": next = 0; break;
+      case "End": next = count - 1; break;
+      default: return;
+    }
     event.preventDefault();
-    setActive(next);
     refs.current[next]?.focus();
   }
 
   return (
-    <figure className={styles.figure}>
-      <figcaption className={styles.caption}>
-        <b>{cn ? "我的工作范围" : "Areas of ownership"}</b>
-      </figcaption>
-
-      <div role="tablist" aria-label={cn ? "工作领域，使用方向键切换" : "Disciplines; use arrow keys to explore"} className={styles.list}>
-        {disciplines.map((discipline, i) => (
+    <div className={styles.disciplines}>
+      <div role="tablist" aria-label={locale === "cn" ? "工作领域" : "Disciplines"} aria-orientation="vertical" className={styles.tabs}>
+        {disciplines.map(({ key, icon, label }, i) => (
           <button
-            key={discipline.key}
+            key={key}
             ref={(element) => { refs.current[i] = element; }}
             type="button"
             role="tab"
             id={`${id}-tab-${i}`}
-            aria-controls={`${id}-evidence`}
+            aria-controls={`${id}-study`}
             aria-selected={active === i}
             tabIndex={active === i ? 0 : -1}
+            onFocus={() => setActive(i)}
             onClick={() => setActive(i)}
             onKeyDown={(event) => navigate(event, i)}
-            className={styles.item}
           >
-            {tr(discipline.label)}
+            <Icon name={icon} size="control" />
+            {label[locale]}
+            <Icon name="chevron-right" size="compact" />
           </button>
         ))}
       </div>
-
-      <div className={styles.evidence} id={`${id}-evidence`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0}>
-        <h3 className={styles.evidenceTitle}>{tr(current.scope)}</h3>
-        <p className={styles.evidenceBody}>{tr(current.evidence)}</p>
-        <p className={styles.outputs}>{tr(current.outputs)}</p>
-        <p className={styles.caseLinks}>
-          {cn ? "相关项目" : "See the work"}
-          {current.links.map((link) => <Link key={link.href} href={link.href}>{link.label} ↗</Link>)}
-        </p>
+      <div className={styles.panel} role="tabpanel" id={`${id}-study`} aria-labelledby={`${id}-tab-${active}`}>
+        <WorkshopVisual kind={current.key} cn={locale === "cn"} />
+        {/* Shared grid cell reserves the tallest translation as tabs change. */}
+        {disciplines.map((item, i) => (
+          <div className={styles.copy} key={item.key} aria-hidden={active !== i}>
+            <h3>{item.title[locale]}</h3>
+            <p>{item.body[locale]}</p>
+            <p className={styles.tools}>{item.tools[locale]}</p>
+            <div className={styles.links}>
+              {item.links.map(({ href, label }) => (
+                <Link key={href} href={href} className="text-action">
+                  {label}{locale === "cn" ? " 案例" : item.links.length === 1 ? " case study" : ""}
+                  <Icon name="arrow-up-right" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
-    </figure>
+    </div>
   );
 }

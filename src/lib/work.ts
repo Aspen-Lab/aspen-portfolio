@@ -127,6 +127,8 @@ export type Project = {
   /** The project's own colour: on banded pages, drawn only as each chart's
       single focus mark. */
   accent?: string;
+  /** Optional text colour for small labels on solid brand fills. */
+  onAccent?: string;
   /** unused on banded pages: there are no light bands, so no deep accent
       for text or strokes. */
   accentDeep?: string;
@@ -450,6 +452,7 @@ export const projects: Project[] = [
     // this page it is drawn only as each chart's single focus mark, never
     // in headings, figures or labels, never a drop-off or an error.
     accent: "#fe2c55",
+    onAccent: "#0f0f0f",
     status: "live",
     metrics: [
       { label: "Vietnam KYC completion", value: "70 → 90%", href: "#s-06" },
@@ -718,8 +721,8 @@ export type StackIcon =
 export type StackCategory = {
   label: string;
   items: string[];
-  note?: string;
-  icon?: StackIcon;
+  note: string;
+  icon: StackIcon;
   link?: { label: string; href: string };
 };
 
@@ -727,20 +730,20 @@ export const stack: StackCategory[] = [
   {
     icon: "design",
     label: "Design",
-    items: ["Figma + Figma MCP", "Framer", "Rhino + Keyshot", "Adobe CS"],
-    note: "Where every project starts — Figma is the desk",
+    items: ["Figma + MCP", "Framer", "Rhino + KeyShot", "Adobe CS"],
+    note: "I refine type and layout in Figma before prototyping interactions.",
   },
   {
     icon: "frontend",
-    label: "Frontend · daily driver",
+    label: "Frontend",
     items: [
       "Next.js App Router",
-      "React · TypeScript",
-      "Tailwind",
+      "React + TypeScript",
+      "Tailwind CSS",
       "Motion",
       "Shiki + Lucide",
     ],
-    note: "helloaxel.com · Lumen · this portfolio · Pado",
+    note: "I use this stack for helloaxel.com, Lumen, Pado and this portfolio.",
     link: { label: "See Lumen", href: "https://github.com/Aspen-Lab/lumen" },
   },
   {
@@ -752,7 +755,7 @@ export const stack: StackCategory[] = [
       "No-fake-defaults pattern",
       "MJML thinking",
     ],
-    note: "79 transactional templates at Axel — onboarding to cancellation",
+    note: "I built 79 email templates for Axel, from onboarding to cancellation.",
   },
   {
     icon: "backend",
@@ -763,19 +766,19 @@ export const stack: StackCategory[] = [
       "Docker Compose",
       "Postgres / Supabase",
     ],
-    note: "Peer (open-source research briefing) · Pado",
+    note: "I use these tools for Peer, my open-source research digest, and Pado.",
     link: { label: "See Peer", href: "https://peer.homes" },
   },
   {
     icon: "ai",
-    label: "AI · 3 tiers",
+    label: "AI",
     items: [
       "Anthropic SDK",
       "Google GenAI",
       "Ollama (local)",
       "TF-IDF (rules)",
     ],
-    note: "Tier 0 / 1 / 2 — match cost and capability to the task",
+    note: "Peer routes tasks between rules, local models and cloud models.",
     link: {
       label: "Peer pipeline",
       href: "https://peer.homes",
@@ -785,19 +788,19 @@ export const stack: StackCategory[] = [
     icon: "game",
     label: "Game",
     items: ["Unity + C#", "PlayMaker FSM", "Hollow-Knight stack"],
-    note: "2D Metroidvania w/ Skyler · 1–2h/day, Hollow-Knight stack",
+    note: "I spend an hour or two a day building a 2D Metroidvania with Skyler.",
   },
   {
     icon: "tooling",
-    label: "Tooling · the glue",
+    label: "Tooling",
     items: [
       "Cursor",
       "Claude Code",
-      "unity-mcp · Ludo MCP",
+      "unity-mcp + Ludo MCP",
       "Customer.io MCP",
       "PptxGenJS",
     ],
-    note: "CLAUDE.md per repo · MCP chain · Vercel preview as handoff",
+    note: "I connect Figma, Unity and Customer.io through MCP and share Vercel previews for review.",
   },
 ];
 
@@ -939,8 +942,8 @@ export const sideProjects: SideProject[] = [
     status: "live",
     category: { en: "Design platform", cn: "设计平台" },
     tagline: {
-      en: "Describe an idea, get it made with a designer’s taste.",
-      cn: "说出一个想法，带着设计师的品味把它做出来",
+      en: "Turn an idea into a custom case or tote.",
+      cn: "把想法做成定制手机壳或帆布袋",
     },
     blurb: {
       en: "A taste engine: describe an idea, shape it with a real designer’s taste, and get it made, from phone cases and keychains to totes and T-shirts.",
@@ -981,8 +984,8 @@ export const sideProjects: SideProject[] = [
     status: "live",
     category: { en: "Pet care", cn: "宠物照护" },
     tagline: {
-      en: "Your cat's everyday notebook.",
-      cn: "家里这只猫，每天的本子",
+      en: "A shared journal for your cat’s care.",
+      cn: "全家一起记录猫咪的日常",
     },
     blurb: {
       en: "Cat-care notebook the whole household shares: meals, meds, anything off. Paw, its AI, answers everyday questions with this cat's last few days in view, not internet articles.",
@@ -1010,12 +1013,12 @@ export const sideProjects: SideProject[] = [
     status: "live",
     category: { en: "Browser games", cn: "网页游戏" },
     tagline: {
-      en: "Nineteen browser games, solo or with friends.",
-      cn: "十九款网页游戏，单人或约朋友玩",
+      en: "19 browser games, solo or with friends.",
+      cn: "19 款网页游戏，独玩或联机",
     },
     blurb: {
       en: "Nineteen browser games, from Blocks and chess to Dou Dizhu and hold'em, with friends, online rooms and rankings.",
-      cn: "十九款网页游戏，从俄罗斯方块、国际象棋到斗地主、德州扑克，可加好友、开房间联机、冲排行榜。",
+      cn: "十九款网页游戏，从俄罗斯方块、国际象棋到斗地主、德州扑克；可加好友、开房间联机、冲排行榜。",
     },
     platforms: [{ en: "Web · installable", cn: "网页 · 可添加到主屏幕" }],
     tech: ["Vanilla JS", "Supabase Realtime", "Three.js", "Web Audio"],
@@ -1052,7 +1055,7 @@ export const sideProjects: SideProject[] = [
     status: "live",
     category: { en: "Artist portfolio", cn: "作品集网站" },
     tagline: {
-      en: "HUD-style portfolio built for concept artist Skyler.",
+      en: "A HUD-style portfolio for concept art.",
       cn: "为概念美术 Skyler 搭的作品集",
     },
     blurb: {
@@ -1094,8 +1097,8 @@ export const sideProjects: SideProject[] = [
     status: "archive",
     category: { en: "Data visualization", cn: "数据可视化" },
     tagline: {
-      en: "Typhoon Bavi's track, measured against one flight.",
-      cn: "台风巴威路径 × 一班航班",
+      en: "A storm’s track against a flight route.",
+      cn: "对照台风路径与航班路线",
     },
     blurb: {
       en: "Interactive map of Typhoon Bavi based on a Hong Kong Observatory bulletin: drag a daily timeline and see how close the storm comes to the HKG–SHA flight route.",
@@ -1127,14 +1130,7 @@ export const sideProjects: SideProject[] = [
   },
 ];
 
-export const aspenGuide = {
-  name: "Aspen Design System",
-  href: "https://aspenlab-design.vercel.app/",
-  tagline: {
-    en: "Adjust color, type and spacing across live components, then download the UI kit.",
-    cn: "在真实组件里调整颜色、字体和间距，预览效果，下载 UI Kit。",
-  },
-};
+export const designSystem = "https://aspenlab-design.vercel.app/";
 
 export type Combo = {
   index: string;
@@ -1146,38 +1142,38 @@ export type Combo = {
 export const combos: Combo[] = [
   {
     index: "01",
-    title: "World-class Figma",
-    proof: "40% faster integration",
-    body: "The vendor docking SOP I wrote at TikTok Pay PIPO UED became the cross-market standard — integration cycles cut ~40% across VN / MY / ID. Tokens, components, error states, edge cases, all in.",
+    title: "Vendor integration",
+    proof: "≈40% less time",
+    body: "I wrote a guide for TikTok Pay teams in Vietnam, Malaysia and Indonesia. It set out the steps and acceptance criteria for integrating new vendors.",
   },
   {
     index: "02",
-    title: "Endorsed by TikTok",
-    proof: "70 → 90% completion",
-    body: "Vietnam KYC new-user completion lifted 20 points. The system outlasted my internship and became the team's default playbook. When your design ships as policy, that's the endorsement.",
+    title: "Identity checks",
+    proof: "70% → 90%",
+    body: "More new users in Vietnam completed TikTok Pay’s identity check after we showed their progress and gave them a way to flag the wrong ID.",
   },
   {
     index: "03",
-    title: "Frontend, shipped as PRs",
-    proof: "Founding Design Engineer · Axel",
-    body: "Product design through production frontend, delivered as reviewable PRs. At Axel, I connect design and engineering in both directions and carry the experience across branding, campaigns and 79 transactional email templates.",
+    title: "Axel",
+    proof: "From design to code",
+    body: "As Axel’s founding design engineer, I build the interfaces I design and submit the code for review. I also work on branding, campaigns and email.",
   },
   {
     index: "04",
-    title: "iF + Red Dot + IDEA",
-    proof: "Three awards, one year",
-    body: "iF Design + Red Dot + IDEA Student Award, all 2025 — for Field of Vision (cane for the blind) and CryoSave (CDC NWSS packaging). HCI + behavioral training underwrite the craft.",
+    title: "Awards",
+    proof: "Three awards in 2025",
+    body: "Two projects earned these awards. Field of Vision is a cane for blind users. CryoSave is a packaging system for the CDC’s NWSS Lab.",
   },
   {
     index: "05",
-    title: "Founder's product judgment",
+    title: "XING Art",
     proof: "$300K · 1K+ users",
-    body: "XING Art: co-founded, raised $300K pre-seed at MiraclePlus '25, ran the product to scale, transitioned to shareholder + advisor. I read GMV / MRR / funnels — I find the problem before someone writes the brief.",
+    body: "I co-founded XING Art and worked on product design. We raised pre-seed funding from MiraclePlus in 2025. I later became a shareholder and advisor.",
   },
   {
     index: "06",
-    title: "Market taste, proven by P&L",
+    title: "Investing",
     proof: "200%+ annualized",
-    body: "Personal portfolio, 200%+ annualized return. Products and markets are the same problem — what compounds, what's noise, what's mispriced. The instinct that finds alpha finds the concept worth shipping.",
+    body: "This is the return on my personal portfolio. I look at how much an investment could grow over time and what the market has already priced in.",
   },
 ];

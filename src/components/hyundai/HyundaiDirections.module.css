@@ -2,7 +2,7 @@
    the cluster screen (no grid, no corner marks) and what differs; the
    slab below holds the three directions as a contact sheet, no rules:
    the chosen cell lifts onto a plane, a pointer lifts the others a
-   little. No edge anywhere; G2 corners. Type is the ramp; the accent
+   little. No edge anywhere. Type is the ramp; the accent
    fills only the chosen direction's 8px square. Inside a render the
    product's own colours apply (WhiteUi, Cluster). */
 .root { display: block; }
@@ -11,8 +11,7 @@
 
 .card {
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab);
 }
 
@@ -35,6 +34,7 @@
 .layer[data-on="true"] { opacity: 1; }
 @media (max-width: 639px) {
   .whiteShift { transform: translateX(70px); }
+  .differs .diff { font-size: var(--type-body); }
 }
 
 /* What differs: the S7 label, then the chosen direction's line (all
@@ -48,7 +48,7 @@
 .stack { display: grid; }
 .diff {
   grid-area: 1 / 1;
-  color: var(--color-body, #f3f3f3);
+  color: var(--color-body, var(--color-ink));
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
   text-wrap: pretty;
@@ -77,18 +77,17 @@
   padding: 10px 8px 12px;
   border: 0;
   /* the outer cells sit in the card's lower corners: concentric with it */
-  border-radius: max(var(--r-tag, 10px), calc(var(--r-plane, 32px) - var(--pad)));
-  corner-shape: squircle;
+  border-radius: max(0px, calc(var(--aspen-radius-feature) - var(--pad)));
   background-color: transparent;
   color: var(--color-ink);
   text-align: left;
-  transition: background-color var(--t-1) var(--ease-arrive);
 }
 @media (hover: hover) {
-  .thumb:hover { background-color: #1c1c1c; }
+  .thumb[data-on="false"]:hover { background-color: var(--color-surface-hover); }
 }
-.thumb[data-on="true"] { background-color: var(--tile, #1c1c1c); }
-.thumb:active .mini { transform: translateY(1px); }
+.thumb[data-on="false"]:focus-visible { background-color: var(--color-surface-hover); }
+.thumb[data-on="false"]:active { background-color: var(--color-surface-active); }
+.thumb[data-on="true"] { background-color: var(--color-selected); }
 
 /* The square's row keeps the label line's height (15px × 1.4) it had
    when an index numeral stood beside it */
@@ -121,10 +120,8 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: var(--r-tag, 10px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #0f0f0f;
-  transition: transform var(--t-1) var(--ease-arrive);
 }
 
 .words {
@@ -134,7 +131,8 @@
 }
 /* A phone: the name in S6 */
 .name {
-  font-size: 15px;
+  font-size: var(--type-detail);
+  font-weight: 400;
   line-height: 1.35;
   letter-spacing: 0;
 }
@@ -157,9 +155,10 @@
   }
   .words { gap: 4px; }
   .name {
-    font-size: 22px;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    font-size: var(--type-title);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-heading);
   }
 }
 
@@ -196,6 +195,4 @@
   .layer,
   .diff,
   .sq::after { transition: opacity var(--t-1) linear; }
-  .mini { transition: none; }
-  .thumb:active .mini { transform: none; }
 }

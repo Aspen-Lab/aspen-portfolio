@@ -2,8 +2,8 @@
    surface tone, the thumb, that slides under the chosen option
    (transform only). No edge on either: the chosen option is told by the
    tone it sits on. Options are S6; the ones not chosen rest in the text
-   grey, hover and the chosen one are ink. The track is a raised thing
-   (G2); the thumb and the options sit 3px inside it, so their corners
+   grey, hover and the chosen one are ink. The thumb and the options sit
+   3px inside the track, so their corners
    are the track's less those 3px. */
 .seg {
   position: relative;
@@ -12,11 +12,10 @@
   grid-auto-columns: minmax(0, 1fr);
   max-width: 100%;
   padding: 3px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   /* the ground tone: a well on a sheet; on the ground the thumb alone
      carries the shape */
-  background: #0f0f0f;
+  background: var(--color-well);
 }
 .thumb {
   position: absolute;
@@ -24,9 +23,8 @@
   bottom: 3px;
   left: 3px;
   width: calc((100% - 6px) / var(--n, 2));
-  border-radius: calc(var(--r-raised) - 3px);
-  corner-shape: squircle;
-  background: #1c1c1c;
+  border-radius: calc(var(--aspen-radius-small) - 3px);
+  background: var(--color-selected);
   transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform var(--t-2) var(--ease-arrive);
   pointer-events: none;
@@ -38,30 +36,31 @@
   min-height: 36px;
   padding: 6px 16px;
   border: 0;
-  border-radius: calc(var(--r-raised) - 3px);
-  corner-shape: squircle;
+  border-radius: calc(var(--aspen-radius-small) - 3px);
   background: none;
-  color: #f3f3f3;
+  color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 400;
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: normal;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 .optionText {
   display: block;
   color: var(--color-mute);
-  transition: color var(--t-1) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 @media (hover: hover) {
-  .option:hover .optionText { color: #f3f3f3; }
+  .option:hover .optionText { color: var(--color-ink); }
+  .option[aria-checked="false"]:hover { background-color: var(--color-line); }
 }
 .option:focus-visible .optionText,
-.option[aria-checked="true"] .optionText { color: #f3f3f3; }
-.option:active { transform: translateY(1px); }
+.option[aria-checked="true"] .optionText { color: var(--color-ink); }
+.option[aria-checked="false"]:focus-visible { background-color: var(--color-line); }
+.option[aria-checked="false"]:active { background-color: var(--color-surface-active); }
 
 @media (prefers-reduced-motion: reduce) {
   .thumb { transition: none; }
-  .option:active { transform: none; }
 }

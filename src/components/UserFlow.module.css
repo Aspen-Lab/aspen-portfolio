@@ -21,19 +21,12 @@
   --x: 88px;
   --lift: var(--vgap);
   container-type: inline-size;
-  padding: 20px;
+  padding: var(--space-card);
   background-color: var(--k-sheet);
   color: var(--k-ink);
 }
-@media (min-width: 640px) {
-  .sheet { padding: 32px; }
-}
-@media (min-width: 1024px) {
-  .sheet { padding: 40px; }
-}
-
 /* S7 (.t-label): the title, the step numbers */
-.title { margin-bottom: 24px; }
+.title { margin-bottom: var(--space-heading); }
 /* v1, v2: the version as written, set as the words round it */
 .ver { text-transform: none; }
 
@@ -81,8 +74,7 @@
   position: relative;
   height: 100%;
   padding: 16px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--k-raised);
 }
 /* The decision is its hexagon alone: no plate box */
@@ -216,19 +208,17 @@
 .sheet[data-lit="true"] .drop,
 .sheet[data-lit="true"] .run { transform: none; }
 
-/* The branch's chip: the one accent on the sheet, S7 (.t-label) at 500
-   in on-fill */
+/* Branch label */
 .tag {
   position: absolute;
   z-index: 1;
   top: 16px;
   left: var(--x);
   padding: 5px 8px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--accent);
   color: var(--k-on);
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
   translate: -50% 0;
   opacity: 0;
@@ -240,8 +230,7 @@
   width: fit-content;
   max-width: 100%;
   padding: 16px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--k-raised);
   opacity: 0;
   transition: opacity 360ms var(--ease-arrive) 840ms;
@@ -253,6 +242,31 @@
   max-width: 36ch;
   margin-top: 4px;
   color: var(--k-mute);
+}
+
+@media (max-width: 699px) {
+  .title,
+  .label,
+  .caption,
+  .tag,
+  .destLabel,
+  .destCaption { font-size: var(--type-body); }
+  .label,
+  .caption,
+  .destLabel,
+  .destCaption {
+    line-height: var(--leading-copy);
+    overflow-wrap: anywhere;
+  }
+
+  /* Continue down from the branch label so the explanation can use
+     the width beside the main rail, even on the smallest phones. */
+  .branch {
+    --elbow: 72px;
+    padding: var(--elbow) 0 0 calc(var(--rail) + 16px);
+  }
+  .run { display: none; }
+  .dest { width: 100%; }
 }
 
 /* ── Wide: the steps run left to right, the branches hang below ── */

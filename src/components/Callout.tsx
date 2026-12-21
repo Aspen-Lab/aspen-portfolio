@@ -98,7 +98,7 @@ function heldRich(text: string): ReactNode[] {
     if (i % 2 === 0) return part && <Fragment key={i}>{held(part)}</Fragment>;
     if (part.startsWith("**"))
       return (
-        <strong key={i} className="font-semibold text-ink">
+        <strong key={i} className="font-bold text-ink">
           {heldRich(part.slice(2, -2))}
         </strong>
       );

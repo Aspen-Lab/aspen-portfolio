@@ -11,7 +11,7 @@ import styles from "./AnnotatedImage.module.css";
    region or a note and its marker turns to a solid ink square; nothing is
    drawn round the region, and the picture stays exactly as it is (Aspen,
    2026-10-19: 「图片 zoom 不要加暗附近」). The other notes and markers
-   step back to 0.45. Touch and keyboard pin a note with a tap or Enter.
+   use secondary text. Touch and keyboard pin a note with a tap or Enter.
    The notes are the accessible copy; the markers and regions are pointer
    conveniences on top of the image. The picture, the regions and every
    note are memoised: a hover re-renders only the notes and markers whose

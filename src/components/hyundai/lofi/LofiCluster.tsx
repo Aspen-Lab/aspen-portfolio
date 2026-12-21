@@ -35,6 +35,12 @@ export type LofiState = "welcome" | "manual" | "hda" | "detecting" | "heavy";
 
 export const LOFI = { w: 1280, h: 428, divider: 880 } as const;
 
+const TRIP = [
+  { k: "Trip", v: "10551", u: "mi", y: 204 },
+  { k: "Timer", v: "464:53", u: "h:m", y: 243 },
+  { k: "Avg.", v: "3.9", u: "", y: 282 },
+];
+
 const C = {
   bg: "#111111",
   ink: "#FFFFFF",
@@ -153,10 +159,43 @@ const PARTIAL =
   `H${PILL.x0 + PILL.r}Q${PILL.x0} ${PILL.y1} ${PILL.x0} ${PILL.y1 - PILL.r}` +
   `V${PILL.y0 + PILL.r}Q${PILL.x0} ${PILL.y0} ${PILL.x0 + PILL.r} ${PILL.y0}H${PILL.x1 - 22}`;
 
+// The narrow display stacks both zones. Keep its live values at reading
+// size independently of the road artwork and share the trip data.
+export function LofiInfo({ state }: { state: LofiState }) {
+  return (
+    <div className={s.info} lang="en">
+      {state === "manual" ? TRIP.map(({ k, v, u }) => (
+        <span key={k}>{k}<strong>{v} {u}</strong></span>
+      )) : (
+        <>
+          <span>Range<strong>185 mi</strong></span>
+          <div className={s.power}>CHG <i /> PWR</div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function LofiCluster({ state }: { state: LofiState }) {
   const is = (...k: LofiState[]) => k.includes(state);
   return (
     <div className={s.root} lang="en" aria-hidden>
+      <div className={s.readout}>
+        {!is("welcome") && (
+          <>
+            <span><strong>{is("heavy") ? 15 : 75}</strong> MPH</span>
+            {!is("manual") && (
+              <>
+                <span className={s.assist} style={{ color: is("hda") ? C.green : C.ink }}>HDA</span>
+                <span><b style={{ background: C.green2, color: C.navInk }}>NAV</b> 86 MPH</span>
+                {is("detecting", "heavy") && (
+                  <span className={s.reason}>{is("heavy") ? "Heavy Traffic..." : "Detecting Lane..."}</span>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
       {/* the frame: the divider and the panel's page indicator never change */}
       <Layer on>
         <rect x={LOFI.divider} y={0} width={2} height={LOFI.h} fill={C.divider} />
@@ -213,118 +252,116 @@ export function LofiCluster({ state }: { state: LofiState }) {
         <Car x={398} y={372} w={124} fill={C.white} />
       </Layer>
 
-      {/* the speed: the same 75 MPH in three states, so it holds still */}
-      <Layer on={is("manual", "hda", "detecting")}>
-        <text x={98} y={245} fill={C.ink} fontWeight={500}>
-          <tspan fontSize={88} letterSpacing={-2}>
-            75
-          </tspan>
-          <tspan fontSize={21} fontWeight={600} dx={6}>
+      <div className={s.details}>
+        {/* the speed: the same 75 MPH in three states, so it holds still */}
+        <Layer on={is("manual", "hda", "detecting")}>
+          <text x={98} y={245} fill={C.ink} fontWeight={500}>
+            <tspan fontSize={88} letterSpacing={-2}>
+              75
+            </tspan>
+            <tspan fontSize={21} fontWeight={600} dx={6}>
+              MPH
+            </tspan>
+          </text>
+        </Layer>
+        <Layer on={is("heavy")}>
+          <text x={98} y={245} fill={C.ink} fontWeight={500}>
+            <tspan fontSize={88} letterSpacing={-2}>
+              15
+            </tspan>
+            <tspan fontSize={21} fontWeight={600} dx={14}>
+              MPH
+            </tspan>
+          </text>
+        </Layer>
+
+        {/* the set speed */}
+        <Layer on={is("hda", "detecting", "heavy")}>
+          <text x={769} y={85} fontSize={42} fontWeight={500} fill={C.ink} textAnchor="end" letterSpacing={-0.5}>
+            86
+          </text>
+          <rect x={776} y={49} width={47} height={17} rx={2} fill={C.green2} />
+          <text x={799.5} y={62} fontSize={13} fontWeight={700} fill={C.navInk} textAnchor="middle">
+            NAV
+          </text>
+          <text x={776} y={86} fontSize={20} fontWeight={600} fill={C.ink}>
             MPH
-          </tspan>
-        </text>
-      </Layer>
-      <Layer on={is("heavy")}>
-        <text x={98} y={245} fill={C.ink} fontWeight={500}>
-          <tspan fontSize={88} letterSpacing={-2}>
-            15
-          </tspan>
-          <tspan fontSize={21} fontWeight={600} dx={14}>
-            MPH
-          </tspan>
-        </text>
-      </Layer>
+          </text>
+        </Layer>
 
-      {/* the set speed */}
-      <Layer on={is("hda", "detecting", "heavy")}>
-        <text x={769} y={85} fontSize={42} fontWeight={500} fill={C.ink} textAnchor="end" letterSpacing={-0.5}>
-          86
-        </text>
-        <rect x={776} y={49} width={47} height={17} rx={2} fill={C.green2} />
-        <text x={799.5} y={62} fontSize={13} fontWeight={700} fill={C.navInk} textAnchor="middle">
-          NAV
-        </text>
-        <text x={776} y={86} fontSize={20} fontWeight={600} fill={C.ink}>
-          MPH
-        </text>
-      </Layer>
+        {/* HDA Active: the pill, outlined in green */}
+        <Layer on={is("hda")}>
+          <rect x={369} y={44} width={164} height={48} rx={9} fill="none" stroke={C.green2} strokeWidth={2.5} />
+          <text x={451} y={75.5} fontSize={21} fontWeight={700} fill={C.green} textAnchor="middle">
+            HDA
+          </text>
+        </Layer>
 
-      {/* HDA Active: the pill, outlined in green */}
-      <Layer on={is("hda")}>
-        <rect x={369} y={44} width={164} height={48} rx={9} fill="none" stroke={C.green2} strokeWidth={2.5} />
-        <text x={451} y={75.5} fontSize={21} fontWeight={700} fill={C.green} textAnchor="middle">
-          HDA
-        </text>
-      </Layer>
+        {/* Detecting / Heavy: the pill outline part-way round, the reason beside it */}
+        <Layer on={is("detecting", "heavy")}>
+          <path d={PARTIAL} fill="none" stroke={C.pill} strokeWidth={3} strokeLinecap="round" />
+          <text x={350} y={75.5} fontSize={21} fontWeight={700} fill={C.ink} textAnchor="middle">
+            HDA
+          </text>
+        </Layer>
+        <Layer on={is("detecting")}>
+          <text x={452} y={75.5} fontSize={21} fontWeight={500} fill={C.ink}>
+            Detecting Lane...
+          </text>
+        </Layer>
+        <Layer on={is("heavy")}>
+          <text x={452} y={75.5} fontSize={21} fontWeight={500} fill={C.ink}>
+            Heavy Traffic...
+          </text>
+        </Layer>
 
-      {/* Detecting / Heavy: the pill outline part-way round, the reason beside it */}
-      <Layer on={is("detecting", "heavy")}>
-        <path d={PARTIAL} fill="none" stroke={C.pill} strokeWidth={3} strokeLinecap="round" />
-        <text x={350} y={75.5} fontSize={21} fontWeight={700} fill={C.ink} textAnchor="middle">
-          HDA
-        </text>
-      </Layer>
-      <Layer on={is("detecting")}>
-        <text x={452} y={75.5} fontSize={21} fontWeight={500} fill={C.ink}>
-          Detecting Lane...
-        </text>
-      </Layer>
-      <Layer on={is("heavy")}>
-        <text x={452} y={75.5} fontSize={21} fontWeight={500} fill={C.ink}>
-          Heavy Traffic...
-        </text>
-      </Layer>
+        <Layer on={!is("welcome")}>
+          <Pager x={856} />
+        </Layer>
 
-      <Layer on={!is("welcome")}>
-        <Pager x={856} />
-      </Layer>
-
-      {/* ── right panel ── */}
-      <Layer on={!is("manual")}>
-        <text x={949} y={137} fontSize={20} fontWeight={500} fill={C.ink}>
-          Range
-        </text>
-        <text x={996} y={234} fill={C.ink} fontWeight={500}>
-          <tspan fontSize={80} letterSpacing={-1}>
-            185
-          </tspan>
-          <tspan fontSize={22} fontWeight={600} dx={4}>
-            mi
-          </tspan>
-        </text>
-        <text x={951} y={303} fontSize={14} fontWeight={500} fill={C.sub}>
-          CHG
-        </text>
-        <text x={1201} y={303} fontSize={14} fontWeight={500} fill={C.sub} textAnchor="end">
-          PWR
-        </text>
-        <rect x={951} y={314} width={188} height={4} rx={2} fill={C.ink} />
-        <rect x={1143} y={314} width={58} height={4} rx={2} fill={C.ink} />
-      </Layer>
-      <Layer on={is("manual")}>
-        <text x={1072} y={138} fontSize={16} fontWeight={500} fill={C.ink} textAnchor="middle">
-          Accumulated Info
-        </text>
-        {[
-          { k: "Trip", v: "10551", u: "mi", y: 204 },
-          { k: "Timer", v: "464:53", u: "h:m", y: 243 },
-          { k: "Avg.", v: "3.9", u: "", y: 282 },
-        ].map((r) => (
-          <g key={r.k}>
-            <text x={986} y={r.y} fontSize={17} fontWeight={500} fill={C.sub}>
-              {r.k}
-            </text>
-            <text x={1133} y={r.y} fontSize={25} fontWeight={500} fill={C.ink} textAnchor="end">
-              {r.v}
-            </text>
-            {r.u ? (
-              <text x={1139} y={r.y} fontSize={14} fontWeight={500} fill={C.sub}>
-                {r.u}
+        {/* ── right panel ── */}
+        <Layer on={!is("manual")}>
+          <text x={949} y={137} fontSize={20} fontWeight={500} fill={C.ink}>
+            Range
+          </text>
+          <text x={996} y={234} fill={C.ink} fontWeight={500}>
+            <tspan fontSize={80} letterSpacing={-1}>
+              185
+            </tspan>
+            <tspan fontSize={22} fontWeight={600} dx={4}>
+              mi
+            </tspan>
+          </text>
+          <text x={951} y={303} fontSize={14} fontWeight={500} fill={C.sub}>
+            CHG
+          </text>
+          <text x={1201} y={303} fontSize={14} fontWeight={500} fill={C.sub} textAnchor="end">
+            PWR
+          </text>
+          <rect x={951} y={314} width={188} height={4} rx={2} fill={C.ink} />
+          <rect x={1143} y={314} width={58} height={4} rx={2} fill={C.ink} />
+        </Layer>
+        <Layer on={is("manual")}>
+          <text x={1072} y={138} fontSize={16} fontWeight={500} fill={C.ink} textAnchor="middle">
+            Accumulated Info
+          </text>
+          {TRIP.map((r) => (
+            <g key={r.k}>
+              <text x={986} y={r.y} fontSize={17} fontWeight={500} fill={C.sub}>
+                {r.k}
               </text>
-            ) : null}
-          </g>
-        ))}
-      </Layer>
+              <text x={1133} y={r.y} fontSize={25} fontWeight={500} fill={C.ink} textAnchor="end">
+                {r.v}
+              </text>
+              {r.u ? (
+                <text x={1139} y={r.y} fontSize={14} fontWeight={500} fill={C.sub}>
+                  {r.u}
+                </text>
+              ) : null}
+            </g>
+          ))}
+        </Layer>
+      </div>
     </div>
   );
 }

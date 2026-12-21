@@ -1,17 +1,10 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { Pause, Play } from "lucide-react";
-import Image from "next/image";
+import { useId, type ReactNode } from "react";
 import { siTiktok, siYcombinator } from "simple-icons";
 import styles from "./TrustBadges.module.css";
 
-/* Where Aspen's work has been: one badge per company, each a raised
-   plane with the company's own mark and its name at reading size (Aspen,
-   2026-10-25: 「trust badge 做成正经的 UI 不要小字」). Marks are the
-   official paths (simple-icons) or the logo files in /public/logos, all
-   in one ink. */
-
+/* Company and award marks share one ink, using the logo files as masks. */
 function Si({ d }: { d: string }) {
   return (
     <svg viewBox="0 0 24 24" className={styles.mark} aria-hidden>
@@ -61,40 +54,23 @@ const BADGES: { name: string; mark?: ReactNode; label?: string }[] = [
   { name: "TikTok", mark: <Si d={siTiktok.path} /> },
   { name: "Hyundai", mark: <Logo src="/logos/hyundai.svg" h={13} ratio={1000 / 128.62} />, label: "" },
   { name: "MiraclePlus", mark: <MiraclePlus /> },
-  // NWSS emblem from CDC's National Wastewater Surveillance System logo:
-  // https://commons.wikimedia.org/wiki/File:National_Wastewater_Surveillance_System_Logo.jpg
-  { name: "NWSS Lab", mark: <Image src="/logos/nwss-mark.svg" width={24} height={24} alt="" className={styles.nwss} /> },
-  // Mercor logo: https://thesvg.org/icon/mercor
-  { name: "Mercor", mark: <Logo src="/logos/mercor.svg" h={20} ratio={777.6 / 792} /> },
+  { name: "CDC" },
+  { name: "Mercor" },
   { name: "Y Combinator", mark: <Si d={siYcombinator.path} /> },
   { name: "iF Design Award", mark: <IfMark /> },
   { name: "Stanford Medicine", mark: <Logo src="/logos/stanford.svg" h={15} ratio={640 / 134.115} />, label: "Medicine" },
-  { name: "Georgia Tech", mark: <Logo src="/logos/georgiatech.svg" h={18} ratio={152 / 132} /> },
+  { name: "Georgia Tech", mark: <Logo src="/logos/georgiatech.svg" h={18} ratio={180 / 113} /> },
 ];
 
 export function TrustBadges({ label }: { label: string }) {
-  const [paused, setPaused] = useState(false);
-  const cn = label === "合作与认可";
-
   return (
-    <div className={styles.rows} role="group" aria-label={label}>
-      <ul className={styles.srOnly}>{BADGES.map((badge) => <li key={badge.name}>{badge.name}</li>)}</ul>
-      <div className={styles.viewport}>
-        <div className={styles.track} data-paused={paused} aria-hidden="true">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className={styles.badges}>
-              {BADGES.map((badge) => (
-                <li key={badge.name} className={styles.badge}>
-                  {badge.mark}{badge.label !== "" && <span>{badge.label ?? badge.name}</span>}
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-      <button type="button" className={styles.pause} onClick={() => setPaused((value) => !value)} aria-label={paused ? (cn ? "播放标识轮播" : "Play logos") : (cn ? "暂停标识轮播" : "Pause logos")}>
-        {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-      </button>
-    </div>
+    <ul className={styles.badges} aria-label={label}>
+      {BADGES.map((badge) => (
+        <li key={badge.name} className={styles.badge} aria-label={badge.name}>
+          {badge.mark}
+          {badge.label !== "" && <span aria-hidden>{badge.label ?? badge.name}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { ReactNode } from "react";
 
 /**
@@ -25,7 +26,7 @@ function parse(input: string): ReactNode[] {
     const tok = m[0];
     if (tok.startsWith("**")) {
       out.push(
-        <strong key={key++} className="font-semibold text-ink">
+        <strong key={key++} className="font-bold text-ink">
           {parse(tok.slice(2, -2))}
         </strong>,
       );
@@ -39,7 +40,7 @@ function parse(input: string): ReactNode[] {
       out.push(
         <code
           key={key++}
-          className="font-mono text-[0.85em] px-1.5 py-0.5 rounded-[var(--r-tag)] [corner-shape:squircle] bg-[#1c1c1c] text-ink whitespace-nowrap"
+          className="font-mono text-[length:var(--type-detail)] px-1.5 py-0.5 rounded-(--aspen-radius-small) bg-well text-ink whitespace-nowrap"
         >
           {tok.slice(1, -1)}
         </code>,
@@ -56,13 +57,11 @@ function parse(input: string): ReactNode[] {
             href={href}
             target={external ? "_blank" : undefined}
             rel={external ? "noreferrer" : undefined}
-            className="text-ink underline underline-offset-[4px] decoration-1 decoration-soft hover:decoration-ink"
+            className="text-action text-ink [--link-decoration:var(--color-soft)] [--arrow-rest:var(--color-mute)]"
           >
             {label}
             {external && (
-              <span aria-hidden className="ml-0.5 text-mute">
-                ↗
-              </span>
+              <Icon name="arrow-up-right" className="ml-0.5 inline-block align-middle" />
             )}
           </a>,
         );

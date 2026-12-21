@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import Image from "next/image";
 import { useLocale } from "next-intl";
-import { ArrowLeftRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { Icon } from "./Icon";
+import { CapabilityRadar } from "./CapabilityRadar";
 import { CommitCard } from "./CommitCalendar";
 import { PersonalArtifacts } from "./PersonalArtifacts";
 import { Reveal } from "./Reveal";
@@ -12,64 +14,91 @@ import styles from "./Workshop.module.css";
 function PersonalityCard({ cn }: { cn: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const cardId = useId();
+
   return (
-    <div className={styles.personality}>
-      <div className={styles.cardHead}>
-        <h3>{cn ? "关于我" : "A little about me"}</h3>
-        <button type="button" className={styles.pill} aria-controls={cardId} aria-pressed={flipped} onClick={() => setFlipped((value) => !value)}>
-          <ArrowLeftRight size={15} strokeWidth={1.6} aria-hidden />
+    <div className={styles.collection}>
+      <div className={styles.personalHeader}>
+        <h3>
+          <Link href="/about" className={`text-action ${styles.headingLink}`}>
+            {cn ? "关于我" : "About me"}
+            <Icon name="arrow-up-right" size="control" />
+          </Link>
+        </h3>
+        <button
+          type="button"
+          className={`text-action ${styles.switchView}`}
+          aria-controls={cardId}
+          onClick={() => setFlipped((value) => !value)}
+        >
+          <Icon name="arrow-left-right" />
           {cn ? (flipped ? "看性格" : "看背景") : (flipped ? "Personality" : "Background")}
         </button>
       </div>
-      <div id={cardId} className={styles.cardStage} data-flipped={flipped}>
-        <div className={styles.cardTurn}>
-          <div className={styles.cardFace} aria-hidden={flipped}>
-            <p className={styles.personalityType}>INFJ<span>-A</span></p>
-            <p className={styles.faceCopy}>{cn ? "性格，自我描述。一个人，也有很多面。" : "Personality, self-described. One mind, many ways to make."}</p>
-          </div>
-          <div className={`${styles.cardFace} ${styles.cardBack}`} aria-hidden={!flipped}>
-            <p className={styles.educationTitle}>{cn ? <>工业设计<br /><span>× 心理学</span></> : <>Industrial design<br /><span>× Psychology</span></>}</p>
-            <p className={styles.faceCopy}>Georgia Tech</p>
-          </div>
+      <div id={cardId} className={styles.story} aria-live="polite">
+        <div className={styles.frame}>
+          <Image src="/about/aspen-avatar.png" alt="Aspen" fill sizes="192px" aria-hidden={flipped} />
+          <Image src="/about/designing-pals-1.png" alt={cn ? "桌上的设计草图和模型" : "Sketches and models on a workbench"} fill sizes="192px" aria-hidden={!flipped} />
+        </div>
+        <div className={styles.face} aria-hidden={flipped}>
+          <h4>
+            <span className="sr-only">{cn ? "自我描述，" : "Self-described "}</span>
+            INFJ<span>-A</span>
+          </h4>
+          <p>{cn ? "我很好奇，人们说的和做的为什么常常不一样。" : "I’m curious about the gap between what people say and what they do."}</p>
+        </div>
+        <div className={styles.face} aria-hidden={!flipped}>
+          <h4>Georgia Tech</h4>
+          <p>{cn ? "工业设计与心理学" : "Industrial design and psychology"}</p>
         </div>
       </div>
     </div>
   );
 }
 
+function TeamMilestones({ cn }: { cn: boolean }) {
+  return (
+    <div className={styles.card}>
+      <h3>
+        <Link href="/work/axel" className={`text-action ${styles.headingLink}`}>
+          <span className={styles.axel} aria-hidden="true" />
+          {cn ? "Axel 团队里程碑" : "Axel team milestones"}
+          <Icon name="arrow-up-right" size="control" />
+        </Link>
+      </h3>
+      <dl className={styles.figures}>
+        <div><dt>{cn ? "交易总额" : "GMV"}</dt><dd>30M</dd></div>
+        <div><dt>{cn ? "用户" : "Users"}</dt><dd>150K</dd></div>
+        <div><dt>{cn ? "收入" : "Revenue"}</dt><dd>{cn ? "增长中" : "Rising"}</dd></div>
+      </dl>
+      <p className={styles.detail}>
+        {cn ? "团队从零起步，交易额与用户数同步增长。" : "The team grew both GMV and user count from zero."}
+      </p>
+    </div>
+  );
+}
+
 export function Workshop() {
   const cn = useLocale() === "cn";
+
   return (
-    <div id="workshop" className={styles.workshop}>
-      {/* One bento of planes: Axel's growth, the commits, a little about
-          me and off the clock (Aspen, 2026-10-25: 「太乱了 没有设计感」) */}
-      <Reveal>
-        <div className={styles.bento}>
-          <div className={`${styles.card} ${styles.axel}`}>
-            <div className={styles.cardHead}>
-              <h3>{cn ? "Axel 的增长 · 团队里程碑" : "Growth at Axel · team milestones"}</h3>
-              <Link href="/work/axel" className={styles.pill}>{cn ? "看我交付了什么" : "See what I ship"} ↗</Link>
-            </div>
-            {/* Axel's figures as of the latest update (src/lib/axel.ts): two
-                counts from zero, and revenue, which has a direction only. */}
-            <div className={styles.figures}>
-              <div><p className={styles.figure}>30M</p><p className={styles.figureLabel}>{cn ? "GMV，从 0 起" : "GMV, from 0"}</p></div>
-              <div><p className={styles.figure}>150K</p><p className={styles.figureLabel}>{cn ? "用户，从 0 起" : "Users, from 0"}</p></div>
-              <div><p className={styles.figure}>↑</p><p className={styles.figureLabel}>{cn ? "收入，快速增长" : "Revenue, growing fast"}</p></div>
-            </div>
-            <p className={styles.cardText}>{cn ? "我的贡献：产品体验、生产级前端 PR，以及支持增长的品牌和营销触点。" : "My contribution: product experiences, production frontend PRs, and the brand and marketing touchpoints around them."}</p>
-          </div>
-          <div className={`${styles.card} ${styles.commits}`}>
-            <CommitCard title={cn ? "持续动手" : "Still making"} link="GitHub" />
-          </div>
-          <div className={`${styles.card} ${styles.about}`}>
-            <PersonalityCard cn={cn} />
-          </div>
-          <div className={`${styles.card} ${styles.clock}`}>
-            <PersonalArtifacts />
-          </div>
-        </div>
+    <section id="workshop" className={`container-fluid ${styles.workshop}`} aria-labelledby="workshop-title">
+      <h2 id="workshop-title" className={`type-section type-editorial ${styles.title}`}>{cn ? "工坊" : "Workshop"}</h2>
+      <Reveal amount="some">
+        <p className={styles.intro}>
+          {cn
+            ? "作为 Axel 的创始设计工程师，我负责产品设计、前端开发、品牌和邮件体验。"
+            : "As Axel’s founding design engineer, I work across product design, frontend, brand and email."}
+        </p>
+        <CapabilityRadar />
       </Reveal>
-    </div>
+      <Reveal amount="some" className={`${styles.columns} ${styles.activity}`}>
+        <TeamMilestones cn={cn} />
+        <CommitCard title={cn ? "代码提交" : "Code activity"} link="GitHub" />
+      </Reveal>
+      <Reveal amount="some" className={`${styles.columns} ${styles.personal}`}>
+        <PersonalityCard cn={cn} />
+        <PersonalArtifacts />
+      </Reveal>
+    </section>
   );
 }

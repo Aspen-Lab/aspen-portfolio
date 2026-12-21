@@ -1,213 +1,109 @@
-/* The combo: a claim beside a plotted sheet — a flat plane, a second
-   plane offset under it, mono ticks and one focus mark. No outlines on
-   any of it (「线框我们用面」): the sheets, the tags and the icon box are
-   planes, and the only lines left are the chart's own (axis, ticks,
-   gridlines, leaders, the route). No gradients. */
-.panel {
-  --focus: var(--accent, var(--color-ink));
-  --dash: #8c8c8c;
+.section {
+  padding-top: var(--space-section);
+  scroll-margin-top: var(--anchor-offset);
 }
 
-/* ── The selector: six named pills on the ground ──
-   Surface-grey capsules with the text grey; the chosen one is the white
-   plane with black words (as in the nav). They wrap on a narrow screen. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px 0 14px;
-  border-radius: 999px;
-  background: #1c1c1c;
-  color: var(--color-mute);
-  font-size: 15px;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: color 180ms var(--ease-arrive), background-color 180ms var(--ease-arrive);
-}
-.tab > svg { flex: none; }
-@media (hover: hover) {
-  .tab:hover { color: var(--color-ink); }
-}
-.tab[aria-pressed="true"] { background: #f3f3f3; color: #0f0f0f; }
-.tab:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 3px; }
-/* A phone keeps the six on one line that scrolls sideways, rather than a
-   stack of six rows */
-@media (max-width: 600px) {
-  .tabs {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
-    padding-inline: clamp(1.25rem, 4vw, 3rem);
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tab { transition: none; }
+  gap: var(--space-grid);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
 }
 
-/* ── The frame: only room now; its eight viewfinder marks are gone ── */
-.frame {
+.tabs button {
+  --tab-line-bottom: 2px;
   position: relative;
-  padding: 38px 16px 40px;
-}
-@media (min-width: 640px) {
-  .frame { padding: 46px 40px 48px; }
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: var(--type-body);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-mute);
 }
 
-/* ── The six entries, stacked in one cell ──
-   The frame holds the tallest, so it never changes height on a switch.
-   The one leaving fades where it stands, then (unseen) drops back to the
-   offset the next arrival rises from. */
-.entries { display: grid; }
-.entry {
+.tabs button:focus-visible { outline-offset: -2px; }
+
+/* Stack all panels so the longest translation sets the available space.
+   Below tablet width, share the rows too, keeping each chart in place. */
+.panel {
+  --dash: var(--color-soft);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-block);
+}
+
+.entry {
   grid-area: 1 / 1;
-  align-content: start;
-  gap: 34px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-column);
   min-width: 0;
 }
-@media (min-width: 1024px) {
-  .entry {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
-    align-content: center;
-    align-items: center;
-    gap: 56px;
-  }
-}
-.entry[data-on="false"] {
+.entry[aria-hidden="true"] {
   visibility: hidden;
   opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .entry {
-    transition:
-      opacity 340ms var(--ease-arrive) 90ms,
-      transform 520ms var(--ease-arrive) 90ms,
-      visibility 0s;
-  }
-  .entry[data-on="false"] {
-    transform: translateY(14px);
-    transition:
-      opacity 160ms ease,
-      transform 0s linear 160ms,
-      visibility 0s linear 160ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .entry { transition: opacity 120ms ease, visibility 0s; }
-  .entry[data-on="false"] { transition: opacity 120ms ease, visibility 0s linear 120ms; }
 }
 
-/* ── The claim ── */
-.copy {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+.copy { min-width: 0; }
 .proof {
-  color: var(--color-ink);
-  font-size: clamp(34px, 4.5vw, 56px);
-  font-style: italic;
-  line-height: 1.02;
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 .body {
-  max-width: 52ch;
+  max-width: 48ch;
+  margin-top: 12px;
   color: var(--color-mute);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: var(--type-body);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 
-/* The intro's emphasis word */
-.em { font-style: italic; }
-
-/* Hanzi have no italic: the browser would only slant them. On the Chinese
-   routes the emphasis stands upright and carries weight instead (one step
-   over the light headline), and the proof, already ink at hero size,
-   simply stands upright. */
-.em:lang(zh) {
-  font-style: normal;
-  font-weight: 400;
-}
-/* Hanzi break anywhere: keep each claim's words whole, and set it a step
-   smaller so a phone holds it on one line */
-.proof:lang(zh) {
-  font-size: clamp(28px, 4.2vw, 52px);
-  font-style: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* ── The sheet ── */
-.sheetWrap {
-  position: relative;
-  isolation: isolate;
-  margin-right: 10px;
-  margin-bottom: 10px;
-}
-/* The back plane steps down from the front one, as the chart sheets'
-   back planes do (globals.css --paper-back-1) */
-.sheetWrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: translate(10px, 10px);
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  background: var(--paper-back-1);
-}
 .sheet {
-  position: relative;
   display: flex;
+  align-self: stretch;
   flex-direction: column;
-  gap: 22px;
-  min-height: 340px;
-  padding: 18px 16px 16px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  background: #1c1c1c;
   container-type: inline-size;
+  padding: var(--space-card);
+  gap: var(--space-grid);
+  min-width: 0;
+  border-radius: var(--aspen-radius-card);
+  background: var(--color-cream);
 }
-@media (min-width: 640px) {
-  .sheet { padding: 24px 28px 22px; }
-}
+
 .kicker {
-  color: var(--color-soft);
-  font-size: 15px;
-  line-height: 1.4;
+  color: var(--color-ink);
+  font-size: var(--type-detail);
+  line-height: 1.35;
   text-wrap: balance;
 }
+
 .drawing {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: center;
 }
-.foot {
-  padding-top: 6px;
+
+@media (max-width: 767px) {
+  .panel {
+    grid-template-rows: auto auto;
+    row-gap: var(--space-grid);
+  }
+  .entry {
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .body { max-width: none; }
 }
-.note {
-  color: var(--color-mute);
-  font-size: 15px;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-.note:lang(zh),
-.countLabel:lang(zh) { word-break: keep-all; }
 
 /* ── Bars on an axis ── */
 .bars { position: relative; }
@@ -222,12 +118,11 @@
   bottom: 0;
   width: 1px;
   translate: -50% 0;
-  /* cut into the sheet in the ground tone; the axis in the text grey */
-  background: #0f0f0f;
+  background: var(--color-line);
 }
 .gridlines > span[data-axis="true"] {
   translate: 0 0;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 
 .row { position: relative; }
@@ -238,14 +133,14 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
-  padding-left: 10px;
+  margin-bottom: 8px;
+  padding-left: 8px;
   color: var(--color-mute);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.3;
 }
 .rowValue {
-  color: var(--color-soft);
+  color: var(--color-mute);
   font-variant-numeric: tabular-nums;
 }
 .row[data-focus="true"] .rowHead,
@@ -260,37 +155,37 @@
   top: 0;
   bottom: 0;
   left: 0;
-  background: #8c8c8c;
+  background: var(--color-soft);
   transform-origin: left;
 }
-.row[data-focus="true"] .fill[data-split="false"] { background: var(--focus); }
+.row[data-focus="true"] .fill[data-split="false"] { background: var(--color-ink); }
 .gain {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  background: var(--focus);
+  background: var(--color-ink);
 }
-/* The part a bar does not reach: a faint plane, not a dashed outline */
+/* The ghost continues to the previous value or suggests an open end. */
 .ghost {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: #1c1c1c;
+  background: var(--color-well);
 }
 
 .axis {
   position: relative;
   height: 26px;
-  border-top: 1px solid #8c8c8c;
+  border-top: 1px solid var(--color-soft);
 }
 .tick {
   position: absolute;
   top: 0;
   padding-top: 9px;
   translate: -50% 0;
-  color: var(--color-soft);
-  font-size: 15px;
+  color: var(--color-mute);
+  font-size: var(--type-micro);
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -302,7 +197,7 @@
   left: 50%;
   width: 1px;
   height: 5px;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 .tick[data-edge="start"] { translate: 0 0; }
 .tick[data-edge="start"]::before { left: 0; }
@@ -332,8 +227,8 @@
   stroke-dasharray: 3 4;
 }
 .dot {
-  fill: var(--focus);
-  stroke: #1c1c1c;
+  fill: var(--color-ink);
+  stroke: var(--color-cream);
   stroke-width: 2;
 }
 .leader {
@@ -346,12 +241,11 @@
 .focus[data-dir="up"] .leader { top: auto; bottom: 19px; }
 
 .tag {
-  padding: 5px 10px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
-  background: var(--raised);
+  padding: 4px 8px;
+  border-radius: var(--aspen-radius-small);
+  background: var(--color-well);
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.3;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -377,12 +271,12 @@
   right: calc(50% / var(--n));
   left: calc(50% / var(--n));
   height: 1px;
-  background: #1c1c1c;
+  background: var(--color-well);
 }
 .lineLit {
   position: absolute;
   inset: 0;
-  background: #f3f3f3;
+  background: var(--color-ink);
   transform-origin: left;
 }
 .chevron {
@@ -395,7 +289,7 @@
 }
 .chevron path {
   fill: none;
-  stroke: #f3f3f3;
+  stroke: var(--color-ink);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -421,11 +315,16 @@
 }
 .stationMark > .focus { left: 50%; }
 .stationLabel {
+  max-width: 100%;
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.3;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
+  padding-inline: 2px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 280px) {
+  .chain:lang(en) { margin-inline: -8px; }
 }
 .node {
   display: block;
@@ -448,7 +347,7 @@
   bottom: 23px;
   left: 11.5px;
   width: 1px;
-  background: #8c8c8c;
+  background: var(--color-soft);
   transform-origin: top;
 }
 .step {
@@ -456,8 +355,8 @@
   grid-template-columns: 24px auto minmax(14px, 1fr) auto;
   grid-template-areas: "mark label leader tag";
   align-items: center;
-  column-gap: 14px;
-  min-height: 46px;
+  column-gap: 12px;
+  min-height: 48px;
 }
 .step[data-focus="false"] .stepLabel { grid-column: 2 / -1; }
 .stepMark {
@@ -472,7 +371,7 @@
 .stepLabel {
   grid-area: label;
   color: var(--color-mute);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.35;
 }
 .step[data-focus="true"] .stepLabel { color: var(--color-ink); }
@@ -492,8 +391,8 @@
     grid-template-areas:
       "mark label label label"
       ". leader tag .";
-    row-gap: 6px;
-    padding-bottom: 6px;
+    row-gap: 8px;
+    padding-bottom: 8px;
   }
   .stepTag { justify-self: start; }
 }
@@ -502,7 +401,7 @@
 .count {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 18px;
+  column-gap: 16px;
   row-gap: 12px;
   align-items: end;
 }
@@ -510,15 +409,14 @@
   grid-row: span 2;
   align-self: center;
   color: var(--color-ink);
-  font-size: 44px;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-size: var(--type-section);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
   font-variant-numeric: tabular-nums;
 }
 .countLabel {
   color: var(--color-mute);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -526,7 +424,8 @@
 .cells {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px 9px;
+  gap: 8px;
+  max-width: 320px;
 }
 .ten {
   display: grid;
@@ -537,13 +436,13 @@
 .ten > span {
   aspect-ratio: 1;
   border-radius: 1px;
-  background: #8c8c8c;
+  background: var(--color-soft);
 }
 /* A narrow sheet: the figure and its label share a line, the tens take
    the full width under them. */
 @container (max-width: 380px) {
   .count { align-items: center; }
-  .figure { grid-row: auto; font-size: 40px; }
+  .figure { grid-row: auto; }
   .cells { grid-column: 1 / -1; }
 }
 
@@ -551,68 +450,57 @@
 .awards { display: grid; row-gap: 6px; }
 .award {
   display: grid;
-  padding: 12px 0;
+  padding: 8px 0;
 }
 .awardName {
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: var(--type-body);
+  font-weight: 700;
   line-height: 1.35;
-  letter-spacing: -0.01em;
 }
 .awardFor {
   margin-top: 4px;
   color: var(--color-mute);
-  font-size: 15px;
+  font-size: var(--type-detail);
   line-height: 1.4;
 }
 
 
-/* ── Drawing in ──
-   Nothing draws until the panel is on screen; then the entry on show
-   draws, and each one after it draws as it is chosen (its animations
-   start when it turns on): bars grow from the axis, the chain's line runs
-   through its stations, the path drops down its rail, the tens light in
-   turn, the focus lands last. Only transform and opacity move. The
-   hexagons turn on the entry on show and hold still on the others. All of
-   it lives behind no-preference, so with reduced motion every sheet is
-   simply drawn and the hexagons hold still. */
+/* Animate only the visible chart. Reduced motion uses the final values. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The whole mark turns, not the polygon inside it: an outer <svg> is a
-     box the compositor can rotate, and the round dot looks the same at
-     any angle. */
-  .mark { animation: turn 24s linear infinite paused; }
-  .entry[data-on="true"] .mark { animation-play-state: running; }
+  .entry[aria-hidden="false"] { animation: fade var(--motion-switch); }
+  .panel[data-run="true"] .entry[aria-hidden="false"] .mark { animation: turn 1000ms var(--ease-arrive); }
 
   .panel[data-run="false"] :is(.fill, .lineLit) { transform: scaleX(0); }
   .panel[data-run="false"] .path::before { transform: scaleY(0); }
   .panel[data-run="false"] :is(.ghost, .focus, .chevron, .station, .step, .award) { opacity: 0; }
   .panel[data-run="false"] .ten { opacity: 0.2; }
 
-  .panel[data-run="true"] .entry[data-on="true"] .fill {
-    animation: grow 820ms var(--ease-arrive) both;
+  .panel[data-run="true"] .entry[aria-hidden="false"] .fill {
+    animation: grow 520ms var(--ease-arrive) both;
     animation-delay: calc(140ms + var(--i, 0) * 130ms);
   }
-  .panel[data-run="true"] .entry[data-on="true"] .ghost { animation: fade 420ms ease both 720ms; }
-  .panel[data-run="true"] .entry[data-on="true"] .bars .focus { animation: fade 440ms ease both 820ms; }
-  .panel[data-run="true"] .entry[data-on="true"] .lineLit { animation: grow 1100ms cubic-bezier(0.45, 0, 0.25, 1) both 160ms; }
-  .panel[data-run="true"] .entry[data-on="true"] .station {
+  .panel[data-run="true"] .entry[aria-hidden="false"] .ghost { animation: fade 420ms ease both 440ms; }
+  .panel[data-run="true"] .entry[aria-hidden="false"] .bars .focus { animation: fade 440ms ease both 520ms; }
+  .panel[data-run="true"] .entry[aria-hidden="false"] .lineLit { animation: grow 680ms cubic-bezier(0.45, 0, 0.25, 1) both 160ms; }
+  .panel[data-run="true"] .entry[aria-hidden="false"] .station {
     animation: rise 420ms var(--ease-arrive) both;
-    animation-delay: calc(160ms + var(--i, 0) * 230ms);
+    animation-delay: calc(160ms + var(--i, 0) * 140ms);
   }
-  .panel[data-run="true"] .entry[data-on="true"] .chevron {
+  .panel[data-run="true"] .entry[aria-hidden="false"] .chevron {
     animation: fade 300ms ease both;
-    animation-delay: calc(300ms + var(--i, 0) * 230ms);
+    animation-delay: calc(300ms + var(--i, 0) * 140ms);
   }
-  .panel[data-run="true"] .entry[data-on="true"] .path::before { animation: drop 900ms var(--ease-arrive) both 100ms; }
-  .panel[data-run="true"] .entry[data-on="true"] .step {
+  .panel[data-run="true"] .entry[aria-hidden="false"] .path::before { animation: drop 640ms var(--ease-arrive) both 100ms; }
+  .panel[data-run="true"] .entry[aria-hidden="false"] .step {
     animation: rise 440ms var(--ease-arrive) both;
     animation-delay: calc(140ms + var(--i, 0) * 150ms);
   }
-  .panel[data-run="true"] .entry[data-on="true"] .ten {
+  .panel[data-run="true"] .entry[aria-hidden="false"] .ten {
     animation: lit 320ms ease both;
-    animation-delay: calc(700ms + var(--i, 0) * 90ms);
+    animation-delay: calc(460ms + var(--i, 0) * 90ms);
   }
-  .panel[data-run="true"] .entry[data-on="true"] .award {
+  .panel[data-run="true"] .entry[aria-hidden="false"] .award {
     animation: slide 420ms var(--ease-arrive) both;
     animation-delay: calc(120ms + var(--i, 0) * 100ms);
   }
@@ -623,5 +511,5 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes slide { from { opacity: 0; transform: translateX(8px); } }
-@keyframes turn { to { transform: rotate(360deg); } }
 @keyframes lit { from { opacity: 0.2; } }
+@keyframes turn { from { transform: rotate(-60deg); } }

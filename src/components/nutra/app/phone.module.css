@@ -3,7 +3,7 @@
    its colours, Red Hat Text, its sizes and radii, read from the hero video
    and boards 039, 042, 045–049. The bezel round it is the site's: a
    raised plane (#1e1e21) with the 1px edge.
-   Every state change is an opacity or a transform: sheets slide, states
+   Sheets slide, states
    cross-fade, rims turn, bars translate. Reduced motion keeps 160ms fades
    only (foot of the file). */
 
@@ -140,8 +140,10 @@
   justify-items: center;
   gap: 3px;
   padding: 7px 0 6px;
-  color: #fff;
+  color: var(--nutra-support);
+  transition: color var(--t-1) var(--ease-arrive);
 }
+.navItem[data-on="true"] { color: #fff; }
 .navIcon {
   position: relative;
   width: 22px;
@@ -160,14 +162,6 @@
   font-weight: 500;
   line-height: 1.2;
 }
-/* white at .47 over the bar reads as grey 500 */
-.navItem .navIcon > [data-k="off"],
-.navItem .navLabel,
-span.navItem .navIcon > svg {
-  opacity: 0.47;
-  transition: opacity var(--t-1) var(--ease-arrive);
-}
-.navItem[data-on="true"] .navLabel { opacity: 1; }
 .plus {
   --r: 24px;
   justify-self: center;
@@ -177,7 +171,7 @@ span.navItem .navIcon > svg {
   height: 48px;
   border-radius: 50%;
   background: var(--o);
-  color: #fff;
+  color: var(--nutra-on-brand);
   transition: transform var(--t-1) var(--ease-arrive);
 }
 .plus:active { transform: scale(0.94); }
@@ -199,7 +193,7 @@ span.navItem .navIcon > svg {
 }
 .heroText {
   margin-top: 4px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 12px;
 }
@@ -245,7 +239,7 @@ span.navItem .navIcon > svg {
   font-size: 12px;
   font-weight: 500;
 }
-.more { color: var(--g700); }
+.more { color: var(--nutra-support); }
 .hcardBody {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -269,7 +263,7 @@ span.navItem .navIcon > svg {
 }
 .due {
   margin-top: 2px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 11px;
 }
@@ -284,7 +278,7 @@ span.navItem .navIcon > svg {
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.of { color: var(--g500); }
+.of { color: var(--nutra-support); }
 
 /* Home's bar: the fill slides in its clip, the knob rides its end */
 .bar {
@@ -360,7 +354,11 @@ span.navItem .navIcon > svg {
   font-size: 15px;
 }
 .screen.screen .searchInput:focus-visible { outline: none; }
-.searchInput::placeholder { color: var(--g700); }
+.searchInput::placeholder,
+.field::placeholder {
+  color: var(--nutra-support);
+  opacity: 1;
+}
 .searchInput::-webkit-search-cancel-button { appearance: none; }
 .iconBtn {
   --r: 16px;
@@ -578,7 +576,7 @@ span.navItem .navIcon > svg {
 }
 .budget {
   margin-top: 2px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 12px;
 }
@@ -589,7 +587,7 @@ span.navItem .navIcon > svg {
   height: 26px;
   margin-top: 34px;
   padding: 0 8px 0 12px;
-  border: 1px solid var(--g700);
+  border: 1px solid var(--nutra-support);
   border-radius: 13px;
   font-size: 12px;
 }
@@ -682,7 +680,7 @@ span.navItem .navIcon > svg {
   line-height: 1.1;
 }
 .ringSmall {
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 11px;
 }
 .cat {
@@ -764,7 +762,7 @@ span.navItem .navIcon > svg {
   height: 40px;
   border-radius: 50%;
   background: var(--field);
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 15px;
   font-weight: 700;
 }
@@ -779,13 +777,13 @@ span.navItem .navIcon > svg {
 .txValue[data-income="true"] { color: var(--g); }
 .txWhat {
   margin-top: 2px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 11px;
 }
 .txDate {
   margin-top: 3px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 10px;
 }
 
@@ -938,10 +936,13 @@ span.navItem .navIcon > svg {
   color: var(--o);
   font-size: 15px;
   font-weight: 500;
-  transition: opacity var(--t-1) var(--ease-arrive);
+  transition: color var(--t-1) var(--ease-arrive), background-color var(--t-1) var(--ease-arrive);
 }
-.btn:disabled { opacity: 0.45; }
-.btn:not(:disabled):active { opacity: 0.8; }
+.btn:disabled {
+  background: var(--g50);
+  color: var(--nutra-support);
+}
+.btn:enabled:active { background: var(--g100); }
 .btnFoot { margin-top: auto; }
 .centre > .btnFoot { margin-top: auto; }
 .field {
@@ -954,7 +955,6 @@ span.navItem .navIcon > svg {
   background: transparent;
   font-size: 14px;
 }
-.field::placeholder { color: var(--g700); }
 .fieldWide { width: 100%; }
 .money {
   display: flex;
@@ -963,7 +963,7 @@ span.navItem .navIcon > svg {
   padding-left: 16px;
   border: 1px solid var(--stroke);
   border-radius: 21px;
-  transition: opacity var(--t-1) var(--ease-arrive);
+  transition: color var(--t-1) var(--ease-arrive);
 }
 .money:has(input:focus-visible) {
   outline: 1px solid #f4f4f2;
@@ -980,7 +980,17 @@ span.navItem .navIcon > svg {
   margin-right: 6px;
   font-size: 15px;
 }
-.money[data-off="true"] { opacity: 0.4; }
+/* An unavailable choice keeps its value and hint legible. Avoid
+   fading a group twice when it contains a disabled unit selector. */
+.money[data-off="true"],
+.dateField:disabled,
+.dateField:disabled > svg,
+.select:has(select:disabled),
+.field:disabled::placeholder { color: var(--g500); }
+.screen :is(input, select):disabled {
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
 
 /* ── Save sheet ── */
 .scard {
@@ -1037,7 +1047,7 @@ span.navItem .navIcon > svg {
   max-width: 260px;
   text-wrap: balance;
   margin-top: 10px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 13px;
   line-height: 1.45;
@@ -1103,9 +1113,9 @@ span.navItem .navIcon > svg {
 .stepMark[data-state="todo"] > [data-k="todo"],
 .stepMark[data-state="now"] > [data-k="now"],
 .stepMark[data-state="done"] > [data-k="done"] { opacity: 1; }
-.step[data-state="todo"] .stepLabel { color: var(--g700); }
+.step[data-state="todo"] .stepLabel { color: var(--nutra-support); }
 .stepValue {
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 13px;
 }
 .steps > .stages { flex: 1; }
@@ -1184,7 +1194,7 @@ span.navItem .navIcon > svg {
   --r: 18px;
   position: relative;
   border-radius: 18px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 14px;
   font-weight: 500;
 }
@@ -1198,13 +1208,12 @@ span.navItem .navIcon > svg {
   padding: 0 14px 0 16px;
   border: 1px solid var(--stroke);
   border-radius: 21px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-size: 14px;
-  transition: opacity var(--t-1) var(--ease-arrive);
+  transition: color var(--t-1) var(--ease-arrive);
 }
 .dateField[data-filled="true"] { color: #fff; }
 .dateField > svg { color: #fff; }
-.dateField:disabled { opacity: 0.4; }
 .swap {
   align-self: center;
   color: var(--g500);
@@ -1214,7 +1223,6 @@ span.navItem .navIcon > svg {
   display: flex;
   align-items: center;
 }
-.select:has(select:disabled) { opacity: 0.4; }
 .selectEl {
   --r: 21px;
   width: 100%;
@@ -1243,7 +1251,6 @@ span.navItem .navIcon > svg {
   border: 0;
 }
 .unit .selectIcon { right: 12px; }
-.money[data-off="true"] .select:has(select:disabled) { opacity: 1; }
 
 /* The calendar (042), over the sheet */
 .calWrap {
@@ -1304,13 +1311,13 @@ span.navItem .navIcon > svg {
 }
 .calDow {
   height: 22px;
-  color: var(--g500);
+  color: var(--nutra-support);
   font-size: 11px;
   line-height: 22px;
 }
 .calLead {
   height: 32px;
-  color: #5c5c5e;
+  color: var(--nutra-support);
   font-size: 13px;
   line-height: 32px;
 }
@@ -1365,7 +1372,7 @@ span.navItem .navIcon > svg {
 }
 .introText {
   margin-top: 10px;
-  color: var(--g700);
+  color: var(--nutra-support);
   font-family: var(--body);
   font-size: 13px;
   line-height: 1.5;
@@ -1536,7 +1543,7 @@ span.navItem .navIcon > svg {
 /* ── Filter ── */
 .filter { padding-bottom: 6px; }
 .filterTitle {
-  color: var(--g500);
+  color: var(--nutra-support);
   font-size: 14px;
   font-weight: 500;
   text-align: center;
@@ -1622,6 +1629,62 @@ span.navItem .navIcon > svg {
     transform: translateY(8px);
   }
 }
+@media (max-width: 479px) {
+  /* Narrow the screen with its frame before shrinking the app's text. */
+  .device[data-in] {
+    width: calc(100% / var(--phone-scale));
+    transform: scale(var(--phone-scale));
+
+    /* Only the panels and carousels scroll. Focus cannot move the frame. */
+    .screen {
+      width: 100%;
+      overflow: clip;
+    }
+    .panel { padding-inline: 12px; }
+    .strip {
+      margin-inline: -12px;
+      padding-inline: 12px;
+      scroll-padding-inline: 12px;
+    }
+    .dcard { max-width: 100%; }
+    .cats,
+    .cat { column-gap: 8px; }
+    .cat { padding-inline: 0; }
+    .calWrap { grid-template-columns: minmax(0, 1fr); }
+    .cal { max-width: calc(100% - 20px); }
+    /* One tick every other month keeps the nine bars evenly spaced. */
+    .chart { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    .col:nth-of-type(even) .month { visibility: hidden; }
+    .items {
+      grid-template-columns: repeat(3, minmax(0, 84px));
+      column-gap: 8px;
+    }
+    .item > img { max-width: 100%; }
+    .wearTab { padding-inline: 4px; }
+    .hcardName .name {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    :is(.heroText, .navLabel, .due, .gdue, .sdue, .ringSmall, .lineLabel, .month, .txWhat, .txDate, .calDow) {
+      font-size: 14px;
+    }
+    :is(.budget, .cat) { font-size: 13px; }
+    .screen :is(.searchInput, .field, .selectEl) { font-size: 16px; }
+  }
+}
+
+@media (max-width: 389px) {
+  .device[data-in] {
+    .dcard:has(.cats) { height: auto; }
+    .cats {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      row-gap: 8px;
+    }
+    .cats > :last-child { width: 100%; }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .pill[data-pulse="a"] { animation: pulseA 960ms var(--ease-arrive) 300ms; }
   .pill[data-pulse="b"] { animation: pulseB 960ms var(--ease-arrive) 300ms; }

@@ -11,15 +11,14 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: var(--aspen-space-4);
 }
 
-/* The slide count (data, not an index): mono figures at 15px, no tracking */
+/* Align the slide numbers with tabular digits. */
 .count {
   flex: none;
-  color: var(--color-soft);
-  font-family: var(--font-mono);
-  font-size: 15px;
+  color: var(--color-mute);
+  font-size: var(--type-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -44,18 +43,20 @@
   height: 24px;
   align-items: center;
   cursor: pointer;
-  transition: flex-basis 420ms var(--ease-arrive);
+  transition: flex-basis var(--motion-switch);
 }
 .tick::before {
   content: "";
   height: 1px;
-  background: #1c1c1c;
-  transition: background-color 220ms ease, height 220ms ease;
+  background: var(--color-soft);
+  transition: background-color var(--motion-feedback), height var(--motion-feedback);
 }
-.tick:hover::before { background: #8c8c8c; }
+@media (hover: hover) {
+  .tick:hover::before { background: var(--color-mute); }
+}
+.tick:focus-visible::before { background: var(--color-mute); }
 .tick[data-on="true"] { flex-basis: 34px; flex-shrink: 0; }
 .tick[data-on="true"]::before { height: 2px; background: var(--color-ink); }
-.tick:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
 
 .arrows {
   display: flex;
@@ -67,22 +68,20 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-pill);
   background: var(--color-cream);
   color: var(--color-ink);
-  transition: background-color 160ms var(--ease-arrive), color 160ms var(--ease-arrive);
 }
-/* No edge to brighten and no lighter grey: the button turns white */
-.arrow:hover {
-  background: #f3f3f3;
-  color: #0f0f0f;
+@media (prefers-reduced-motion: no-preference) {
+  .arrow[data-dir="prev"] { --direction: translateX(-2px); }
+  .arrow[data-dir="next"] { --direction: translateX(2px); }
+  .arrow[data-dir="open"] { --direction: translate(2px, -2px); }
+  .arrow svg { transition: transform var(--motion-switch); }
+  .arrow:focus-visible svg { transform: var(--direction); }
+  @media (hover: hover) {
+    .arrow:hover svg { transform: var(--direction); }
+  }
 }
-.arrow:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
-.arrow svg { transition: transform 300ms var(--ease-arrive); }
-.arrow[data-dir="prev"]:hover svg { transform: translateX(-2px); }
-.arrow[data-dir="next"]:hover svg { transform: translateX(2px); }
-.arrow[data-dir="open"]:hover svg { transform: translate(1.5px, -1.5px); }
 
 /* ── The frame ── */
 /* Its height is the slide's: the full width over the slide's ratio, held
@@ -96,10 +95,9 @@
   aspect-ratio: var(--ratio);
   max-height: 80vh;
   height: min(calc(100cqw / var(--ratio)), 80svh);
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--color-cream);
-  transition: height 560ms var(--ease-arrive);
+  transition: height var(--motion-reveal);
 }
 /* No hairline round it: the cream plane itself holds a dark slide and the
    sheet around a tall one together as one area on the page. */
@@ -133,7 +131,5 @@
 @media (prefers-reduced-motion: reduce) {
   .stage,
   .tick,
-  .tick::before,
-  .arrow,
-  .arrow svg { transition: none; }
+  .tick::before { transition: none; }
 }

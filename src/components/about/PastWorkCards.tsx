@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { Shuffle } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import styles from "./PastWorkCards.module.css";
 
 type PastWorkItem = { client: string; role: string; period: string };
@@ -218,8 +218,8 @@ function Canvas({ alternate }: StudyProps) {
   return (
     <>
       <g transform="rotate(-6 168 121)">
-        <rect x="104" y="38" width="160" height="150" rx="3" className={cx(styles.planeDeep, styles.layerBack)} />
-        <rect x="96" y="44" width="160" height="150" rx="3" className={cx(styles.plane, styles.layerMid)} />
+        <rect x="104" y="38" width="160" height="150" rx="3" className={styles.planeDeep} />
+        <rect x="96" y="44" width="160" height="150" rx="3" className={styles.plane} />
         <rect x="88" y="50" width="160" height="150" rx="3" className={styles.planeLight} />
         <path d="M100 186h40M100 192h24" className={styles.line} />
       </g>
@@ -238,6 +238,16 @@ function Canvas({ alternate }: StudyProps) {
         <circle key={y} cx="56" cy={y + 90} r="5" className={index === 2 ? styles.solid : styles.planeLight} />
       ))}
     </>
+  );
+}
+
+export function ColdCaseStudy() {
+  return (
+    <div className={styles.root}>
+      <svg className={styles.drawing} viewBox="0 0 360 203" fill="none" aria-hidden="true">
+        <ColdCase alternate={false} />
+      </svg>
+    </div>
   );
 }
 
@@ -271,14 +281,14 @@ export function PastWorkCards({ cn, items }: { cn: boolean; items: ReadonlyArray
   return (
     <div className={styles.root}>
       <div className={styles.toolbar}>
-        <p className={styles.context}>{cn ? "经历是真实的，图形是独立的视觉练习。" : "Real experience. Independent visual studies."}</p>
+        <p className={styles.context}>{cn ? "我为每段经历画了一幅插图。" : "My illustrations of six past projects."}</p>
         <button
           type="button"
-          className={styles.remix}
+          className={`text-action ${styles.remix}`}
           onClick={() => setAlternate((value) => !value)}
           aria-label={cn ? "换个构图：切换六张独立视觉练习" : "Remix the six independent visual studies"}
         >
-          <Shuffle size={16} strokeWidth={1.5} aria-hidden="true" />
+          <Icon name="shuffle" />
           <span>{cn ? "换个构图" : "Remix"}</span>
         </button>
         <span className={styles.srOnly} aria-live="polite" aria-atomic="true">
@@ -290,18 +300,15 @@ export function PastWorkCards({ cn, items }: { cn: boolean; items: ReadonlyArray
           const Study = studyFor(item.client, index);
           return (
             <article key={`${item.client}-${item.period}`} className={styles.card}>
-              {/* The line above the grid says these are independent studies,
-                  once, at reading size; the cards no longer repeat it in
-                  small type. */}
               <div className={styles.stage}>
                 <svg key={String(alternate)} className={styles.drawing} viewBox="0 0 360 240" fill="none" aria-hidden="true" focusable="false">
                   <Study alternate={alternate} />
                 </svg>
               </div>
               <div className={styles.caption}>
-                <p className={styles.period}>{item.period}</p>
                 <h3 className={styles.client}>{item.client}</h3>
                 <p className={styles.role}>{item.role}</p>
+                <p className={styles.period}>{item.period}</p>
               </div>
             </article>
           );

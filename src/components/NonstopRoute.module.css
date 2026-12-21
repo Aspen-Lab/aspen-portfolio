@@ -30,22 +30,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
 }
 @media (min-width: 1024px) {
   .sheet.sheet { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
 
-.doc {
-  padding: 24px 20px 28px;
-}
-@media (min-width: 640px) {
-  .doc { padding: 40px 32px; }
-}
-@media (min-width: 1024px) {
-  .doc { padding: 40px; }
-}
+.doc { padding: var(--space-card); }
 
 /* ── The owner lane ── one row: the owner, then one grey block holding
    the five steps, one pair of hands from end to end. Each column is as
@@ -71,13 +62,13 @@
 /* Beside the preview, the run goes on through the sheet's margin and
    ends where the slab begins: the PR arrives where its preview begins */
 @media (min-width: 1024px) {
-  .lane { margin-right: -40px; }
+  .lane { margin-right: calc(-1 * var(--space-card)); }
 }
 /* Grey mass, not a light plane: the accent tab stays the one focus */
 .bar {
   grid-row: 2;
   grid-column: 1 / -1;
-  background: var(--grey-2, #8c8c8c);
+  background: var(--color-selected);
   transform-origin: 0 50%;
 }
 /* The words on a layer of their own, above the block in every frame of
@@ -92,7 +83,7 @@
   align-self: center;
   padding: 0 12px;
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
 }
 /* Each step an ink stop on the one run */
@@ -102,17 +93,14 @@
   height: 6px;
   background: var(--color-ink);
 }
-/* With room, the steps are set at S4, the checklist's size (S4's exact
-   values: 22px/1.25, -0.01em): beside the preview, and when stacked,
-   whenever the lane is 560px wide. Below 1200px beside the preview, the
-   words alone mark the steps, as on phones. */
+/* Use the subhead scale when the route has room for its stops. */
 @media (min-width: 1024px) {
   .step {
     gap: 10px;
     padding: 0 16px;
-    font-size: 22px;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    font-size: var(--type-title);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-heading);
   }
   .stop { width: 8px; height: 8px; }
 }
@@ -129,9 +117,9 @@
     .step {
       gap: 10px;
       padding: 0 16px;
-      font-size: 22px;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      font-size: var(--type-title);
+      line-height: 1.2;
+      letter-spacing: var(--tracking-heading);
     }
     .stop { width: 8px; height: 8px; }
   }
@@ -139,7 +127,7 @@
 
 /* ── What the PR carries ── a checklist, and the preview's legend */
 .list {
-  margin-top: 36px;
+  margin-top: var(--space-block);
 }
 .label { margin: 0; }
 
@@ -181,34 +169,22 @@
   content: "";
   position: absolute;
   inset: -1px -12px;
-  border: 1px solid #f3f3f3;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border: 1px solid var(--color-focus);
+  border-radius: var(--aspen-radius-pill);
   pointer-events: none;
 }
 
-/* An arrow toward the preview on every line, grey at rest: right when
-   the preview is beside the list, down when it is below. The line being
-   shown turns its arrow ink (an ink copy fades in over the grey) and
-   slides it to the preview. */
+/* Point toward the preview beside the list, or below on small screens. */
 .arrow {
-  position: relative;
   flex: none;
-  color: var(--grey-2, #8c8c8c);
-  font-size: 15px;
+  color: var(--grey-2);
   transform: translateX(-3px);
-  transition: transform var(--t-2, 360ms) var(--ease-arrive);
+  transition: transform var(--motion-switch), color var(--motion-feedback);
 }
-.arrow::after {
-  content: "→";
-  position: absolute;
-  inset: 0;
+.item[data-on="true"] .arrow {
   color: var(--color-ink);
-  opacity: 0;
-  transition: opacity var(--t-1, 160ms) var(--ease-arrive);
+  transform: translateX(3px);
 }
-.item[data-on="true"] .arrow { transform: translateX(3px); }
-.item[data-on="true"] .arrow::after { opacity: 1; }
 /* Turned down, it slides the same 6px about the line's centre */
 @media (max-width: 1023px) {
   .arrow { transform: rotate(90deg) translateX(-3px); }
@@ -220,9 +196,8 @@
 .check {
   position: relative;
   flex: none;
-  width: 16px;
-  height: 16px;
-  background: var(--grey-3, #8c8c8c);
+  color: var(--on-fill);
+  background: var(--grey-3);
 }
 .check::before {
   content: "";
@@ -230,17 +205,7 @@
   inset: 0;
   background: var(--color-ink);
 }
-.check svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-.check path {
-  fill: none;
-  stroke: var(--on-fill, #0f0f0f);
-  stroke-width: 2;
-  stroke-linecap: square;
-}
+.check svg { position: relative; display: block; }
 
 /* ── The slab: a dark stage with a fine dot grid, the preview set on it.
    It meets the sheet edge to edge: the change of tone is the seam. The
@@ -250,22 +215,20 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: 64px 20px 72px;
-  background-color: var(--slab, #0f0f0f);
+  padding: var(--space-section) var(--space-card);
+  background-color: var(--slab);
   /* the dots in the surface tone: a quiet field on the ground tone */
-  background-image: radial-gradient(circle at center, #1c1c1c 0.75px, transparent 1.25px);
+  background-image: radial-gradient(circle at center, var(--color-line) 0.75px, transparent 1.25px);
   background-size: 12px 12px;
   background-repeat: space;
-}
-@media (min-width: 640px) {
-  .stage { padding: 72px 32px 80px; }
 }
 /* Beside the PR, the preview hangs from the run's centre line: its tab
    (24px tall) is centred on the block the run arrives in */
 @media (min-width: 1024px) {
   .stage {
     align-items: start;
-    padding: calc(40px + var(--post) + var(--block) / 2 - 12px) 40px 64px;
+    padding-top: calc(var(--space-card) + var(--post) + var(--block) / 2 - 12px);
+    padding-bottom: var(--space-card);
   }
   .device { margin-top: 24px; }
 }
@@ -305,8 +268,7 @@
   align-items: center;
   height: 24px;
   padding: 0 8px;
-  border-radius: var(--r-tag) var(--r-tag) 0 0;
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small) var(--aspen-radius-small) 0 0;
   background: var(--accent);
   color: var(--on-fill, #0f0f0f);
   white-space: nowrap;
@@ -483,10 +445,8 @@
 .nonstop {
   color: var(--color-mute);
 }
-/* A phone's width: Nonstop over a full-width button. The phone copy
-   (200px of content at most) always is one; the wide card keeps Nonstop
-   beside its button down to a 360px screen (224px), so narrowing the
-   plane always shows the card reflow. */
+/* Fit Nonstop above a full-width button on narrow cards, including
+   the phone preview (at most 208px inside the gutters). */
 @container (max-width: 209px) {
   .foot {
     flex-direction: column;
@@ -564,7 +524,13 @@
 .trip[data-part]::before { border-radius: 13px; }
 /* The search's plane takes in its hung quote */
 .device:not([data-booked="true"]) .title[data-hang]::before { left: calc(-5px - 0.36em); }
-.button[data-part]::before { border-radius: 999px; }
+/* Pressing the pill creates a stacking context. Keep the parts highlight
+   outside its white fill so it never covers the dark button label. */
+.button[data-part]::before {
+  background: transparent;
+  border: 5px solid var(--raised);
+  border-radius: 999px;
+}
 .root[data-show="parts"] [data-part]::before {
   opacity: 1;
   transition: opacity var(--t-2, 360ms) var(--ease-arrive);
@@ -705,20 +671,37 @@
   .item[data-on="true"] .arrow { transform: rotate(90deg); }
 }
 
-/* Phones: the owner over the run, so the run has the full width. The
-   steps cannot take S4 there, so the checklist steps down to S6 with
-   them (15px/1.5): what the PR carries never outranks the route. */
+/* On phones give the route the full width and use body text in the checklist. */
 @media (max-width: 639px) {
   .lane { grid-template-columns: minmax(0, 1fr); }
   .owner { padding: 0 0 8px; }
-  .step { padding: 0 6px; }
+  .owner,
+  .label,
+  .step { font-size: var(--type-body); }
+  .step { padding: 0; justify-content: center; }
   /* No room for the stops: the words alone mark the steps */
   .stop { display: none; }
+
+  .app { padding-inline: 20px; }
+  .app[data-v="narrow"] { padding-inline: 16px; }
+  .trip { gap: 8px; padding-inline: 12px; }
+  .brand,
+  .iata,
+  .nonstop,
+  .button { font-size: var(--type-body); }
+  .button { min-height: 44px; align-items: center; }
+  /* Keep the 5px component highlight inside the labels' own boxes. */
+  .brand,
+  .nonstop { margin: -5px; padding: 5px; }
+  .brand[data-part]::before,
+  .nonstop[data-part]::before { inset: 0; }
+
   .item {
     gap: 12px;
     padding: 10px 3px 10px 0;
-    font-size: 15px;
+    font-size: var(--type-body);
+    font-weight: 400;
     line-height: 1.5;
-    letter-spacing: 0;
+    letter-spacing: var(--tracking-copy);
   }
 }

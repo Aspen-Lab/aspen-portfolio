@@ -1,9 +1,11 @@
 "use client";
 
+import { revealTransition, switchTransition } from "@/lib/motion";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useLocale } from "next-intl";
+import { Icon } from "@/components/Icon";
 import styles from "./Carousel.module.css";
 
 /* A run of slides in one frame. The frame takes the proportions of the
@@ -27,19 +29,12 @@ type Props = {
 };
 
 const SIZES = "(max-width: 1280px) 100vw, 1024px";
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 const ratioOf = (aspect: Aspect) => {
   const [w, h = 1] = String(aspect).split("/").map(Number);
   const r = w / h;
   return Number.isFinite(r) && r > 0 ? r : 1.6;
 };
-
-const Glyph = ({ d }: { d: string }) => (
-  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden>
-    <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 export function Carousel({ images, alt, aspect = "16/10" }: Props) {
   const cn = useLocale() === "cn";
@@ -105,12 +100,12 @@ export function Carousel({ images, alt, aspect = "16/10" }: Props) {
     center: {
       x: 0,
       opacity: 1,
-      transition: { duration: reduce ? 0 : 0.55, ease: EASE },
+      transition: reduce ? { duration: 0 } : revealTransition,
     },
     exit: (dir: number) => ({
       x: reduce ? 0 : `${dir * -4}%`,
       opacity: 0,
-      transition: { duration: reduce ? 0 : 0.3, ease: "easeOut" as const },
+      transition: reduce ? { duration: 0 } : switchTransition,
     }),
   };
 
@@ -160,18 +155,18 @@ export function Carousel({ images, alt, aspect = "16/10" }: Props) {
               href={src}
               target="_blank"
               rel="noreferrer"
-              className={styles.arrow}
+              className={`action-icon ${styles.arrow}`}
               data-dir="open"
               aria-label={t.open}
               title={t.open}
             >
-              <Glyph d="M5 3h6v6M11 3L3.5 10.5" />
+              <Icon name="arrow-up-right" size="control" />
             </a>
-            <button type="button" className={styles.arrow} data-dir="prev" aria-label={t.prev} onClick={() => go(-1)}>
-              <Glyph d="M9 2L4 7l5 5" />
+            <button type="button" className={`action-icon ${styles.arrow}`} data-dir="prev" aria-label={t.prev} onClick={() => go(-1)}>
+              <Icon name="chevron-left" size="control" />
             </button>
-            <button type="button" className={styles.arrow} data-dir="next" aria-label={t.next} onClick={() => go(1)}>
-              <Glyph d="M5 2l5 5-5 5" />
+            <button type="button" className={`action-icon ${styles.arrow}`} data-dir="next" aria-label={t.next} onClick={() => go(1)}>
+              <Icon name="chevron-right" size="control" />
             </button>
           </div>
         </div>

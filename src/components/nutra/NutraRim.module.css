@@ -16,10 +16,7 @@
 /* The sheet is the container the colour rows ask where they belong */
 .sheet.sheet {
   container: rimsheet / inline-size;
-  padding: 24px 20px;
-}
-@media (min-width: 640px) {
-  .sheet.sheet { padding: 40px; }
+  padding: var(--space-card);
 }
 .title { margin: 0; }
 .word { white-space: nowrap; }
@@ -60,17 +57,17 @@
   place-items: center;
   height: 88px;
   overflow: hidden;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #0a0e11;
-  transition: background-color var(--t-1) var(--ease-arrive);
+  transition: background-color var(--motion-feedback);
 }
 @media (hover: hover) {
-  .thumb[data-on="false"]:hover .thumbFrame { background: #141618; }
+  .thumb[data-on="false"]:hover .thumbFrame { background: var(--color-surface-hover); }
 }
-.thumb[data-on="true"] .thumbFrame { background: var(--raised); }
-.thumbLabel { color: #8c8c8c; }
-.thumb[data-on="true"] .thumbLabel { color: #f3f3f3; }
+.thumb[data-on="true"] .thumbFrame { background: var(--color-selected); }
+.thumb[data-on="false"]:focus-visible .thumbFrame { background: var(--color-surface-hover); }
+.thumbLabel { color: var(--color-mute); }
+.thumb[data-on="true"] .thumbLabel { color: var(--color-ink); }
 
 .mini {
   --s: 0.2857;
@@ -105,8 +102,8 @@
   gap: 12px;
   margin: 0;
 }
-.stageLabel > :first-child { color: #f3f3f3; }
-.count { color: #8c8c8c; }
+.stageLabel > :first-child { color: var(--color-ink); }
+.count { color: var(--color-mute); }
 .nav {
   display: flex;
   gap: 8px;
@@ -119,19 +116,10 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
-  background: var(--raised);
-  color: #f3f3f3;
+  border-radius: var(--aspen-radius-pill);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--t-1) var(--ease-arrive);
 }
-.navBtn svg { width: 16px; height: 16px; }
-@media (hover: hover) {
-  .navBtn:hover { background: #f3f3f3; color: #0f0f0f; }
-}
-.navBtn:active svg { transform: scale(0.9); }
 
 /* ── Stage: the app's screen, the version large; all mounted. A plane
    in the app's own ground, a step below the sheet ── */
@@ -140,8 +128,7 @@
   position: relative;
   margin-top: 12px;
   padding: 36px 10px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: #0a0e11;
 }
 @media (min-width: 640px) {
@@ -229,20 +216,19 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #f3f3f3;
+  color: var(--color-ink);
   border-radius: 2px;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
 .legendItem:focus { outline: none; }
 .legendItem:focus-visible {
-  outline: 1px solid #f3f3f3;
+  outline: 1px solid var(--color-focus);
   outline-offset: 3px;
 }
 
 /* A pin: a numbered square, a filled plane with no edge; ink fills it
-   when its label (or the pin) is pointed at or focused. Its digit is
-   15px, as is its legend's (an annotation, not the product's type) */
+   when its label or the pin is pointed at or focused. */
 .pin,
 .legendNum {
   position: relative;
@@ -251,10 +237,9 @@
   width: 20px;
   height: 20px;
   border-radius: 2px;
-  background: #1c1c1c;
-  color: #8c8c8c;
-  font-family: var(--font-mono);
-  font-size: 15px;
+  background: var(--color-well);
+  color: var(--color-mute);
+  font-size: var(--type-detail);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0;
@@ -280,8 +265,8 @@
   display: grid;
   place-items: center;
   border-radius: 2px;
-  background: #f3f3f3;
-  color: #0f0f0f;
+  background: var(--color-ink);
+  color: var(--on-fill);
   opacity: 0;
   transition: opacity var(--t-1) var(--ease-arrive);
 }
@@ -322,8 +307,7 @@
   gap: 16px;
   min-width: 0;
   padding: 8px 28px 8px 8px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #141418;
 }
 /* On the sheet the rejected row steps down into the slab */
@@ -347,8 +331,7 @@
   place-items: center;
   width: 76px;
   height: 76px;
-  border-radius: calc(var(--r-raised) - 8px);
-  corner-shape: squircle;
+  border-radius: calc(var(--aspen-radius-small) - 8px);
   background: #17191d;
 }
 .miniRim {
@@ -371,18 +354,14 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
-.verdict[data-ok="true"] { color: #f3f3f3; }
+.verdict[data-ok="true"] { color: var(--color-ink); }
 .glyph {
   flex: none;
-  width: 12px;
-  height: 12px;
-  color: #8c8c8c;
   transform: translateY(1px);
 }
-.glyph[data-ok="true"] { color: #f3f3f3; }
 
 /* ════ Product renders ════ every length in the card's em (--nr-u) */
 .card {
@@ -434,8 +413,8 @@
 
 /* Low-fi: the grey wireframe card */
 .lowfi {
-  background: #757576;
-  color: #111111;
+  background: #808081;
+  color: var(--nutra-on-brand);
 }
 .lfSave {
   left: calc(0.58 * var(--nr-u));
@@ -529,6 +508,7 @@
   padding: 0 calc(0.55 * var(--nr-u));
   border-radius: 1em;
   background: var(--nutra-orange, #ff901a);
+  color: var(--nutra-on-brand);
   font-size: 0.64em;
   font-weight: 500;
   line-height: calc(1.3 * var(--nr-u));
@@ -561,7 +541,7 @@
 .v1Goal,
 .v1From,
 .v1To {
-  color: rgb(255 255 255 / 50%);
+  color: var(--nutra-support);
   font-size: 0.6em;
 }
 .v1Goal {
@@ -634,6 +614,7 @@
   padding: 0 calc(0.5 * var(--nr-u));
   border: calc(0.07 * var(--nr-u)) solid #191311;
   background: #3cc65b;
+  color: var(--nutra-on-brand);
   font-size: 0.64em;
   font-weight: 500;
   line-height: calc(0.9 * var(--nr-u));
@@ -663,6 +644,7 @@
   font-size: 1.2em;
   font-weight: 500;
 }
+.sumTotal { color: var(--nutra-support); }
 .bigDue {
   margin-top: calc(0.32 * var(--nr-u));
   color: #3cc65b;
@@ -679,11 +661,10 @@
   border-radius: 50%;
   background: #3a3a3e;
 }
-.bigPlus[data-tone="orange"] { background: #ff901a; }
+.bigPlus[data-tone="orange"] { background: #ff901a; color: var(--nutra-on-brand); }
 .plusIcon {
   width: calc(1.25 * var(--nr-u));
   height: calc(1.25 * var(--nr-u));
-  color: #ffffff;
 }
 
 /* Final and the two rim colours: name on top, the rim, the amount */
@@ -734,4 +715,29 @@
   font-size: 0.82em;
   font-weight: 500;
   line-height: calc(1.82 * var(--nr-u));
+}
+
+@media (max-width: 479px) {
+  .stage { padding-inline: 4px; }
+  .stageHead { gap: 8px; }
+  .stageLabel { flex-wrap: wrap; gap: 4px 12px; }
+  .count,
+  .nav { flex: none; }
+  .count { white-space: nowrap; }
+  /* The early, narrower cards can use more of the available space. */
+  .slide { font-size: min(18px, calc(100cqw / var(--render-width))); }
+  :is(.lfNext, .lfNow, .lfGoal, .lfFrom, .lfTo, .v1Next, .v1Goal, .v1From, .v1To, .v2Goal, .v2Now) {
+    font-size: max(11px, 0.6em);
+  }
+  .bigDue,
+  .rcDue { font-size: max(11px, 0.65em); }
+  .rcChip { font-size: max(12px, 0.82em); }
+  .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .legendItem { gap: 8px; }
+  .legendItem > :last-child { white-space: normal; }
+  .opt { gap: 12px; padding-right: 20px; }
 }

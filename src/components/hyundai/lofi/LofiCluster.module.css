@@ -35,3 +35,65 @@
     transition: opacity 160ms linear;
   }
 }
+
+.readout, .info { display: none; }
+
+@media (max-width: 639px) {
+  .root {
+    aspect-ratio: auto;
+    border-radius: var(--aspen-radius-small);
+  }
+  /* The road occupies the first 880 units of the desktop canvas. */
+  .layer {
+    width: calc(1280 / 880 * 100%);
+    height: auto;
+    top: auto;
+    bottom: 0;
+  }
+  .details { display: none; }
+  .readout, .info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    color: #fff;
+    font-size: var(--type-detail);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout {
+    position: relative;
+    z-index: 1;
+    align-content: start;
+    flex-wrap: wrap;
+    width: 100%;
+    aspect-ratio: 880 / 428;
+    min-height: 144px;
+    padding: 10px;
+  }
+  .readout strong { font-size: var(--type-title); }
+  .readout b { padding: 1px 3px; border-radius: 3px; }
+  .assist {
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .reason { width: 100%; text-align: center; }
+  .info {
+    flex-wrap: wrap;
+    border-radius: var(--aspen-radius-small);
+    background: #111;
+    color: #e4e4e4;
+  }
+  .info strong {
+    display: block;
+    margin-top: 4px;
+    color: #fff;
+    font-size: var(--type-body);
+    font-weight: 500;
+  }
+  .power { display: flex; gap: 8px; align-items: center; }
+  .power i { width: 36px; height: 2px; background: #fff; }
+}

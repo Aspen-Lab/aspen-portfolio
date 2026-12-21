@@ -1,196 +1,117 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, Hash, Pause } from "lucide-react";
-import { Reveal } from "../Reveal";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Icon } from "@/components/Icon";
 import { AboutFacts } from "./AboutFacts";
 import { DitherPortrait } from "./DitherPortrait";
 import styles from "./AboutHero.module.css";
 
-type Box = { x: number; y: number; w: number; h: number; size: number; lead: number };
+const portrait = "/about/aspen-avatar.png";
 
-/** The About hero as a frame on a canvas. The headline is real type and the
-    inspect layer on top of it is measured from the browser: point at a line
-    and the selection moves there with that line's live size and type spec,
-    plus the redline to the frame's edge. The caret on line two and the
-    collaborator's cursor on line three say where the words go next.
-    Inspect hides the whole layer for a clean read. */
+function LocalTime({ cn }: { cn: boolean }) {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const formatter = new Intl.DateTimeFormat(cn ? "zh-CN" : "en-US", {
+      hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles",
+    });
+    const update = () => setTime(formatter.format(new Date()));
+    update();
+    const timer = setInterval(update, 15000);
+    return () => clearInterval(timer);
+  }, [cn]);
+  return (
+    <span title={cn ? "贝尔维尤当地时间" : "Local time in Bellevue"}>
+      <Icon name="clock" size="compact" />{time || "—"} PT
+    </span>
+  );
+}
+
+function PortraitCompare({ cn }: { cn: boolean }) {
+  const [split, setSplit] = useState(64);
+  return (
+    <div className={styles.compare} data-spec="portrait" style={{ "--split": split + "%" } as CSSProperties}>
+      <Image src={portrait} unoptimized loading="eager" alt={cn ? "Aspen 的黑白肖像" : "Aspen in black and white"} fill />
+      <DitherPortrait
+        src={portrait}
+        label={cn ? "Aspen 的点阵肖像" : "Dithered portrait of Aspen"}
+        className={styles.canvas}
+      />
+      <span className={styles.divider} aria-hidden />
+      <span className={styles.handle} aria-hidden><Icon name="move-horizontal" size="control" /></span>
+      <input
+        className={styles.range}
+        type="range"
+        min={0}
+        max={100}
+        value={split}
+        aria-label={cn ? "对比原始照片和点阵肖像" : "Compare the photo and dithered portrait"}
+        aria-valuetext={cn ? `原图 ${split}%，点阵 ${100 - split}%` : `${split}% photo, ${100 - split}% dither`}
+        onChange={event => setSplit(event.currentTarget.valueAsNumber)}
+      />
+    </div>
+  );
+}
+
+type Specs = { name: string; role: string; portrait: string };
+
 export function AboutHero({ cn }: { cn: boolean }) {
-  const [inspect, setInspect] = useState(true);
-  const [active, setActive] = useState(0);
-  const [hovering, setHovering] = useState(false);
-  const [boxes, setBoxes] = useState<Box[]>([]);
-  const [frameSize, setFrameSize] = useState<string | null>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const lines = useRef<(HTMLSpanElement | null)[]>([]);
-
-  const measure = useCallback(() => {
-    const host = frame.current;
-    if (!host) return;
-    const origin = host.getBoundingClientRect();
-    setFrameSize(`${Math.round(origin.width)} × ${Math.round(origin.height)}`);
-    setBoxes(
-      lines.current.flatMap((line) => {
-        if (!line) return [];
-        const rect = line.getBoundingClientRect();
-        const style = getComputedStyle(line);
-        return [{
-          x: rect.left - origin.left,
-          y: rect.top - origin.top,
-          w: rect.width,
-          h: rect.height,
-          size: Math.round(parseFloat(style.fontSize)),
-          lead: Math.round(parseFloat(style.lineHeight)),
-        }];
-      }),
-    );
-  }, []);
+  const [inspect, setInspect] = useState(false);
+  const [specs, setSpecs] = useState<Specs>({ name: "", role: "", portrait: "" });
+  const hero = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const host = frame.current;
-    if (!host) return;
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(host);
-    document.fonts?.ready.then(measure);
+    if (!inspect || !hero.current) return;
+    const observer = new ResizeObserver(entries => {
+      const next: Partial<Specs> = {};
+      for (const { target, contentRect } of entries) {
+        const key = target.getAttribute("data-spec") as keyof Specs;
+        const { fontSize, lineHeight } = getComputedStyle(target);
+        next[key] = key === "portrait"
+          ? `${Math.round(contentRect.width)} × ${Math.round(contentRect.height)} px`
+          : `${Math.round(parseFloat(fontSize))} / ${Math.round(parseFloat(lineHeight))} px`;
+      }
+      setSpecs(current => ({ ...current, ...next }));
+    });
+    hero.current.querySelectorAll("[data-spec]").forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [measure]);
-
-  const words = cn
-    ? ["设计有章法，", "代码能落地，", "好奇不设限。"]
-    : ["Design with intent.", "Build with care.", "Stay curious."];
-  const faces = cn
-    ? ["PingFang SC Light", "PingFang SC Light", "PingFang SC Light"]
-    : ["SF Pro Light", "SF Pro Light", "SF Pro Light Italic"];
-  const box = boxes[active];
-  const pad = 6;
-  const selection = box && { left: box.x - pad, top: box.y - 2, width: box.w + pad * 2, height: box.h + 4 };
+  }, [inspect]);
 
   return (
-    <div className={styles.hero}>
-      <Reveal>
-        <div className={styles.canvas} data-inspect={inspect ? "on" : "off"} data-active={active}>
-          <div className={styles.bar}>
-            <p className={styles.frameName}>
-              <Hash size={15} strokeWidth={1.75} aria-hidden />
-              Aspen W. <span className={styles.frameRole}><span>/</span> {cn ? "创始设计工程师" : "Founding Design Engineer"}</span>
-            </p>
-            <div className={styles.barEnd}>
-              {frameSize && <span className={`${styles.frameSize} ${styles.anno}`} aria-hidden>{frameSize}</span>}
-              <button type="button" className={styles.inspect} aria-pressed={inspect} onClick={() => setInspect((on) => !on)}>
-                <span className={styles.switch} aria-hidden><span /></span>
-                {cn ? "标注" : "Inspect"}
-              </button>
-            </div>
-          </div>
-
-          <div ref={frame} className={styles.frame} onPointerLeave={() => setHovering(false)}>
-            <h1 className={`type-display ${styles.headline}`}>
-              {words.map((text, index) => (
-                <span key={text} className={`${styles.line} ${index === 2 ? "italic font-normal" : ""}`}>
-                  <span
-                    ref={(node) => { lines.current[index] = node; }}
-                    className={styles.word}
-                    onPointerEnter={() => { setActive(index); setHovering(true); }}
-                  >
-                    {/[，。]$/.test(text) ? <>{text.slice(0, -1)}<span className={styles.punct}>{text.slice(-1)}</span></> : text}
-                    {index === 1 && (
-                      <>
-                        <span className={`${styles.caret} ${styles.anno}`} aria-hidden />
-                        <span className={`${styles.comment} ${styles.anno}`} aria-hidden>{cn ? "// 以 PR 交付" : "// ships as a PR"}</span>
-                      </>
-                    )}
-                    {index === 2 && (
-                      <span className={`${styles.cursor} ${styles.anno}`} aria-hidden>
-                        <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 1.5 14 7.2l-5.3 1.5L6.4 14z" /></svg>
-                        <span>Aspen</span>
-                      </span>
-                    )}
-                  </span>
-                </span>
-              ))}
-            </h1>
-
-            {box && (
-              <>
-                <div className={`${styles.under} ${styles.anno}`} aria-hidden>
-                  <div className={styles.selection} style={selection} />
-                </div>
-                <div className={`${styles.overlay} ${styles.anno}`} aria-hidden>
-                  <div className={styles.selection} style={selection}>
-                    <span className={styles.specTag}>H1 · {faces[active]} · {box.size}/{box.lead}</span>
-                    <span className={styles.sizeTag} data-place={active === 2 ? "below" : "right"}>{Math.round(box.w)} × {Math.round(box.h)}</span>
-                  </div>
-                  <div
-                    className={styles.measure}
-                    data-show={hovering ? "on" : "off"}
-                    style={{ top: box.y + box.h / 2, width: Math.max(0, box.x - pad) }}
-                  >
-                    <span className={styles.redTag}>{Math.round(box.x - pad)}</span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </Reveal>
-
-      <div className={styles.story}>
-        <Reveal delay={0.04}>
-          <figure className={styles.portrait}>
-            <DitherPortrait
-              src="/about/aspen-avatar.png"
-              label={cn ? "Aspen 的黑白像素肖像" : "Black-and-white pixel portrait of Aspen"}
-              className={styles.portraitCanvas}
-            />
-          </figure>
-        </Reveal>
-
-        <Reveal delay={0.1} className={styles.storyText}>
-          <div>
-            <p className={`type-display ${styles.lead}`}>
-              {cn ? "在 Axel，把设计写成前端 PR，也把工程反馈带回设计。" : "At Axel, I turn design into frontend PRs and bring engineering feedback back into design."}
-            </p>
-            <p className={styles.sub}>
-              {cn ? "从产品体验到品牌、广告和邮件，亲手构思、实现、测试。" : "From product to brand, campaigns, and email — I design, build, and test."}
-            </p>
-          </div>
-
-          <div>
-            <div className={styles.decision}>
-              <p className={styles.decisionHead}>{cn ? "决定记录" : "Decision log"}</p>
-              <ol className={styles.track} data-date="2025.12">
-                <li className={styles.stop}>
-                  <span className={styles.node} aria-hidden><Pause size={13} strokeWidth={2} /></span>
-                  <div>
-                    <p className={styles.stopTitle}>
-                      {cn ? "心理学 · Georgia Tech" : "Psychology · Georgia Tech"}
-                      <span className={styles.badge}>{cn ? "暂停" : "Paused"}</span>
-                    </p>
-                    <p className={styles.stopMeta}>{cn ? "学士 · 2023 入学" : "BS · started 2023"}</p>
-                  </div>
-                </li>
-                <li className={styles.stop}>
-                  <span className={`${styles.node} ${styles.nodeNow}`} aria-hidden><ArrowRight size={13} strokeWidth={2} /></span>
-                  <div>
-                    <p className={styles.stopTitle}>
-                      Axel · YC{"\u00A0"}W19
-                      <span className={`${styles.badge} ${styles.badgeNow}`}>{cn ? "至今" : "Now"}</span>
-                    </p>
-                    <p className={styles.stopMeta}>{cn ? "创始设计工程师 · 全职" : "Founding Design Engineer · full-time"}</p>
-                  </div>
-                </li>
-              </ol>
-            </div>
-            <a href="#about-capabilities" className={styles.explore}>
-              {cn ? "认识我的不同面" : "A few sides of me"}
-              <ArrowDown size={16} aria-hidden />
-            </a>
-          </div>
-        </Reveal>
+    <section ref={hero} className={styles.hero} data-inspect={inspect} aria-labelledby="about-title">
+      <div className={styles.identity}>
+        <h1 className="type-display type-editorial" lang="en" id="about-title" data-spec="name">Aspen W.</h1>
+        <p className={styles.role} data-spec="role">{cn ? "Axel 创始设计工程师" : "Founding Design Engineer at Axel"}</p>
+        <p className={styles.place}>
+          <span><Icon name="location" size="compact" />{cn ? "华盛顿州贝尔维尤" : "Bellevue, Washington"}</span>
+          <LocalTime cn={cn} />
+        </p>
       </div>
-
-      <Reveal delay={0.12} className={styles.factsRow}><AboutFacts cn={cn} /></Reveal>
-    </div>
+      <figure className={styles.portrait}>
+        <PortraitCompare cn={cn} />
+        <figcaption className={styles.caption}>
+          <span>{cn ? "拖动滑块对比原图" : "Drag to compare"}</span>
+          <button
+            className={`text-action ${styles.inspect}`}
+            type="button"
+            onClick={() => setInspect(value => !value)}
+            aria-expanded={inspect}
+            aria-controls="about-specs"
+          >
+            <Icon name={inspect ? "x" : "scan"} size="inline" />
+            {inspect ? (cn ? "隐藏标注" : "Hide specs") : (cn ? "查看尺寸" : "Inspect layout")}
+          </button>
+        </figcaption>
+        <div id="about-specs" className={styles.specs} hidden={!inspect}>
+          <p>{cn ? "字号 / 行高" : "Type size / line height"}</p>
+          <dl>
+            <dt>{cn ? "姓名" : "Name"}</dt><dd>{specs.name}</dd>
+            <dt>{cn ? "职位" : "Role"}</dt><dd>{specs.role}</dd>
+            <dt>{cn ? "肖像尺寸" : "Portrait size"}</dt><dd>{specs.portrait}</dd>
+          </dl>
+        </div>
+      </figure>
+      <AboutFacts cn={cn} />
+    </section>
   );
 }

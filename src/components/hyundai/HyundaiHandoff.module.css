@@ -1,8 +1,8 @@
 /* The original cluster on a plane, the switch and the four exits on a
    slab: one split card on the global sheet stack (.paper-stack). Planes,
    not frames: no edge round the card, none between its halves, no rule
-   between the rows; the two halves are told apart by their tone. G2
-   corners on the card's outside. Each change is marked by a raised
+   between the rows; the two halves are told apart by their tone.
+   Each change is marked by a raised
    'Changes' tag and a square pin beside it, never by an outline over the
    render: the strip's pin is the accent (the figure's one focus mark),
    the lanes' ink. Inside the screen the product's own colours
@@ -17,8 +17,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "kick" "seg" "stage" "list";
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab, #0f0f0f);
 }
 /* Below the split the slab's parts take their own rows round the stage */
@@ -36,7 +35,7 @@
 }
 
 /* The screen and its notes share one box: the notes are placed in % of
-   the design canvas, or of the phone window (x 374–1374) below 640px */
+   the design canvas, or of the phone window (x 536–1396) below 640px */
 .screen {
   --x0: 0;
   --w: 1904;
@@ -44,8 +43,8 @@
 }
 @media (max-width: 639px) {
   .screen {
-    --x0: 374;
-    --w: 1000;
+    --x0: 536;
+    --w: 860;
   }
 }
 
@@ -89,6 +88,13 @@
   flex-direction: row-reverse;
   translate: 0 -50%;
 }
+@media (max-width: 639px) {
+  .stage { padding: var(--space-card) 8px; }
+  .lanes .note { right: 100%; gap: 4px; }
+  .root .rows { grid-template-columns: 1fr 1fr 12px; }
+  .row { font-size: var(--type-body); }
+}
+
 /* from 640px the screen has room to the lines' right, clear of the car */
 @media (min-width: 640px) {
   .lanes .note {
@@ -111,7 +117,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 24px 16px 0;
+  padding: var(--space-card) var(--space-card) 0;
 }
 .kickerMark {
   flex: none;
@@ -123,15 +129,15 @@
 .root .seg {
   grid-area: seg;
   display: grid;
-  width: calc(100% - 32px);
-  margin: 16px 16px 0;
+  width: calc(100% - 2 * var(--space-card));
+  margin: 16px var(--space-card) 0;
 }
 /* three options in a narrow slab: a little less air either side */
 .root .seg button { padding-inline: 8px; }
 
 .list {
   grid-area: list;
-  padding: 24px 16px 20px;
+  padding: var(--space-card);
 }
 .head { margin: 0 0 12px; }
 /* One grid for the four rows (each row a subgrid of it), so the cues
@@ -162,9 +168,9 @@
   color: inherit;
   text-align: left;
 }
-.cause { color: #f3f3f3; }
+.cause { color: var(--color-ink); }
 .cue {
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: balance;
 }
 
@@ -184,31 +190,32 @@
   inset: 0;
   background: #f3f3f3;
   opacity: 0;
-  transition: opacity var(--t-1) var(--ease-arrive);
+  transition: opacity var(--motion-feedback);
 }
 @media (hover: hover) {
-  .toggle:hover .check::after { opacity: var(--dim, 0.45); }
+  .toggle:hover .check::after { opacity: 0.45; }
 }
-.toggle:focus-visible .check::after { opacity: var(--dim, 0.45); }
+.toggle:focus-visible .check::after { opacity: 0.45; }
 .toggle[aria-pressed="true"] .check::after { opacity: 1; }
-.toggle:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: no-preference) {
+  .toggle { transition: transform var(--motion-feedback); }
+  .toggle:active { transform: translateY(2px); }
+}
 
 .word { white-space: nowrap; }
 .root :lang(zh) { line-break: strict; }
 
 @media (min-width: 640px) {
-  .kicker { padding: 32px 32px 0; }
   .root .seg {
     width: auto;
     justify-self: start;
-    margin: 20px 32px 0;
+    margin: 20px var(--space-card) 0;
   }
   .root .seg button { padding-inline: 16px; }
   .stage {
     margin-top: 24px;
     padding: 40px 32px;
   }
-  .list { padding: 28px 32px 32px; }
   .rows {
     grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 12px;
     column-gap: 16px;
@@ -231,7 +238,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 32px;
+    padding: var(--space-card);
   }
   .kicker { padding: 0; }
   .root .seg {
@@ -283,5 +290,4 @@
 @media (prefers-reduced-motion: reduce) {
   .note,
   .check::after { transition-duration: var(--t-1, 160ms); }
-  .toggle:active { transform: none; }
 }

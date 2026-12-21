@@ -1,90 +1,244 @@
-/* ── The cards: grey planes with G2 corners, two to a row so each picture
-   is a real stage; words at reading size; the arrow is the one control. ── */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.grid > li { display: flex; min-width: 0; }
-.card {
+.intro {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: 12px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  background: #1c1c1c;
-  color: var(--color-ink);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-grid);
+  margin-bottom: var(--space-heading);
+  color: var(--color-mute);
+  text-wrap: pretty;
 }
 
-/* The picture: the live product's first screen (a 16:10 capture), set into
-   the plane with corners concentric to the card's. The black behind it shows
-   only until the image has loaded. */
+.views {
+  display: flex;
+  flex: none;
+  background: var(--color-cream);
+  border-radius: var(--aspen-radius-small);
+}
+
+.views button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 44px;
+  height: 44px;
+  border-radius: inherit;
+}
+
+.views button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--aspen-space-1);
+  border-radius: calc(var(--aspen-radius-small) - var(--aspen-space-1));
+  transition: background var(--motion-feedback);
+}
+
+.views [aria-pressed="true"] { color: var(--color-ink); }
+.views [aria-pressed="true"]::before { background: var(--color-raised); }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-block) var(--space-grid);
+}
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--aspen-space-4) var(--aspen-space-2);
+  color: var(--color-ink);
+  scroll-margin-top: var(--anchor-offset);
+}
+
+.cover { grid-column: 1 / -1; }
 .shot {
   position: relative;
-  display: block;
   aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: calc(var(--r-plane) - 12px);
-  corner-shape: squircle;
-  background: #0f0f0f;
-}
-.shotImage {
-  object-fit: cover;
-  transition: transform 360ms var(--ease-arrive);
+  border-radius: var(--aspen-radius-card);
+  overflow: clip;
+  background: var(--color-cream);
 }
 
-.meta { display: flex; flex: 1; flex-direction: column; padding: 20px 16px 16px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.kind { font-size: 16px; line-height: 1.4; color: var(--color-mute); }
-.go {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: #0f0f0f;
-  color: var(--color-ink);
-  transition: background-color 180ms var(--ease-arrive), color 180ms var(--ease-arrive);
+.shot::after, .lead .project::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  transition: box-shadow var(--motion-feedback);
 }
-.go svg { transition: transform 240ms var(--ease-arrive); }
+
+.image {
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: opacity var(--motion-feedback);
+}
+
+[data-project="bakerry"] .image { filter: grayscale(1) brightness(.84); }
+[data-project="peer"] .image, [data-project="typhoon"] .image { filter: grayscale(1) brightness(1.18); }
+
 .name {
-  margin-top: 14px;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(28px, 2.4vw, 36px);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  color: var(--color-ink);
+  font-family: var(--font-geist-sans), var(--font-sans);
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
-.line { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--color-mute); text-wrap: pretty; }
+
+.line, .tech, .kind, .category {
+  color: var(--color-mute);
+  font-size: var(--type-detail);
+  line-height: var(--leading-copy);
+  text-wrap: pretty;
+}
+
+.line { margin-top: var(--aspen-space-1); }
+.arrow { color: var(--color-mute); margin-top: 2px; }
+
+/* InPhase uses its original voice panel over a full-width sound wave. */
+.lead { grid-column: 1 / -1; }
+.lead .project {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-grid);
+  min-height: clamp(320px, 29vw, 360px);
+  padding: var(--space-column);
+  border-radius: var(--aspen-radius-feature);
+  background: radial-gradient(ellipse at 74% 50%, var(--color-cream), transparent 54%),
+              color-mix(in srgb, var(--color-paper) 72%, black);
+}
+
+.lead .cover {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+}
+
+.wave {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  width: 78%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: .7;
+  opacity: .38;
+  mask-image: linear-gradient(to right, transparent 6%, #000 38%);
+}
+
+/* The central panel occupies x=96..1504 and y=299..702 of the 1600×1000 shot. */
+.lead .shot {
+  width: 88%;
+  aspect-ratio: 1408 / 403;
+  border-radius: 2.85% / 10%;
+  box-shadow: 0 20px 44px -8px rgb(0 0 0 / 55%);
+}
+.lead .image { transform: scale(calc(1600 / 1408)); }
+.lead .caption { grid-area: 1 / 1; }
+.category {
+  display: flex;
+  align-items: center;
+  gap: var(--aspen-space-2);
+  margin-bottom: var(--aspen-space-4);
+}
+.lead .name { font-size: var(--type-section); font-weight: 400; }
+.lead .line {
+  max-width: 36ch;
+  margin-top: var(--aspen-space-3);
+  font-size: var(--type-body);
+}
+
+.try {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--aspen-space-2);
+  margin-top: var(--space-heading);
+  padding-inline: var(--aspen-space-5);
+  border-radius: var(--aspen-radius-pill);
+  background: var(--color-ink);
+  color: var(--color-on-action);
+  font-size: var(--type-body);
+  font-weight: 700;
+}
+
+/* The index keeps the same order and destinations, with room for the stack. */
+.list .project {
+  grid-template-columns: 112px minmax(0, 2fr) minmax(0, .85fr) minmax(0, 1.45fr) auto;
+  align-items: center;
+  column-gap: var(--space-grid);
+  padding-block: var(--aspen-space-4);
+  border-top: 1px solid var(--color-well);
+}
+.list .cover { grid-column: 1; }
+.list .shot { border-radius: var(--aspen-radius-small); }
+.list .name { font-size: var(--type-body); letter-spacing: -.02em; }
+.list .arrow { margin: 0; }
+
+.project:focus-visible { outline-offset: 6px; }
+a.project:focus-visible { --preview-scale: 1.02; --arrow-offset: 2px; --wave-width: 1.12; }
+a.project:focus-visible .arrow { color: var(--color-ink); }
+
 @media (hover: hover) {
-  .card:hover .shotImage { transform: scale(1.02); }
-  .card:hover .go { background: #f3f3f3; color: #0f0f0f; }
-  .card:hover .go svg { transform: translate(2px, -2px); }
+  .views button:hover { color: var(--color-ink); }
+  .views [aria-pressed="false"]:hover::before { background: var(--color-well); }
+  a.project:hover { --preview-scale: 1.02; --arrow-offset: 2px; --wave-width: 1.12; }
+  a.project:hover .arrow { color: var(--color-ink); }
+  a.project:hover .shot::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%); }
 }
-.card:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 4px; }
+a.project:active .image { opacity: .82; }
 
-/* The first card when the count is odd: the whole row, the picture on the
-   left at its own 16:10, the words on the right — what it is and the arrow at
-   the top, the name and its line at the foot. */
-@media (min-width: 768px) {
-  .wide { grid-column: 1 / -1; }
-  .wide .card { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-  .wide .meta { padding: 16px 16px 16px 28px; }
-  .wide .name { margin-top: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .shot, .image { transition: transform var(--motion-reveal), opacity var(--motion-feedback); }
+  .gallery li:not(.lead) .image, .list .image, .lead .shot { transform: scale(var(--preview-scale, 1)); }
+  .wave {
+    transform-origin: right center;
+    transform: scale(var(--wave-width, 1.06), 1.1);
+    transition: transform 720ms var(--ease-arrive);
+  }
+  .arrow {
+    transition: transform var(--motion-switch), color var(--motion-feedback);
+    transform: translate(var(--arrow-offset, 0px), calc(-1 * var(--arrow-offset, 0px)));
+  }
 }
 
-@media (max-width: 767px) {
-  .grid { grid-template-columns: 1fr; gap: 12px; }
-  .card { padding: 10px; }
-  .shot { border-radius: calc(var(--r-plane) - 10px); }
-  .meta { padding: 18px 14px 14px; }
+@media (width < 1024px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lead .project { padding: var(--space-block); grid-template-columns: 40% 1fr; }
+  .lead .shot { width: 96%; }
+  .list .project { grid-template-columns: 96px minmax(0, 1fr) auto auto; }
+  .tech { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .go, .go svg, .shotImage { transition: none; }
-  .card:hover .shotImage { transform: none; }
+
+@media (width < 800px) {
+  .lead .project { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .lead .cover {
+    position: relative;
+    grid-area: 1 / 1;
+    padding: var(--space-card);
+    min-height: max(156px, 40vw);
+  }
+  .lead .caption { grid-area: 2 / 1; padding: 0 var(--space-card) var(--space-card); }
+  .lead .line { max-width: 46ch; }
+  .lead .shot { width: 100%; }
+  .wave { width: 100%; mask-image: linear-gradient(black 70%, transparent); }
+  .category { margin-bottom: var(--aspen-space-2); }
+}
+
+@media (width < 700px) {
+  .gallery { grid-template-columns: minmax(0, 1fr); row-gap: var(--aspen-space-8); }
+  .lead .caption { padding: var(--aspen-space-2) var(--aspen-space-6) var(--aspen-space-6); }
+  .lead .cover { padding-inline: var(--space-card); }
+  .list .project { grid-template-columns: clamp(56px, 20vw, 84px) minmax(0, 1fr) auto; column-gap: var(--aspen-space-3); }
+  .kind { display: none; }
 }

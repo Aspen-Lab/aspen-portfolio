@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type CSSProperties, type Dispatch, type KeyboardEvent } from "react";
-import { NUTRA, NUTRA_BODY, NUTRA_UI, nutraFont } from "../product";
+import { NUTRA, NUTRA_BODY, NUTRA_TEXT_VARS, NUTRA_UI, nutraFont } from "../product";
 import { goalList, type Action, type State, type Tab } from "./model";
 import { DataTab, GoalTab, Home } from "./screens";
 import { CreateSheet, FilterSheet, SaveSheet } from "./sheets";
@@ -13,11 +13,11 @@ import s from "./phone.module.css";
    they are set once here as custom properties from product.ts. */
 
 export const PHONE_VARS = {
+  ...NUTRA_TEXT_VARS,
   "--o": NUTRA.orange,
   "--g": NUTRA.green,
   "--bg": NUTRA.bg,
   "--sf": NUTRA.surface,
-  "--g700": NUTRA.grey700,
   "--g500": NUTRA.grey500,
   "--g150": NUTRA.grey150,
   "--g100": NUTRA.grey100,

@@ -17,7 +17,7 @@ export type Layer = {
    side, a dashed leader carrying one into the other. Nothing is hidden
    behind a tab, so the three can be read against each other. The rows
    arrive one after another when the ledger comes into view, each on a
-   plane of its own; pointing at a row lifts its plane a tone. Phones
+   plane of its own. Phones
    stack each row, and the column heads move into the rows. Reduced
    motion: everything already in place. */
 export function LayerStack({ layers }: { layers: Layer[] }) {

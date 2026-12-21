@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
+import { Icon } from "../Icon";
 import { hold } from "@/lib/hold";
 import { roveFocus, roveKeys, roveSync } from "./rove";
 import styles from "./NutraOpportunity.module.css";
@@ -157,7 +158,7 @@ export function NutraOpportunity() {
         <div className={`paper ${styles.sheet}`}>
           <div className={styles.head} aria-hidden>
             <span className={`t-label ${styles.headProblem}`}>{t.problem}</span>
-            <span className={`t-label ${styles.headArrow}`}>→</span>
+            <Icon name="arrow-right" size="compact" className={styles.headArrow} />
             <span className={`t-label ${styles.headDirection}`}>{t.direction}</span>
           </div>
 

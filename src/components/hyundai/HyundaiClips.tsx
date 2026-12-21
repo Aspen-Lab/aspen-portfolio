@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { useInView } from "motion/react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
+import { Icon } from "@/components/Icon";
 import styles from "./HyundaiClips.module.css";
 
 /* The three prototype sequences (videos 38, 39, 40): the evidence behind
@@ -176,21 +177,12 @@ export function HyundaiClips() {
           />
           <button
             type="button"
-            className={styles.toggle}
+            className={`action-icon ${styles.toggle}`}
             data-ring="inset"
             aria-label={playing ? t.pause : t.play}
             onClick={toggle}
           >
-            <svg aria-hidden viewBox="0 0 12 12" width="12" height="12">
-              {playing ? (
-                <>
-                  <rect x="2.5" y="2" width="2.4" height="8" fill="currentColor" />
-                  <rect x="7.1" y="2" width="2.4" height="8" fill="currentColor" />
-                </>
-              ) : (
-                <path d="M3 1.8L10.2 6L3 10.2Z" fill="currentColor" />
-              )}
-            </svg>
+            <Icon name={playing ? "pause" : "play"} size="control" />
           </button>
         </div>
 

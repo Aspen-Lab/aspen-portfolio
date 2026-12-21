@@ -221,20 +221,18 @@
 .focusChip,
 .onFocus {
   color: var(--k-on);
-  font-weight: 500;
+  font-weight: 700;
 }
 .focusChip {
   position: relative;
   padding: 5px 8px;
-  border-radius: var(--r-tag);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--accent);
 }
 /* The place the escape path leads: a raised plane, no edge */
 .dest {
   padding: 8px 12px;
-  border-radius: var(--r-raised);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--k-raised);
   color: var(--k-ink);
 }
@@ -242,13 +240,13 @@
 /* AFTER arrives one 60ms step after its state comes in; while the state
    is away it rests hidden, so the next arrival plays again. */
 .half[data-side="after"] .frame {
-  transition: opacity 360ms var(--ease-arrive) 60ms;
+  transition: opacity var(--motion-switch) var(--step);
 }
 :global([data-platform][data-active]:not([data-active="0"])) .state[data-pt="0"] .half[data-side="after"] .frame,
 :global([data-platform][data-active]:not([data-active="1"])) .state[data-pt="1"] .half[data-side="after"] .frame,
 :global([data-platform][data-active]:not([data-active="2"])) .state[data-pt="2"] .half[data-side="after"] .frame {
   opacity: 0;
-  transition: opacity 160ms var(--ease-arrive);
+  transition: opacity var(--motion-feedback);
 }
 
 /* ── A narrow sheet: Before over After, each a 16:9 frame of its own ── */
@@ -286,7 +284,7 @@
 .details {
   display: grid;
   container-type: inline-size;
-  margin-top: 40px;
+  margin-top: var(--space-block);
 }
 .detail {
   grid-area: 1 / 1;
@@ -295,7 +293,7 @@
   min-width: 0;
 }
 .block { min-width: 0; }
-.block + .block { margin-top: 24px; }
+.block + .block { margin-top: var(--space-heading); }
 @container (min-width: 520px) {
   .detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .block { padding-inline: 16px 24px; }
@@ -330,6 +328,42 @@
 /* Chinese: hold() wraps each word in .word, so lines break only between
    words and after punctuation */
 .word { white-space: nowrap; }
+
+@media (max-width: 699px) {
+  .head,
+  .dLabel,
+  .problem,
+  .approach { font-size: var(--type-body); }
+  .problem,
+  .approach {
+    line-height: var(--leading-copy);
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the words full-size as the SVG shrinks. A shorter chip and
+     ring leave a gap between the two rows of the escape path. */
+  @container (max-width: 519.98px) {
+    .step,
+    .note,
+    .code,
+    .focusChip,
+    .dest,
+    .tagPin :global(.chip),
+    .tagPin :global(.boxed-tag) {
+      font-size: var(--type-body);
+      line-height: 1.25;
+    }
+    .focusPin { width: 128px; height: 47px; }
+    .focusChip,
+    .dest,
+    .tagPin :global(.chip) { padding: 4px 8px; }
+  }
+
+  /* The six-letter code sits inside a scaled 80-unit plate. */
+  @container (min-width: 280px) {
+    .frame[data-f="phone"] .onFocus { font-size: var(--type-body); }
+  }
+}
 
 /* Reduced motion: AFTER is simply there with its state; the state's own
    fade is PlatformTabs'. Doubled class: outranks the rules above. */

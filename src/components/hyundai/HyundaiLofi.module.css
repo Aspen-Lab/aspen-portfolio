@@ -1,6 +1,6 @@
 /* The lo-fi cluster as a split card on the sheet stack: the render on a
    plain plane, the state switch on a slab below it; no edge round the
-   card or between its halves, G2 corners on its outside. The zones are
+   card or between its halves. The zones are
    named by two raised bands over the render, never outlined on it. The
    accent is only the driving band's square. */
 .root {
@@ -13,8 +13,7 @@
 
 .card {
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab);
 }
 
@@ -65,8 +64,7 @@
   min-width: 0;
   min-height: 24px;
   padding: 0 10px;
-  border-radius: var(--r-tag, 10px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised);
   transition: background-color var(--t-2) var(--ease-arrive);
 }
@@ -99,33 +97,24 @@
 .bandText {
   display: none;
   min-width: 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   white-space: nowrap;
 }
 @media (min-width: 640px) {
   .bandText { display: block; }
 }
 
-/* ── The zones named in words on a phone: the bands are too narrow to
-   hold them, so the two names stand over the bands, at their two ends
-   (the second may wrap onto two lines, ragged left) ── */
-.names {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.names > span { min-width: 0; color: #f3f3f3; }
-.names > span:last-child {
-  max-width: 50%;
-  text-align: right;
-}
-@media (min-width: 640px) {
-  .names { display: none; }
+/* Mobile puts each label directly above its full-width display. */
+@media (max-width: 639px) {
+  .frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bands { display: contents; }
+  .band { min-height: 32px; }
+  .bandText { display: block; }
+  .band[data-z="info"] { grid-row: 3; margin-top: 8px; }
+  .render { grid-row: 2; }
+  .opts .optText { font-size: var(--type-body); white-space: normal; }
 }
 
-/* ── The switch, on the slab ── */
 .bar {
   display: grid;
   gap: 14px;
@@ -179,10 +168,9 @@
   min-height: 40px;
   padding: 8px 14px 8px 12px;
   border: 0;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: none;
-  color: #f3f3f3;
+  color: var(--color-ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -190,15 +178,16 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  corner-shape: squircle;
-  background: #1c1c1c;
+  background: var(--color-surface-hover);
   opacity: 0;
-  transition: opacity var(--t-1) var(--ease-arrive);
+  transition: opacity var(--motion-feedback);
 }
 @media (hover: hover) {
   .opt:hover .optBox { opacity: 1; }
 }
+.opt:focus-visible .optBox,
 .opt[aria-checked="true"] .optBox { opacity: 1; }
+.opt[aria-checked="true"] .optBox { background: var(--color-selected); }
 
 .optSq {
   position: relative;
@@ -221,24 +210,23 @@
   position: relative;
   white-space: nowrap;
   color: var(--color-mute);
-  transition: color var(--t-1) var(--ease-arrive);
+  transition: color var(--motion-feedback);
 }
 @media (hover: hover) {
-  .opt:hover .optText { color: #f3f3f3; }
+  .opt:hover .optText { color: var(--color-ink); }
 }
 .opt:focus-visible .optText,
-.opt[aria-checked="true"] .optText { color: #f3f3f3; }
-.opt:active { transform: translateY(1px); }
+.opt[aria-checked="true"] .optText { color: var(--color-ink); }
 
 /* ── Entrance, once on view ── */
 @media (prefers-reduced-motion: no-preference) {
-  .root[data-in="false"] :is(.render, .opt, .kicker, .bands, .names) { opacity: 0; }
+  .root[data-in="false"] :is(.render, .opt, .kicker, .band) { opacity: 0; }
   .root[data-in="false"] .band[data-z="drive"] .bandSq::after { opacity: 0; }
 
   .root[data-in="true"] .render {
     animation: rise var(--t-3) var(--ease-arrive) backwards;
   }
-  .root[data-in="true"] :is(.names, .bands) {
+  .root[data-in="true"] .band {
     animation: fade var(--t-2) var(--ease-arrive) 180ms backwards;
   }
   .root[data-in="true"] .kicker {
@@ -264,5 +252,4 @@
 @media (prefers-reduced-motion: reduce) {
   .band,
   .bandSq::after { transition-duration: 160ms; }
-  .opt:active { transform: none; }
 }

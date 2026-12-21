@@ -1,32 +1,43 @@
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-grid) var(--space-column);
 }
-
-/* One plane per card: the study above, its words below, no rule between. */
 .card {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
-  background: var(--tile);
+  display: grid;
+  grid-template-columns: clamp(96px, 11vw, 144px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
 }
 
 .visual {
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 1.63;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--color-cream);
+  border-radius: var(--aspen-radius-card);
 }
+
+.rotate {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: var(--color-soft);
+  transition: color var(--motion-feedback);
+}
+.visual:focus-visible { background: var(--color-well); }
+.visual:is(:focus-visible, [aria-pressed="true"]) .rotate { color: var(--color-ink); }
+@media (hover: hover) {
+  .visual:hover { background: var(--color-well); }
+  .visual:hover .rotate { color: var(--color-ink); }
+}
+.visual[aria-pressed="true"] { background: var(--color-selected); }
 
 .artwork { display: block; width: 100%; height: 100%; overflow: visible; }
 /* 1-bit paints · each tone is a pixel pattern (see Patterns), never a grey;
    the outlines are the one text grey, never a faded ink. */
 .pixel { fill: var(--color-ink); }
-.pixelGround { fill: var(--tile); }
+.pixelGround { fill: var(--color-cream); }
 .shadow { fill: var(--p-faint); }
 .paperLight { fill: var(--p-light); stroke: #8c8c8c; stroke-width: .6; }
 .paperMid { fill: var(--p-mid); stroke: #8c8c8c; stroke-width: .6; }
@@ -64,53 +75,37 @@
 .card[data-alternate="true"] .frameSlice { translate: calc((var(--slice) - 3) * 7px) calc((var(--slice) - 3) * -2px); }
 .card[data-alternate="true"] .fanSlice { translate: calc((var(--slice) - 4) * 3px) calc((var(--slice) - 4) * -1px); }
 
-.viewButton {
-  display: grid;
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 1;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: #0f0f0f;
-  color: var(--color-ink);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 160ms ease, color 160ms ease;
+.copy h3 {
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
 }
-
-@media (hover: hover) {
-  .viewButton:hover { background: #f3f3f3; color: #0f0f0f; }
-}
-.viewButton:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
-.viewButton[aria-pressed="true"] { background: #f3f3f3; color: #0f0f0f; }
-
-.copy { padding: 20px 18px 21px; }
-.copy h3 { margin: 0; color: var(--color-ink); font-size: 18px; font-weight: 450; line-height: 1.35; letter-spacing: -.015em; }
-
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 20px;
-  margin-top: 10px;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: var(--type-detail);
+  line-height: 1.5;
+  color: var(--color-mute);
 }
+.year { font-variant-numeric: tabular-nums; }
 
-.meta p { margin: 0; color: var(--color-mute); font-size: 15px; line-height: 1.5; }
-.year { margin-left: auto; color: var(--color-soft); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-
-@media (min-width: 640px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .grid { gap: var(--space-grid); }
+  .card { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
+  .visual { aspect-ratio: 1.2; }
+  .rotate { right: 4px; bottom: 4px; }
 }
-
-@media (min-width: 1080px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 699px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
 }
-
+@media (max-width: 359px) {
+  .card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sculpture, .partA, .partB, .terraceSlice, .frameSlice, .fanSlice, .viewButton { transition: none; }
+  .sculpture, .partA, .partB, .terraceSlice, .frameSlice, .fanSlice, .visual { transition: none; }
 }

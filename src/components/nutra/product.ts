@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Red_Hat_Text } from "next/font/google";
 
 /* Nutra's own product language, shared by every figure on the Nutra case
@@ -43,6 +44,14 @@ export const NUTRA = {
   grey50: "#29292A",
   grey25: "#232425",
 } as const;
+
+/** Text roles shared by the interactive phone, comparison cards and UI
+    specimens. Keep the original swatches intact, including grey 500 for
+    marks. Small labels on raised surfaces need the lighter grey 700. */
+export const NUTRA_TEXT_VARS = {
+  "--nutra-on-brand": NUTRA.bg,
+  "--nutra-support": NUTRA.grey700,
+} as CSSProperties;
 
 /** Surfaces and marks sampled from the final screens, not printed on any
     board (the board each was read from is noted). */

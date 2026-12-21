@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
+import { switchTransition } from "@/lib/motion";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -16,27 +17,12 @@ type ChapterNavProps = {
    the last one whose marker has scrolled above it. */
 const READ_LINE = 0.4;
 
-/* The rail's geometry, in px, for the "does it fit?" test: the dot, the
-   gap between label and dot, a chart's offset back sheet hanging past the
-   column, and the air kept between the column and anything on the rail. */
+/* Space reserved beside the content column for the chapter rail. */
 const DOT = 6;
 const LABEL_GAP = 12;
-const BACK_SHEET = 10;
 const AIR = 24;
 /* The plate's inner padding beside the labels (banded pages) */
 const PLATE_PAD = 12;
-
-function scrollToChapter(index: number, mobileNav: HTMLElement | null, smooth: boolean) {
-  const el = document.getElementById(`chapter-${index + 1}`);
-  if (!el) return;
-  const offset = mobileNav && mobileNav.offsetHeight > 0
-    ? (Number.parseFloat(window.getComputedStyle(mobileNav).top) || 0) + mobileNav.offsetHeight + 24
-    : 96;
-  window.scrollTo({
-    top: el.getBoundingClientRect().top + window.scrollY - offset,
-    behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
-  });
-}
 
 export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
   const [active, setActive] = useState(0);
@@ -47,9 +33,9 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
   const [dots, setDots] = useState(true);
   const reduceMotion = useReducedMotion();
   const startRef = useRef<HTMLDivElement>(null);
-  const mobileNavRef = useRef<HTMLElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const chipRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const railRef = useRef<HTMLElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -76,14 +62,10 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
       const rail = railRef.current?.getBoundingClientRect();
       if (!rail || rail.height === 0) return; // the rail is off (below lg, or 1360 on a plate)
 
-      // Labels or dots. The chapter divider runs the column's full width,
-      // so its right edge is where the charts stop; the widest label has
-      // to clear that, plus a back sheet, plus air. On a laptop (1024 to
-      // roughly 1370, by label) it doesn't, and the labels would print
-      // over the charts — the dots alone fit the gutter.
+      // Show labels only when the widest one clears the content column.
       const first = document.querySelector('[data-chapter="0"]');
       if (first) {
-        const column = first.getBoundingClientRect().right + BACK_SHEET + AIR;
+        const column = first.getBoundingClientRect().right + AIR;
         let widest = 0;
         for (const el of labelRefs.current) {
           if (el) widest = Math.max(widest, el.getBoundingClientRect().width);
@@ -117,9 +99,7 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
     };
   }, [chapters, plate]);
 
-  /* The phone bar scrolls sideways; keep the lit chapter in it. Centred,
-     so its neighbours show either side and the strip reads as scrollable.
-     Only the strip moves (scrollLeft), never the page. */
+  /* Leave the strip in place when the current label is already visible. */
   useEffect(() => {
     const bar = mobileNavRef.current;
     const scroller = scrollerRef.current;
@@ -127,6 +107,7 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
     if (!bar || !scroller || !chip || bar.offsetHeight === 0) return;
     const box = scroller.getBoundingClientRect();
     const at = chip.getBoundingClientRect();
+    if (at.left >= box.left && at.right <= box.right) return;
     const delta = at.left + at.width / 2 - (box.left + scroller.clientWidth / 2);
     if (Math.abs(delta) < 1) return;
     scroller.scrollTo({
@@ -135,106 +116,75 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
     });
   }, [active, reduceMotion]);
 
-  // Restore chapter links on load and when moving through browser history.
-  useEffect(() => {
-    let frame = 0;
-    const restore = () => {
-      cancelAnimationFrame(frame);
-      const match = /^#chapter-([1-9]\d*)$/.exec(window.location.hash);
-      if (!match) return;
-      const index = Number(match[1]) - 1;
-      if (index >= chapters.length) return;
-      frame = requestAnimationFrame(() => scrollToChapter(index, mobileNavRef.current, false));
-    };
-    restore();
-    window.addEventListener("popstate", restore);
-    window.addEventListener("hashchange", restore);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("popstate", restore);
-      window.removeEventListener("hashchange", restore);
-    };
-  }, [chapters.length]);
-
   if (chapters.length < 2) return null;
 
-  const handleJump = (event: MouseEvent<HTMLAnchorElement>, idx: number) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const hash = `#chapter-${idx + 1}`;
-    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
-    scrollToChapter(idx, mobileNavRef.current, true);
+  const handleJump = (idx: number) => {
+    const el = document.querySelector(
+      `[data-chapter="${idx}"]`
+    ) as HTMLElement | null;
+    if (!el) return;
+    // The marker and in-page links share the sticky header offsets in CSS.
+    el.scrollIntoView({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
   };
 
   const hidden = past || before;
   const RailPlate = plate ? "div" : Fragment;
-  /* The labels are the S7 label (globals.css .t-label): 15px sans as
-     written, no mono caps, no tracking, in both locales. The chapters carry
-     no index numerals (Aspen: 「这些小数字没意义」). */
-  const labelType = "font-sans text-[15px]";
-  /* Plate mode (banded pages): the indicator glides on --ease-arrive over
-     360ms, no spring */
-  const glide = reduceMotion
-    ? { duration: 0 }
-    : plate
-      ? { duration: 0.36, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }
-      : null;
+  /* Keep chapter names unnumbered on both layouts. */
+  const labelType = "font-sans text-[length:var(--type-detail)]";
+  const glide = reduceMotion ? { duration: 0 } : switchTransition;
 
   return (
     <>
       {/* Where the full-width cover block ends: the rail waits for it */}
       <div ref={startRef} aria-hidden />
 
-      {/* Horizontal sticky bar: below lg, and on a banded page below
-          1360px. There the gutter beside the 1280 column is too narrow
-          for the rail's plate: from 1024 to ~1350 it sat on the right
-          edge of the chart sheets and their back sheets. At 1360 the
-          plate clears the back sheet by ~19px, and more above that.
-          The bar sits directly beneath the sticky site header. */}
-      <nav ref={mobileNavRef} aria-label={cn ? "章节导航" : "Chapter navigation"} className={`sticky z-30 mt-16 ${plate ? "top-16 md:top-28 lg:top-20 min-[1360px]:hidden mx-0 bg-(--tile)" : "top-16 md:top-28 lg:hidden bg-cream -mx-[max(1.25rem,4vw)]"}`}>
-        <motion.div
-          ref={scrollerRef}
-          layoutScroll
-          className="container-fluid flex items-center gap-7 overflow-x-auto no-scrollbar py-3.5"
-        >
-          <span className={`${labelType} text-mute shrink-0`}>
-            {cn ? "章节" : "Chapters"}
-          </span>
-          {chapters.map((c, i) => (
-            <a
-              key={c}
-              ref={(el) => {
-                chipRefs.current[i] = el;
-              }}
-              href={`#chapter-${i + 1}`}
-              onClick={(event) => handleJump(event, i)}
-              aria-current={active === i ? "location" : undefined}
-              /* Plate mode: the text grey, ink when lit or pointed at (two
-                 greys, no opacity). Inline, because the global `a, button`
-                 colour transition (unlayered) outranks Tailwind's
-                 transition utilities; the same 160ms under reduced motion,
-                 so the server and client render the same style. */
-              style={plate ? { transition: "color 160ms cubic-bezier(0.16, 1, 0.3, 1)" } : undefined}
-              className={`relative flex items-baseline gap-2 py-1 whitespace-nowrap shrink-0 cursor-pointer motion-reduce:transition-none ${
-                plate
-                  ? active === i ? "text-ink" : "text-mute hover:text-ink focus-visible:text-ink"
-                  : `transition-colors duration-200 ${active === i ? "text-ink" : "text-mute hover:text-mute"}`
-              }`}
-            >
-              <span className={plate ? "font-sans text-[15px]" : "font-display text-[15px] tracking-[-0.005em]"}>
-                {c}
-              </span>
-              {active === i && (
-                <motion.span
-                  layoutId="chapter-nav-indicator-mobile"
-                  className="absolute -bottom-3.5 left-0 right-0 h-0.5 bg-ink"
-                  transition={glide ?? { type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-            </a>
-          ))}
-        </motion.div>
-      </nav>
+      {/* Below the rail breakpoint, the chapter strip sits directly under the site nav. */}
+      <div
+        ref={mobileNavRef}
+        className={`sticky z-30 top-(--nav-height) mt-(--space-heading) ${plate
+          ? "min-[1360px]:hidden bg-(--tile)"
+          : "lg:hidden bg-cream -mx-(--gutter)"
+        }`}
+      >
+        <div className="container-fluid">
+          <motion.div
+            ref={scrollerRef}
+            layoutScroll
+            role="navigation"
+            aria-label={cn ? "章节导航" : "Chapter navigation"}
+            className="flex items-center gap-(--space-grid) h-(--chapter-bar-height) overflow-x-auto no-scrollbar"
+          >
+            <span className={`${labelType} text-mute shrink-0 max-[700px]:hidden`}>
+              {cn ? "章节" : "Chapters"}
+            </span>
+            {chapters.map((c, i) => (
+              <button
+                key={c}
+                ref={(el) => {
+                  chipRefs.current[i] = el;
+                }}
+                type="button"
+                onClick={() => handleJump(i)}
+                aria-current={active === i ? "true" : undefined}
+                className={`relative flex self-stretch items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                  active === i ? "text-ink" : "text-mute hover:text-ink focus-visible:text-ink"
+                }`}
+              >
+                <span className={labelType}>
+                  {c}
+                </span>
+                {active === i && (
+                  <motion.span
+                    layoutId="chapter-nav-indicator-mobile"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink"
+                    transition={glide}
+                  />
+                )}
+              </button>
+            ))}
+          </motion.div>
+        </div>
+      </div>
 
       {/* Desktop: fixed side rail (lg+, banded pages 1360+). Labelled where the gutter holds
           the widest label; otherwise dots in the gutter, each naming its
@@ -244,24 +194,24 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
         aria-label={cn ? "章节导航" : "Chapter navigation"}
         inert={hidden}
         data-mode={dots ? "dots" : "labels"}
-        className={`hidden ${plate ? "min-[1360px]:block" : "lg:block"} fixed right-3 xl:right-7 top-1/2 -translate-y-1/2 z-30 pointer-events-none transition-opacity ${plate ? "duration-[360ms] ease-(--ease-arrive)" : "duration-300"} motion-reduce:transition-none ${
+        className={`hidden ${plate ? "min-[1360px]:block" : "lg:block"} fixed right-3 xl:right-(--aspen-space-6) top-1/2 -translate-y-1/2 z-30 pointer-events-none transition-opacity duration-(--t-enter) ease-(--ease-arrive) motion-reduce:transition-none ${
           hidden ? "opacity-0" : "opacity-100"
         }`}
       >
         {/* On a banded page the rail stands on a solid plane, no edge (it
             passes over sheets and tiles); without one the markup is as it
             always was */}
-        <RailPlate {...(plate ? { className: "rounded-[var(--r-raised)] [corner-shape:squircle] bg-(--tile) px-3 py-2.5" } : {})}>
+        <RailPlate {...(plate ? { className: "rounded-(--aspen-radius-card) bg-(--tile) px-3 py-3" } : {})}>
         {/* Kept in the flow when hidden, so the rail never shifts between
             modes; on a plate the dots stand alone and the plate hugs them */}
         <p
-          className={`${labelType} text-mute mb-5 text-right pr-1 ${
+          className={`${labelType} text-mute mb-(--aspen-space-4) text-right pr-1 ${
             dots ? (plate ? "hidden" : "invisible") : ""
           }`}
         >
           {cn ? "章节" : "Chapters"}
         </p>
-        <ul className="relative flex flex-col items-end gap-4">
+        <ul className="relative flex flex-col items-end gap-(--aspen-space-4)">
           {/* Vertical track behind dots */}
           <span
             aria-hidden
@@ -271,10 +221,10 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
             const isActive = active === i;
             return (
               <li key={c}>
-                <a
-                  href={`#chapter-${i + 1}`}
-                  onClick={(event) => handleJump(event, i)}
-                  aria-current={isActive ? "location" : undefined}
+                <button
+                  type="button"
+                  onClick={() => handleJump(i)}
+                  aria-current={isActive ? "true" : undefined}
                   className="group relative flex items-center gap-3 h-2.5 cursor-pointer pointer-events-auto before:absolute before:-inset-x-2 before:-inset-y-2 before:content-['']"
                 >
                   {/* Labels: the active one always, the rest on hover/focus.
@@ -284,10 +234,10 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
                   <span
                     className={
                       dots
-                        ? `absolute right-full top-1/2 mr-3 -translate-y-1/2 ${plate ? "rounded-[var(--r-tag)] [corner-shape:squircle] bg-(--raised) px-2 py-1 duration-[160ms]" : "rounded-[var(--r-tag)] [corner-shape:squircle] bg-cream px-2 py-1.5 duration-200"} pointer-events-none opacity-0 translate-x-1 transition-[opacity,translate] ease-(--ease-arrive) group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 motion-reduce:transition-none motion-reduce:translate-x-0 ${
+                        ? `absolute right-full top-1/2 mr-3 -translate-y-1/2 rounded-(--aspen-radius-small) ${plate ? "bg-(--raised)" : "bg-cream"} px-2 py-1 duration-(--t-1) pointer-events-none opacity-0 translate-x-0.5 transition-[opacity,translate] ease-out group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 motion-reduce:transition-none motion-reduce:translate-x-0 ${
                             isActive ? "text-ink" : "text-mute"
                           }`
-                        : `transition-opacity ${plate ? "duration-[160ms] ease-(--ease-arrive)" : "duration-250"} motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                        : `transition-opacity duration-(--t-1) ease-out motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100 ${
                             isActive ? "text-ink opacity-100" : "text-mute opacity-0"
                           }`
                     }
@@ -305,18 +255,12 @@ export function ChapterNav({ chapters, plate = false }: ChapterNavProps) {
                   {/* Dot */}
                   <motion.span
                     animate={{ scale: isActive ? 1.5 : 1 }}
-                    transition={glide ?? {
-                      type: "spring",
-                      stiffness: 350,
-                      damping: 24,
-                    }}
-                    className={`relative shrink-0 w-1.5 h-1.5 motion-reduce:transition-none z-10 ${
-                      plate
-                        ? `transition-colors duration-[160ms] ease-(--ease-arrive) ${isActive ? "bg-ink" : "bg-mute group-hover:bg-ink group-focus-visible:bg-ink"}`
-                        : `rounded-full transition-colors duration-300 ${isActive ? "bg-ink" : "bg-mute group-hover:bg-ink group-focus-visible:bg-ink"}`
+                    transition={glide}
+                    className={`relative shrink-0 w-1.5 h-1.5 motion-reduce:transition-none z-10 transition-colors duration-(--t-1) ease-out ${plate ? "" : "rounded-full"} ${
+                      isActive ? "bg-ink" : "bg-mute group-hover:bg-ink group-focus-visible:bg-ink"
                     }`}
                   />
-                </a>
+                </button>
               </li>
             );
           })}

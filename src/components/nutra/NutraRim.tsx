@@ -4,7 +4,8 @@ import Image from "next/image";
 import { memo, useCallback, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { hold } from "@/lib/hold";
-import { ART, NUTRA, NUTRA_UI, nutraFont, type NutraArt } from "./product";
+import { Icon } from "@/components/Icon";
+import { ART, NUTRA, NUTRA_TEXT_VARS, NUTRA_UI, nutraFont, type NutraArt } from "./product";
 import { roveFocus, roveKeys, roveSync } from "./rove";
 import styles from "./NutraRim.module.css";
 
@@ -140,8 +141,6 @@ const Plus = () => (
 
 /* ── The six versions (board 047), each a product render in em ── */
 
-const GREY = "rgba(255, 255, 255, 0.5)";
-
 function LowFi() {
   return (
     <div className={`${styles.card} ${styles.lowfi}`} style={{ width: "12.2em" }}>
@@ -265,7 +264,7 @@ function BigRim({ v }: { v: 3 | 4 }) {
           <span className={styles.bigName}>Black Friday</span>
           <span className={styles.bigSum}>
             <span style={{ color: NUTRA.green }}>$70</span>
-            <span style={{ color: GREY }}>/150</span>
+            <span className={styles.sumTotal}>/150</span>
           </span>
           <span className={styles.bigDue}>$25 Tomorrow</span>
         </span>
@@ -318,7 +317,7 @@ function RimCard({ rim, value, saved, total, due, marks, ticks = [], chip }: Rim
       <NutArt art={ART.peanutChef} size={4.75} at={[RIM.cx - 0.1, RIM.cy - 0.15]} />
       <span className={styles.rcSum}>
         {saved}
-        <span style={{ color: GREY }}>/{total}</span>
+        <span className={styles.sumTotal}>/{total}</span>
       </span>
       <span aria-hidden className={styles.rcMarks}>
         {marks.map((c, i) => (
@@ -382,7 +381,7 @@ const Slides = memo(function Slides({ cn, onPin }: { cn: boolean; onPin: (n: num
   return (
     <>
       {VERSIONS.map((v, i) => (
-        <div key={v.key} className={styles.slide} data-i={i}>
+        <div key={v.key} className={styles.slide} data-i={i} style={{ "--render-width": v.w } as CSSProperties}>
           {i === LAST ? (
             <div className={styles.finalSlide}>
               <div className={`${nutraFont.className} ${styles.pinned}`}>
@@ -446,16 +445,6 @@ const Slides = memo(function Slides({ cn, onPin }: { cn: boolean; onPin: (n: num
   );
 });
 
-const Check = ({ ok }: { ok: boolean }) => (
-  <svg aria-hidden viewBox="0 0 12 12" className={styles.glyph} data-ok={ok}>
-    {ok ? (
-      <path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-    ) : (
-      <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-    )}
-  </svg>
-);
-
 const OPTIONS = [
   {
     key: "red",
@@ -491,7 +480,7 @@ const Colours = memo(function Colours({ cn, where }: { cn: boolean; where: "slid
             <ul className={styles.verdicts} aria-label={o.chosen ? (cn ? "选用" : "Chosen") : cn ? "放弃" : "Rejected"}>
               {o.items.map((it) => (
                 <li key={it.en} className={`t-small ${styles.verdict}`} data-ok={o.chosen}>
-                  <Check ok={o.chosen} />
+                  <Icon name={o.chosen ? "check" : "x"} size="compact" className={styles.glyph} />
                   <span>{cn ? hold(it.cn, styles.word) : it.en}</span>
                 </li>
               ))}
@@ -538,7 +527,7 @@ export function NutraRim() {
 
   return (
     <div className="paper-stack">
-      <div className={`paper ${styles.sheet}`}>
+      <div className={`paper ${styles.sheet}`} style={NUTRA_TEXT_VARS}>
         <p className={`t-label ${styles.title}`}>
           {cn ? hold("目标卡片：从低保真到定稿", styles.word) : "The goal card, from low\u2011fi to final"}
         </p>
@@ -576,15 +565,11 @@ export function NutraRim() {
             </span>
           </p>
           <span className={styles.nav}>
-            <button type="button" className={styles.navBtn} aria-label={cn ? "上一个版本" : "Previous version"} onClick={() => go(sel - 1)}>
-              <svg aria-hidden viewBox="0 0 16 16">
-                <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
-              </svg>
+            <button type="button" className={`action-icon ${styles.navBtn}`} aria-label={cn ? "上一个版本" : "Previous version"} onClick={() => go(sel - 1)}>
+              <Icon name="chevron-left" size="control" />
             </button>
-            <button type="button" className={styles.navBtn} aria-label={cn ? "下一个版本" : "Next version"} onClick={() => go(sel + 1)}>
-              <svg aria-hidden viewBox="0 0 16 16">
-                <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
-              </svg>
+            <button type="button" className={`action-icon ${styles.navBtn}`} aria-label={cn ? "下一个版本" : "Next version"} onClick={() => go(sel + 1)}>
+              <Icon name="chevron-right" size="control" />
             </button>
           </span>
         </div>

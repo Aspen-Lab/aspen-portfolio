@@ -1,11 +1,5 @@
-/* Three gaps on one sheet (the global sheet stack's look, drawn here so a
-   phone can give each column its own card). Each column stacks three
-   planes joined by 1px connectors with square joints: the pain point on
-   a slab, the driver's voice and the requirement straight on the sheet,
-   with the original UI as its evidence. Planes, not frames: no edge on
-   any plane, no rule inside a block, no hairline between the columns
-   (the gap divides them). G2 corners; no gradient. The accent fills only
-   the focused column's requirement square. */
+/* On narrow screens each gap gets its own card. On wide screens
+   all three share one card and line up across a subgrid. */
 .root {
   margin: 0;
 }
@@ -13,7 +7,7 @@
 /* ── Planes ── */
 .sheet {
   display: grid;
-  gap: 32px;
+  gap: var(--space-grid);
 }
 .col {
   --on: 0;
@@ -22,33 +16,10 @@
   display: grid;
   grid-template-rows: auto 28px auto 28px auto;
   min-width: 0;
-  margin: 0 6px 11px 0;
-  padding: 16px;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  padding: var(--space-card);
+  border-radius: var(--aspen-radius-card);
   background: var(--paper, #1c1c1c);
 }
-/* a phone's card rests on two back sheets, as .paper-stack's */
-.col::before,
-.col::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
-  pointer-events: none;
-}
-.col::before {
-  z-index: -1;
-  background: var(--paper-back-1, #1c1c1c);
-  transform: translate(3px, 5px);
-}
-.col::after {
-  z-index: -2;
-  background: var(--paper-back-2, #0f0f0f);
-  transform: translate(6px, 11px);
-}
-
 /* The focused column (the first at rest) */
 .root:not([data-gap]) .col[data-i="0"],
 .root[data-gap="0"] .col[data-i="0"],
@@ -61,8 +32,7 @@
   min-width: 0;
   margin: 0;
   padding: 20px;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
 }
 .pain { background: var(--slab, #0f0f0f); }
 .voice {
@@ -74,11 +44,16 @@
 .title { margin: 0; }
 .effect {
   margin: 8px 0 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
+}
+.effectIcon {
+  display: inline-block;
+  margin-inline-end: 4px;
+  vertical-align: -0.15em;
 }
 .insight {
   margin: 20px 0 0;
-  color: #8c8c8c;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
 
@@ -86,7 +61,7 @@
 .quote {
   position: relative;
   margin: 0;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 .hang {
@@ -151,8 +126,7 @@
   position: relative;
   overflow: hidden;
   padding: 10px;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #0f0f0f;
 }
 .screen.flush { padding: 0; }
@@ -223,13 +197,6 @@
 .root :lang(zh) { line-break: strict; }
 
 @media (min-width: 640px) {
-  .sheet { gap: 40px; }
-  .col {
-    margin: 0 9px 16px 0;
-    padding: 24px;
-  }
-  .col::before { transform: translate(4px, 8px); }
-  .col::after { transform: translate(9px, 16px); }
   .block { padding: 24px; }
   .line { left: 26px; }
   .joint { left: 24px; }
@@ -243,46 +210,22 @@
   .stack {
     position: relative;
     isolation: isolate;
-    margin: 0 9px 16px 0;
-  }
-  .stack::before,
-  .stack::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--r-plane, 32px);
-    corner-shape: squircle;
-    pointer-events: none;
-  }
-  .stack::before {
-    z-index: -1;
-    background: var(--paper-back-1, #1c1c1c);
-    transform: translate(4px, 8px);
-  }
-  .stack::after {
-    z-index: -2;
-    background: var(--paper-back-2, #0f0f0f);
-    transform: translate(9px, 16px);
   }
   .sheet {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto 28px auto 28px auto auto auto;
-    gap: 0 49px;
-    padding: 32px;
-    border-radius: var(--r-plane, 32px);
-    corner-shape: squircle;
+    gap: 0 var(--space-column);
+    padding: var(--space-card);
+    border-radius: var(--aspen-radius-card);
     background: var(--paper, #1c1c1c);
   }
   .col {
     grid-row: 1 / span 7;
     grid-template-rows: subgrid;
-    margin: 0;
     padding: 0;
     border-radius: 0;
     background: none;
   }
-  .col::before,
-  .col::after { content: none; }
   .block { padding: 20px; }
   /* the requirement spans the last three rows on its own subgrid, so its
      evidence starts level across the three columns */

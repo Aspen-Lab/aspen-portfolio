@@ -10,8 +10,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
 }
 /* The system split: 7fr/5fr at 1024px and up, as the Chart split and Up
    next; stacked below that, the slab under the sheet */
@@ -20,35 +19,28 @@
 }
 
 .tools {
-  padding: 24px 20px;
-  background: var(--sheet, #1c1c1c);
+  padding: var(--space-card);
+  background: var(--sheet);
 }
-@media (min-width: 640px) {
-  .tools { padding: 40px; }
-}
-
 .title { margin: 0; }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: var(--space-heading);
 }
 
 /* The slab meets the sheet edge to edge: the change of tone is the seam */
 .mine.mine {
-  padding: 24px 20px;
+  padding: var(--space-card);
   border-radius: 0;
-}
-@media (min-width: 640px) {
-  .mine.mine { padding: 40px; }
 }
 
 .list {
   display: grid;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: var(--space-heading);
 }
 .row {
   display: flex;
@@ -59,12 +51,18 @@
   flex: none;
   width: 8px;
   height: 8px;
-  background: #f3f3f3;
+  background: var(--color-ink);
 }
 
 .note {
   margin-top: 12px;
   color: var(--color-mute);
+}
+
+@media (max-width: 639px) {
+  .title,
+  .chips > li,
+  .note { font-size: var(--type-body); }
 }
 
 /* Chinese is held word by word, so no line ends inside a word */

@@ -2,7 +2,7 @@
    16:9 plane holding the video edge to edge; the clips sit on a slab
    beside it (under it on a phone), each a poster thumbnail and its
    title, the chosen one lifted onto a plane. No edge, no frame round a
-   thumbnail; G2 corners (the card clips the player to its own). The
+   thumbnail; the card clips the player to its rounded corners. The
    accent fills only the chosen clip's 8px square. The recordings are
    shown as they are: never dimmed. */
 .root { display: block; }
@@ -13,8 +13,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-feature);
   background: var(--slab);
 }
 
@@ -45,16 +44,8 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: var(--r-raised, 16px);
-  corner-shape: squircle;
-  background-color: var(--raised);
-  color: var(--color-ink);
-  transition: background-color var(--t-1) var(--ease-arrive);
+  border-radius: var(--aspen-radius-pill);
 }
-@media (hover: hover) {
-  .toggle:hover { background-color: #1c1c1c; }
-}
-.toggle:active svg { transform: translateY(1px); }
 
 /* ── The clips ── */
 .side {
@@ -93,29 +84,26 @@
   padding: 6px 6px 10px;
   border: 0;
   /* in the card's corner region: concentric with it */
-  border-radius: max(var(--r-tag, 10px), calc(var(--r-plane, 32px) - var(--pad)));
-  corner-shape: squircle;
+  border-radius: max(0px, calc(var(--aspen-radius-feature) - var(--pad)));
   background-color: transparent;
   color: var(--color-ink);
   text-align: left;
-  transition: background-color var(--t-1) var(--ease-arrive);
 }
 @media (hover: hover) {
-  .clip:hover { background-color: #1c1c1c; }
+  .clip[data-on="false"]:hover { background-color: var(--color-surface-hover); }
 }
-.clip[data-on="true"] { background-color: var(--tile, #1c1c1c); }
+.clip[data-on="false"]:focus-visible { background-color: var(--color-surface-hover); }
+.clip[data-on="false"]:active { background-color: var(--color-surface-active); }
+.clip[data-on="true"] { background-color: var(--color-selected); }
 .thumb {
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--r-tag, 10px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: #0f0f0f;
-  transition: transform var(--t-1) var(--ease-arrive);
 }
 .thumbImg.thumbImg { object-fit: cover; }
-.clip:active .thumb { transform: translateY(1px); }
 
 /* A phone: the square marks the clip over its title; wide sheets give
    the square its own column beside the title */
@@ -144,7 +132,9 @@
   color: var(--color-mute, #8c8c8c);
   line-height: 1.35;
   text-wrap: pretty;
+  transition: color var(--motion-feedback);
 }
+.clip:focus-visible .title,
 .clip[data-on="true"] .title { color: var(--color-ink); }
 @media (hover: hover) {
   .clip:hover .title { color: var(--color-ink); }
@@ -218,7 +208,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sq::after { transition: opacity var(--t-1) linear; }
-  .thumb { transition: none; }
-  .clip:active .thumb,
-  .toggle:active svg { transform: none; }
 }

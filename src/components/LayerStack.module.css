@@ -1,7 +1,4 @@
-/* A ledger of planes: one plane per row, 8px apart, no rule between
-   them, no index numerals; the problem in the muted voice and the
-   approach in ink. Labels are S7 (15px sans as written). Flat; no
-   gradients. */
+/* Each row pairs a problem and an approach. */
 .ledger { --cols: minmax(0, 0.64fr) minmax(0, 1fr) 40px minmax(0, 1fr); }
 
 /* Column heads, once, over the ledger — from a tablet up */
@@ -10,11 +7,11 @@
   .head {
     display: grid;
     grid-template-columns: var(--cols);
-    column-gap: 24px;
-    padding: 0 28px 12px;
-    color: var(--color-soft);
+    column-gap: var(--space-grid);
+    padding: 0 var(--space-card) 12px;
+    color: var(--color-mute);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--type-detail);
   }
 }
 
@@ -26,32 +23,26 @@
 .row {
   position: relative;
   display: grid;
-  gap: 18px;
-  padding: 22px 20px 26px;
-  border-radius: var(--r-plane);
-  corner-shape: squircle;
+  gap: var(--aspen-space-4);
+  padding: var(--space-card);
+  border-radius: var(--aspen-radius-card);
   background: var(--color-cream);
   opacity: 0;
   transform: translateY(8px);
   transition:
     opacity 600ms ease,
-    transform 700ms var(--ease-arrive),
-    background-color 160ms var(--ease-arrive);
-  transition-delay: calc(var(--i) * 140ms), calc(var(--i) * 140ms), 0ms;
+    transform 700ms var(--ease-arrive);
+  transition-delay: calc(var(--i) * 140ms);
 }
 @media (min-width: 768px) {
   .row {
     grid-template-columns: var(--cols);
-    column-gap: 24px;
+    column-gap: var(--space-grid);
     /* The name, the first line of each cell and the leader share a baseline */
     align-items: baseline;
-    padding: 26px 28px 30px;
   }
 }
 .ledger[data-lit="true"] .row { opacity: 1; transform: none; }
-
-/* The row under the pointer steps down to the ground tone */
-.row:hover { background: #0f0f0f; }
 
 .name {
   display: flex;
@@ -60,19 +51,19 @@
 }
 .label {
   color: var(--color-ink);
-  font-size: 28px;
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
 }
 
 /* On a phone each cell names its column; from a tablet up the heads do,
    and the names stay for screen readers only. */
 .kicker {
   margin-bottom: 6px;
-  color: var(--color-soft);
+  color: var(--color-mute);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--type-detail);
 }
 @media (min-width: 768px) {
   .kicker {
@@ -87,8 +78,8 @@
 
 .problem,
 .approach {
-  font-size: 15.5px;
-  line-height: 1.6;
+  font-size: var(--type-body);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 .problem { color: var(--color-mute); }
@@ -104,7 +95,7 @@
     margin-bottom: 1px;
     overflow: visible;
     fill: none;
-    stroke: #8c8c8c;
+    stroke: var(--color-soft);
     stroke-width: 1;
     clip-path: inset(0 100% 0 0);
     transition: clip-path 600ms var(--ease-arrive);
@@ -116,7 +107,7 @@
 
 /* Reduced motion: every row in place from the first paint */
 @media (prefers-reduced-motion: reduce) {
-  .row { transition: background-color 160ms var(--ease-arrive); }
+  .row,
   .leader { transition: none; }
   .row { opacity: 1; transform: none; }
   .leader { clip-path: inset(0 0 0 0); }

@@ -774,7 +774,7 @@ function SplitChart({ type, data, max = 100, title }: Props) {
                         <svg className={styles.sDash}>
                           <line x1="1" x2="1" y1="0" y2="100%" />
                         </svg>
-                        <span className={styles.sRowWasLabel}>{was.label}</span>
+                        <span className={styles.sRowWasLabel}>{was.label} {m.wasShown}</span>
                       </span>
                     )}
                     <span className={styles.sRowValue} data-dm={i}>

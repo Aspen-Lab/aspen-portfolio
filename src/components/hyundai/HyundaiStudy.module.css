@@ -1,7 +1,7 @@
 /* Two environment tiles side by side (stacked on a phone), a slab for
    the rig under the simulator, then the printed scope as three number
-   tiles. Flat planes, no edge, G2 corners; the photos keep their own
-   (smaller) G2 corners and are never dimmed. The accent is one 8px
+   tiles. The photos sit within rounded frames and are never dimmed.
+   The accent is one 8px
    square. Type from the ramp: S2 numbers, S6 text, S7 labels. */
 .root {
   display: grid;
@@ -32,8 +32,7 @@
   gap: 8px;
   min-width: 0;
   padding: var(--pad);
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--tile, #1c1c1c);
 }
 @media (min-width: 640px) {
@@ -71,9 +70,7 @@
   overflow: hidden;
   aspect-ratio: var(--ar);
   container-type: size;
-  /* the photos sit in the tile's corners: concentric with it */
-  border-radius: max(var(--r-tag, 10px), calc(var(--r-plane, 32px) - var(--pad, 18px)));
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-small);
   background: var(--raised, #1c1c1c);
 }
 .pair {
@@ -120,10 +117,7 @@
 }
 
 .rig.rig {
-  padding: 18px 16px 20px;
-}
-@media (min-width: 640px) {
-  .rig.rig { padding: 22px 24px 24px; }
+  padding: var(--space-card);
 }
 .rigList {
   display: grid;
@@ -136,7 +130,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  color: #f3f3f3;
+  color: var(--color-ink);
   text-wrap: pretty;
 }
 /* A 6px square, centred on the first line */
@@ -167,8 +161,7 @@
   gap: 14px;
   min-width: 0;
   padding: 16px 8px 14px;
-  border-radius: var(--r-plane, 32px);
-  corner-shape: squircle;
+  border-radius: var(--aspen-radius-card);
   background: var(--tile, #1c1c1c);
 }
 @media (min-width: 640px) {
@@ -182,7 +175,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #f3f3f3;
+  color: var(--color-ink);
 }
 /* On a phone a tile is ~94px inside: the square moves to the tile's top
    right corner so 'Environments' keeps the full width (its soft hyphen
