@@ -2,10 +2,7 @@
   position: absolute;
   inset: 0;
   color: #fcfbfb;
-  background:
-    radial-gradient(ellipse 28% 40% at 50% 72%, #26d35833, transparent),
-    radial-gradient(ellipse 72% 53% at 50% 63%, #0b2621, transparent),
-    linear-gradient(#0c1115, #030506 52%, #060b0e);
+  background: #090b0d;
   font-weight: 400;
   line-height: 1;
   text-align: center;
@@ -24,7 +21,7 @@
   padding: 1.2cqw 2.7cqw 1.2cqw 1.9cqw;
   border: .25cqw solid #26d358;
   border-radius: 20cqw;
-  background: linear-gradient(#343e41, #1d2427);
+  background: #202529;
   font-size: 2.3cqw;
   font-weight: 600;
 }
@@ -60,9 +57,8 @@
   padding: 2cqw;
   border: .58cqw solid #26d358;
   border-radius: 50%;
-  background: #07130fcc;
+  background: #090b0d;
   color: #51ea81;
-  box-shadow: inset 0 0 3cqw #26d35825, 0 0 3cqw #26d35818;
   font-size: 2.25cqw;
   line-height: 1.18;
   font-weight: 600;

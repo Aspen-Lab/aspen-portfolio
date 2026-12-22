@@ -26,7 +26,6 @@ function AiScene({ cn, compact }: SceneProps) {
           <rect className={styles.surface} x="48" y="97" width="122" height="66" rx="7" />
           <path className={styles.stroke} d="M64 119H94M64 129H113M64 139H103" />
           <path className={styles.stroke} d="m138 124 6 6-6 6" />
-          <text className={styles.label} x="48" y="190">{cn ? "任务输入" : "Task input"}</text>
         </g>
       )}
 
@@ -48,8 +47,7 @@ function AiScene({ cn, compact }: SceneProps) {
         <rect className={styles.surface} x="236" y="182" width="168" height="60" rx="7" />
         <text className={styles.tier} x="250" y="219">2</text>
         <path className={styles.line} d="M273 196V228" />
-        <text className={styles.nodeTitle} x="287" y="207">{cn ? "云端模型" : "Cloud"}</text>
-        <text className={styles.small} x="287" y="228">{cn ? "更复杂的推理" : "deep reasoning"}</text>
+        <text className={styles.nodeTitle} x="287" y="217">{cn ? "云端模型" : "Cloud"}</text>
       </g>
 
       <g className={styles.arrive}>
@@ -64,7 +62,6 @@ function AiScene({ cn, compact }: SceneProps) {
             <path className={styles.stroke} d="M488 117H550M488 130H530M488 143H545" />
             <circle className={styles.inkFill} cx="572" cy="141" r="9" />
             <path d="m568 141 3 3 5-6" fill="none" stroke="var(--color-on-action)" strokeWidth="1.3" />
-            <text className={styles.label} x="472" y="190">{cn ? "匹配能力，再输出" : "Route → respond"}</text>
           </>
         )}
       </g>
@@ -73,7 +70,7 @@ function AiScene({ cn, compact }: SceneProps) {
   );
 }
 
-function GameScene({ cn, compact }: SceneProps) {
+function GameScene({ compact }: SceneProps) {
   return (
     <>
       <g transform={compact ? "translate(-10 -8) scale(.88)" : undefined}>
@@ -110,7 +107,6 @@ function GameScene({ cn, compact }: SceneProps) {
         </g>
       ) : (
         <>
-          <text className={styles.label} x="30" y="246">{cn ? "场景 / 碰撞 / 动作" : "Scene / collider / motion"}</text>
 
           <path className={styles.divider} d="M385 34V226" />
           <text className={styles.label} x="417" y="36">PlayMaker / FSM</text>
@@ -124,7 +120,6 @@ function GameScene({ cn, compact }: SceneProps) {
           <text className={`${styles.stateText} ${styles.jumpText}`} x="450.5" y="150">JUMP</text>
           <path className={styles.stroke} d="m524 119 5 5 5-5m-77 61-5 5 5 5m-8-79 5-5 5 5" />
           <circle className={styles.stateDot} cx="482" cy="77" r="2.5" />
-          <text className={styles.small} x="417" y="224">{cn ? "让动作与状态保持一致" : "motion follows state"}</text>
         </>
       )}
     </>
@@ -137,28 +132,15 @@ const lockup = "/logos/aspen-lockup-white.svg";
 const anchors = [[75.8, 0], [87.6, 55.3], [51.7, 87.5], [1, 110.2], [7.5, 44.9], [44.1, 13.9]];
 const handles = [[90.2, 34], [85.3, 74.6], [5.9, 59.6], [9.6, 25.3], [24.7, 16.1], [59.9, 12.1]];
 
-function DesignScene({ cn, compact, guides }: SceneProps & { guides: boolean }) {
+function DesignScene({ compact, guides }: { compact: boolean; guides: boolean }) {
   return (
-    <g className={styles.study} data-guides={guides} transform={compact ? "translate(16 88) scale(.61)" : "translate(84 65)"}>
+    <g className={styles.study} data-guides={guides} transform={compact ? "translate(19 91) scale(.60)" : "translate(84 65)"}>
       <g className={styles.construction}>
         <path className={styles.metrics} d="M-21 -2H490M-21 100H490M0 -36V161M93.4 -36V161M470.9 -36V161" />
         <path className={styles.secondaryMetrics} d="M-21 32.2H490M-21 132H490" />
         {[-2, 100].map((y) => [0, 93.4, 470.9].map((x) => (
           <path key={x + "-" + y} className={styles.cross} d={`M${x - 4} ${y}h8m-4-4v8`} />
         )))}
-        {compact ? (
-          <g className={styles.mobileMeasure}>
-            <path className={styles.metrics} d="M160 -2V-48M376 100V183" />
-            <text x="160" y="-62">{cn ? "大写高度" : "Cap height"}</text>
-            <text x="376" y="210">{cn ? "基线" : "Baseline"}</text>
-          </g>
-        ) : (
-          <g className={styles.measure}>
-            <text x="496" y="2">{cn ? "大写高度" : "Cap"}</text>
-            <text x="496" y="36">{cn ? "小写高度" : "x-height"}</text>
-            <text x="496" y="104">{cn ? "基线" : "Baseline"}</text>
-          </g>
-        )}
       </g>
       <use href={lockup + "#wordmark"} className={styles.wordmark} fillRule="evenodd" />
       <use href={lockup + "#leaf"} className={styles.leaf} />
@@ -202,7 +184,6 @@ function ToolingScene({ cn, compact }: SceneProps) {
             <path className={styles.stroke} d="M40 142H111M50 154H154M50 166H133M40 178H92" />
             <path className={styles.codeCaret} d="M96 173V182" />
           </g>
-          <text className={styles.label} x="24" y="224">{cn ? "编辑器 / 项目上下文" : "Editor / context"}</text>
         </>
       )}
 
@@ -236,7 +217,6 @@ function ToolingScene({ cn, compact }: SceneProps) {
             <path className={styles.stroke} d="m590 155 4 4 8-9" />
           </g>
           <text className={styles.label} x="521" y="73">PR / preview</text>
-          <text className={styles.small} x="521" y="200">{cn ? "可评审的结果" : "ready to review"}</text>
         </g>
       )}
     </g>
@@ -254,7 +234,7 @@ export function ExploreScene({ kind, cn, playing, compact, guides }: ExploreProp
     <svg viewBox={compact ? "0 0 320 260" : "0 0 640 260"} className={styles.scene} data-playing={playing} aria-hidden="true" focusable="false">
       {kind === "ai" && <AiScene cn={cn} compact={compact} />}
       {kind === "game" && <GameScene cn={cn} compact={compact} />}
-      {kind === "design" && <DesignScene cn={cn} compact={compact} guides={guides} />}
+      {kind === "design" && <DesignScene compact={compact} guides={guides} />}
       {kind === "tooling" && <ToolingScene cn={cn} compact={compact} />}
     </svg>
   );

@@ -5,13 +5,14 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 50% 110%, #443939 0%, #161516 51%, var(--night) 85%);
+  background: var(--night);
 }
 .sky {
   position: absolute;
   inset: 0;
   width: 100%;
-  mask-image: linear-gradient(transparent 6%, #000 18%);
+  /* Reserve the wordmark area without dimming the pixel stars or moon. */
+  clip-path: polygon(0 30%, 56% 30%, 56% 0, 100% 0, 100% 100%, 0 100%);
 }
 .ticket {
   position: relative;
@@ -19,9 +20,8 @@
   margin-top: 3cqw;
   padding: 3.1cqw 3.6cqw;
   border-radius: 3.5cqw;
-  background: linear-gradient(130deg, #29292a, #19191a 75%);
-  box-shadow: inset 0 .15cqw .25cqw #ffffff36, inset 0 0 0 .12cqw #ffffff14,
-    0 2.2cqw 4cqw #0006, 0 .4cqw 1cqw #0004;
+  background: #222223;
+  border: 1px solid #3d3d3e;
   font: 400 2.2cqw/1.2 var(--font-sans);
 }
 .head, .fare, .fare strong {

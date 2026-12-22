@@ -1,5 +1,4 @@
-// Both textures are typeset once at their display resolution. Animation
-// moves the finished layers, so pointer events never have to lay out text.
+// Typeset the portrait once so pointer events only move existing glyphs.
 function clamp(x: number) {
   return Math.max(0, Math.min(1, x));
 }
@@ -20,19 +19,6 @@ function grain() {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 4294967296;
   };
-}
-
-function typeset(canvas: HTMLCanvasElement, width: number, height: number, font: string) {
-  const scale = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  const ctx = canvas.getContext("2d")!;
-  ctx.scale(scale, scale);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = font;
-  return ctx;
 }
 
 // Fixed integer tiles let the hover reuse individual glyphs exactly, even
@@ -108,39 +94,4 @@ export function drawFace(photo: HTMLImageElement, cols: number, family: string) 
     }
   }
   return canvas;
-}
-
-// Set the field on a regular grid, with the ink following a shallow wave.
-// Leave the type and the portrait clear of the pattern.
-export function drawField(canvas: HTMLCanvasElement, portrait: HTMLElement, family: string) {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width || !height) return;
-  const compact = matchMedia("(max-width: 699px)").matches;
-  const pitch = compact ? 6 : 8;
-  const face = portrait.getBoundingClientRect();
-  const x0 = Math.round(face.left - canvas.getBoundingClientRect().left + face.width * 0.41);
-  const y0 = Math.round(height / 2);
-  const ctx = typeset(canvas, width, height, `500 ${compact ? 9 : 11}px ${family}`);
-  const metrics = ctx.measureText(".");
-  const dotOffset = Math.round((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
-  const reach = face.width * (compact ? 0.8 : 1.05);
-
-  const left = x0 - Math.floor(Math.min(x0, reach) / pitch) * pitch;
-  const right = Math.min(width, x0 + reach);
-  for (let x = left; x < right; x += pitch) {
-    const dx = (x - x0) / face.width;
-    const falloff = fade((reach - Math.abs(x - x0)) / (0.46 * face.width));
-    const space = compact ? 1 : fade((dx + 0.82) / 0.35);
-    const curve = 0.16 * Math.cos(5 * dx + 0.7);
-    for (let y = y0 % pitch; y < height; y += pitch) {
-      const dy = (y - y0) / height;
-      const clear = fade((Math.hypot(dx, dy * 0.84) - 0.32) / 0.19);
-      const wave = bell((dy - curve) / 0.15);
-      const strength = falloff * space * clear * (0.12 + 0.88 * wave);
-      if (strength < 0.05) continue;
-      ctx.globalAlpha = strength * 0.36;
-      ctx.fillText(".", x, y + dotOffset);
-    }
-  }
 }

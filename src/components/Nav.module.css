@@ -2,9 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: var(--color-paper);
 }
 
 .inner,
@@ -32,6 +30,9 @@
 
 .home { min-width: 44px; }
 .home img { width: 112px; height: auto; }
+@media (min-width: 700px) {
+  .home[data-home="true"] img { width: clamp(124px, 12vw, 152px); }
+}
 
 .pages {
   gap: var(--aspen-space-8);
@@ -65,12 +66,8 @@
   .pages { gap: var(--aspen-space-3); }
 }
 
-/* Show only the leaf from the same SVG when the links need the space. */
 @media (max-width: 359px) {
-  .home img {
-    width: 24px;
-    height: 38px;
-    object-fit: cover;
-    object-position: left;
-  }
+  .inner { gap: var(--aspen-space-2); }
+  .home img { width: 68px; }
+  .pages { font-size: var(--type-detail); gap: var(--aspen-space-2); }
 }

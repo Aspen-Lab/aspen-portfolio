@@ -14,7 +14,7 @@ function Block({
   title,
   children,
 }: {
-  id: "work" | "stack" | "side";
+  id: "work" | "side";
   title: string;
   children: React.ReactNode;
 }) {
@@ -38,9 +38,7 @@ export function TabsHome() {
       <Block id="work" title={t("work")}>
         <SelectedWork />
       </Block>
-      <Block id="stack" title={t("stack")}>
-        <TechStack />
-      </Block>
+      <TechStack title={t("stack")} />
       <Block id="side" title={t("side")}>
         <SideProjects />
       </Block>

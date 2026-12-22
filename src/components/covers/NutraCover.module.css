@@ -1,21 +1,22 @@
 .budget {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 85% 108% at 93% 0, #aa5a21, #673719 34%, transparent 73%),
-    radial-gradient(ellipse 80% 115% at 13% 110%, #394540, #0a0e11 90%);
+  display: grid;
+  grid-template-columns: 48% 33%;
+  place-content: center;
+  column-gap: 3%;
+  padding-top: 6.5cqw;
+  background: #0c0f12;
   font-size: 2.35cqw;
   font-weight: 700;
   letter-spacing: -.035em;
 }
 .spending, .split {
-  position: absolute;
-  background: linear-gradient(135deg, #282b2e, #17191d 65%);
+  background: #1d2125;
+  border: 1px solid #34383c;
   border-radius: 3.4cqw;
   padding: 3.5cqw;
-  box-shadow: 0 2.4cqw 5.4cqw #0007, inset 0 .14cqw .18cqw #ffffff52, inset 0 0 0 .12cqw #ffffff10;
 }
-.spending { top: 24%; left: 8%; width: 48%; }
 .top, .top span { display: flex; align-items: center; justify-content: space-between; }
 .top span {
   gap: .55cqw;
@@ -53,9 +54,6 @@
 }
 .column[data-over="true"] span { height: 10.9cqw; background: #ff901a; }
 .split {
-  right: 8%;
-  top: 15%;
-  width: 33cqw;
   text-align: center;
   padding-bottom: 2.1cqw;
 }
@@ -71,9 +69,7 @@
 }
 .ring span { font-size: 1.9cqw; color: #c4c6c8; font-weight: 500; }
 @container (width < 500px) {
-  .budget { font-size: 3.6cqw; }
-  .spending { width: 50%; left: 5%; top: 22%; }
-  .split { right: 5%; width: 37%; top: 17%; }
+  .budget { grid-template-columns: 50% 37%; font-size: 3.6cqw; }
   .top span, .column { font-size: 0; }
   .top svg { width: 3cqw; height: 3cqw; }
   .note, .ring span { font-size: 2.95cqw; }

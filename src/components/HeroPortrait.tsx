@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
-import { CELL_H, CELL_W, FACE_FONT, drawFace, drawField } from "./heroArtwork";
+import { CELL_H, CELL_W, FACE_FONT, drawFace } from "./heroArtwork";
 import styles from "./HeroPortrait.module.css";
 
 const PORTRAIT = "/about/aspen-avatar.png";
@@ -58,16 +58,14 @@ function scatter(ctx: CanvasRenderingContext2D, face: HTMLCanvasElement) {
 
 export function HeroPortrait({ label }: { label: string }) {
   preload(PORTRAIT, { as: "image" });
-  const field = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const background = field.current;
     const host = portrait.current;
     const canvas = surface.current;
     const ctx = canvas?.getContext("2d");
-    if (!background || !host || !canvas || !ctx) return;
+    if (!host || !canvas || !ctx) return;
 
     const photo = new Image();
     photo.src = PORTRAIT;
@@ -126,7 +124,6 @@ export function HeroPortrait({ label }: { label: string }) {
     const resize = new ResizeObserver(() => {
       const width = host.clientWidth;
       if (!width) return;
-      drawField(background, host, family);
       if (!photo.naturalWidth) return;
       // Step by full rows so resizing never splits a glyph or rebuilds
       // the portrait for every pixel of a window drag.
@@ -155,7 +152,6 @@ export function HeroPortrait({ label }: { label: string }) {
     window.addEventListener("blur", leave);
     Promise.allSettled([photo.decode(), document.fonts.load(`${FACE_FONT} ${family}`)]).then(() => {
       if (disposed) return;
-      resize.observe(background);
       resize.observe(host);
     });
     return () => {
@@ -172,11 +168,8 @@ export function HeroPortrait({ label }: { label: string }) {
   }, []);
 
   return (
-    <>
-      <div className={styles.field} aria-hidden="true"><canvas ref={field} /></div>
-      <div ref={portrait} className={styles.portrait} role="img" aria-label={label}>
-        <canvas ref={surface} />
-      </div>
-    </>
+    <div ref={portrait} className={styles.portrait} role="img" aria-label={label}>
+      <canvas ref={surface} />
+    </div>
   );
 }

@@ -4,24 +4,20 @@
   color: #ef423c;
   background: #fafafa;
 }
-.map::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#fafafa 0%, #fafafa00 29%),
-    linear-gradient(90deg, #fafafae6 0%, #fafafa00 65%);
+.map > svg {
+  /* Keep the full route below the solid header. */
+  translate: 0 3.5cqw;
+  clip-path: inset(7.5cqw 0 0);
 }
 .directions {
   position: absolute;
   top: 29%;
   left: 8%;
-  z-index: 1;
   width: 34cqw;
   padding: 3.4cqw;
   color: white;
   background: #17181a;
   border-radius: 3.5cqw;
-  box-shadow: 0 2.4cqw 4cqw #25283032, 0 .5cqw 1cqw #25283020;
 }
 .turn, .audio { display: flex; align-items: center; gap: 2.5cqw; }
 .turn > svg { width: 9cqw; height: 9cqw; stroke-width: 2.5; }

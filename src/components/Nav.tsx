@@ -40,7 +40,7 @@ export function Nav() {
   return (
     <header className={styles.header}>
       <div className={`container-fluid ${styles.inner}`}>
-        <Link href="/" className={styles.home} onClick={onHomeAnchor}>
+        <Link href="/" className={styles.home} data-home={pathname === "/"} onClick={onHomeAnchor}>
           <Logo />
         </Link>
         <nav className={styles.pages}>

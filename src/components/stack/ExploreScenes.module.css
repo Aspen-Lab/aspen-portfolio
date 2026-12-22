@@ -61,15 +61,6 @@
 .metrics { opacity: .26; }
 .secondaryMetrics { stroke-dasharray: 3 4; opacity: .24; }
 .cross { opacity: .78; }
-.measure {
-  font: var(--type-micro) var(--font-mono);
-  fill: var(--color-mute);
-}
-.mobileMeasure {
-  font: 20px var(--font-mono);
-  text-anchor: middle;
-  fill: var(--color-mute);
-}
 .leaf {
   fill-opacity: 1;
   stroke: currentColor;

@@ -9,6 +9,11 @@
   "Hero": {
     "eyebrow": "Axel (YC W19) 创始设计工程师 · 西雅图 Bellevue",
     "portrait": "Aspen 的 ASCII 字符肖像",
+    "skills": {
+      "product": { "title": "产品设计", "detail": "我设计航班搜索和预订流程。" },
+      "frontend": { "title": "前端开发", "detail": "我用 React 开发和测试界面。" },
+      "brand": { "title": "品牌视觉", "detail": "我为 Axel 设计广告和邮件。" }
+    },
     "motto": "<line>好工具让你掌控更多，</line><line>却占用更少的注意力。</line>",
     "location": "西雅图 Bellevue",
     "headlineLine3a": "一股",
@@ -108,7 +113,6 @@
     }
   },
   "TechStack": {
-    "intro": "在 Axel 和自己的项目里，我负责界面设计与前端开发。",
     "categories": "技术栈分类"
   },
   "SideProjects": {

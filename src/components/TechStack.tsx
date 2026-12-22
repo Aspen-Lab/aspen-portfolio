@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useInView, useReducedMotion } from "motion/react";
-import { Icon } from "./Icon";
+import { VectorSquare } from "lucide-react";
+import { Icon, outlineProps } from "./Icon";
 import { stack } from "@/lib/work";
 import type { StackIcon } from "@/lib/work";
 import { Reveal } from "./Reveal";
@@ -46,7 +47,51 @@ const SCENES: Record<StackIcon, { en: [string, string]; cn: [string, string] }> 
   },
 };
 
-export function TechStack() {
+function ToolDock({ kind, items, name, cn }: {
+  kind: StackIcon;
+  items: string[];
+  name: string;
+  cn: boolean;
+}) {
+  const id = useId();
+  const [tip, setTip] = useState<number | null>(null);
+  const tools = TOOL_ROLES[kind];
+  return (
+    <div className={styles.dock} role="group" aria-label={cn ? `${name}工具` : `${name} tools`}>
+      {items.map((item, i) => (
+        <Fragment key={item}>
+          <button
+            type="button"
+            className={styles.tool}
+            aria-describedby={`${id}-tip-${i}`}
+            aria-label={item.includes(tools.labels[i]) ? item : `${tools.labels[i]} · ${item}`}
+            data-active={tip === i}
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") setTip(i); }}
+            onPointerLeave={(e) => { if (e.pointerType === "mouse") setTip(null); }}
+            onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setTip(i); }}
+            onBlur={() => setTip(null)}
+            onClick={(e) => {
+              e.currentTarget.focus({ preventScroll: true });
+              // A second tap dismisses the details without moving focus.
+              const hover = window.matchMedia("(hover: hover)").matches;
+              setTip(!hover && tip === i ? null : i);
+            }}
+            onKeyDown={(e) => { if (e.key === "Escape") setTip(null); }}
+          >
+            <StackToolIcon kind={kind} index={i} />
+            <span>{tools.labels[i]}</span>
+          </button>
+          <span className={styles.tip} id={`${id}-tip-${i}`} role="tooltip" hidden={tip !== i}>
+            <strong>{item}</strong>
+            {" "}{tools[cn ? "cn" : "en"][i]}
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+export function TechStack({ title }: { title: string }) {
   const cn = useLocale() === "cn";
   const t = useTranslations("TechStack");
   const reduce = useReducedMotion();
@@ -80,7 +125,7 @@ export function TechStack() {
   });
   const cat = localizedStack[active];
   const { icon: kind, label: name } = cat;
-  const [title, description] = SCENES[kind][cn ? "cn" : "en"];
+  const [sceneTitle, description] = SCENES[kind][cn ? "cn" : "en"];
   const sceneProps = { cn, compact, playing: entered && !reduce };
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -93,142 +138,96 @@ export function TechStack() {
       default: return;
     }
     event.preventDefault();
-    tabs.current[next]?.focus();
+    tabs.current[next]?.focus({ preventScroll: true });
   }
 
+  const guideLabel = cn ? "辅助线" : "Guides";
+  const replayLabel = cn ? `重播${name}演示` : `Replay ${name} demo`;
+
   return (
-    <section className="container-fluid">
+    <section id="stack" className={`container-fluid ${styles.stack}`} aria-labelledby={`${id}-heading`}>
+      <header className={styles.header}>
+        <h2 id={`${id}-heading`} className="type-section type-editorial">{title}</h2>
+        <span className={styles.current} aria-hidden>{name}</span>
+        <div className={styles.tabs} role="tablist" aria-label={t("categories")}>
+          {localizedStack.map((category, i) => (
+            <button
+              key={category.icon}
+              ref={(node) => { tabs.current[i] = node; }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-label={category.label}
+              aria-selected={i === active}
+              aria-controls={`${id}-panel`}
+              tabIndex={i === active ? 0 : -1}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+              onKeyDown={(event) => moveTab(event, i)}
+              className={styles.tab}
+              title={category.label}
+            >
+              <StackCategoryIcon kind={category.icon} />
+              <span>{category.label}</span>
+            </button>
+          ))}
+        </div>
+      </header>
       <Reveal>
-        <p className={styles.intro}>{t("intro")}</p>
-        {compact ? (
-          <div className={styles.picker}>
-            <label className={styles.select}>
-              <span aria-live="polite">{name}</span>
-              <Icon name="chevron-right" size="compact" />
-              <select
-                aria-label={t("categories")}
-                aria-controls={`${id}-panel`}
-                value={active}
-                onChange={(event) => setActive(Number(event.target.value))}
-              >
-                {localizedStack.map((item, i) => <option key={item.icon} value={i}>{item.label}</option>)}
-              </select>
-            </label>
-            <span aria-hidden="true" className={styles.count}>{active + 1} / {stack.length}</span>
-            <button
-              type="button"
-              className="action-icon"
-              aria-label={cn ? "上一分类" : "Previous category"}
-              onClick={() => setActive((active + stack.length - 1) % stack.length)}
-            >
-              <Icon name="chevron-left" />
-            </button>
-            <button
-              type="button"
-              className="action-icon"
-              aria-label={cn ? "下一分类" : "Next category"}
-              onClick={() => setActive((active + 1) % stack.length)}
-            >
-              <Icon name="chevron-right" />
-            </button>
-          </div>
-        ) : (
-          <div className={styles.tabs} role="tablist" aria-label={t("categories")}>
-            {localizedStack.map((category, i) => (
-              <button
-                key={category.icon}
-                ref={(node) => { tabs.current[i] = node; }}
-                type="button"
-                role="tab"
-                id={`${id}-tab-${i}`}
-                aria-selected={i === active}
-                aria-controls={`${id}-panel`}
-                tabIndex={i === active ? 0 : -1}
-                onFocus={() => setActive(i)}
-                onClick={() => setActive(i)}
-                onKeyDown={(event) => moveTab(event, i)}
-                className={`tab-line ${styles.tab}`}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </Reveal>
-
-      <Reveal delay={0.08}>
         <div
-          className={styles.panel}
+          className={styles.stage}
+          data-guides={kind !== "design" || guides}
           id={`${id}-panel`}
-          role={compact ? "group" : "tabpanel"}
-          aria-label={compact ? name : undefined}
-          aria-labelledby={compact ? undefined : `${id}-tab-${active}`}
+          role="tabpanel"
+          aria-labelledby={`${id}-tab-${active}`}
         >
-          <figure className={styles.figure}>
-            <div className={styles.stage} data-guides={kind !== "design" || guides}>
-              <div className={styles.toolbar}>
-                <span className={styles.title}>
-                  <StackCategoryIcon kind={kind} />
-                  {title}
-                </span>
-                {kind === "design" && (
-                  <button
-                    type="button"
-                    className={styles.guides}
-                    role="switch"
-                    aria-checked={guides}
-                    onClick={() => setGuides(!guides)}
-                  >
-                    {cn ? "辅助线" : "Guides"}
-                    <span aria-hidden="true" />
-                  </button>
-                )}
-                <button
-                  className={styles.replay}
-                  type="button"
-                  onClick={() => setReplay((value) => value + 1)}
-                  aria-label={cn ? `重播${name}演示` : `Replay ${name} demo`}
-                >
-                  <Icon name="rotate-ccw" size="compact" />
-                  <span>{cn ? "重播" : "Replay"}</span>
-                </button>
-              </div>
-              <div
-                ref={sceneViewport}
-                className={styles.sceneViewport}
-                role="img"
-                aria-label={kind === "design" && !guides ? (cn ? "Aspen 标志" : "Aspen logo") : description}
+          <div className={styles.toolbar}>
+            {cat.link && (
+              <a href={cat.link.href} target="_blank" rel="noreferrer" className={`text-action ${styles.caseLink}`}>
+                {cat.link.label}<Icon name="arrow-up-right" size="compact" />
+              </a>
+            )}
+            {kind === "design" && (
+              <button
+                type="button"
+                className={styles.control}
+                role="switch"
+                aria-label={guideLabel}
+                title={guideLabel}
+                aria-checked={guides}
+                onClick={() => setGuides(!guides)}
               >
-                <div key={`${kind}-${replay}`} className={styles.scene}>
-                  {loadScene && (
-                    kind === "frontend" || kind === "email" || kind === "backend"
-                      ? <BuildScene kind={kind} {...sceneProps} />
-                      : <ExploreScene kind={kind} guides={guides} {...sceneProps} />
-                  )}
-                </div>
-              </div>
-            </div>
-            <figcaption className={styles.caption}>
-              {cat.note}
-              {cat.link && (
-                <a href={cat.link.href} target="_blank" rel="noreferrer" className={`text-action ${styles.caseLink}`}>
-                  {cat.link.label}<Icon name="arrow-up-right" />
-                </a>
+                <VectorSquare {...outlineProps("inline")} />
+              </button>
+            )}
+            <button
+              className={styles.control}
+              type="button"
+              onClick={() => setReplay((value) => value + 1)}
+              aria-label={replayLabel}
+              title={replayLabel}
+              hidden={!!reduce}
+            >
+              <Icon name="rotate-ccw" />
+            </button>
+          </div>
+          <div
+            ref={sceneViewport}
+            className={styles.sceneViewport}
+            data-compact={compact}
+            role="img"
+            aria-label={kind === "design" && !guides ? (cn ? "Aspen 标志" : "Aspen logo") : description}
+          >
+            <div key={`${kind}-${replay}`} className={styles.scene}>
+              {loadScene && (
+                kind === "frontend" || kind === "email" || kind === "backend"
+                  ? <BuildScene kind={kind} {...sceneProps} />
+                  : <ExploreScene kind={kind} guides={guides} {...sceneProps} />
               )}
-            </figcaption>
-          </figure>
-
-          <ul key={kind} className={styles.tools} aria-label={cn ? `${name}工具` : `${name} tools`}>
-            {cat.items.map((item, index) => (
-              <li key={item} className={styles.tool}>
-                <span className={styles.mark}><StackToolIcon kind={kind} index={index} /></span>
-                <div>
-                  <span>{item}</span>
-                  <p>{TOOL_ROLES[kind][cn ? "cn" : "en"][index]}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+            </div>
+          </div>
+          <p className="sr-only">{sceneTitle}{cn ? "。" : ". "}{cat.note}</p>
+          <ToolDock key={kind} kind={kind} name={name} items={cat.items} cn={cn} />
         </div>
       </Reveal>
     </section>

@@ -13,15 +13,17 @@
 }
 .activity { margin-top: var(--space-grid); }
 .card {
+  --activity-bg: #141414;
+  scroll-margin-top: var(--anchor-offset);
   min-width: 0;
   container-type: inline-size;
   display: grid;
-  grid-template-rows: auto 1fr auto;
   align-items: center;
   gap: var(--aspen-space-4);
   padding: var(--aspen-space-4) var(--space-card) var(--space-card);
   border-radius: var(--aspen-radius-card);
-  background: var(--color-cream);
+  background: var(--activity-bg);
+  border: 1px solid var(--color-well);
 }
 .headingLink, .switchView {
   display: inline-flex;
@@ -46,16 +48,19 @@
   mask: url(/logos/axel.svg) left center / auto 100% no-repeat;
 }
 
+.readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44%;
+  align-items: center;
+  gap: var(--aspen-space-4);
+}
+
 .figures {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--aspen-space-2);
 }
-.figures > div { display: flex; flex-direction: column-reverse; gap: 6px; }
-.figures > div + div {
-  padding-left: 5cqw;
-  border-left: 1px solid var(--color-line);
-}
+.figures > div { display: flex; flex-direction: column-reverse; gap: var(--aspen-space-2); }
 .figures dt, .detail {
   color: var(--color-mute);
   font-size: var(--type-detail);
@@ -63,14 +68,41 @@
 }
 .figures dd {
   font-family: var(--heading-font);
-  font-size: var(--type-section);
-  line-height: var(--leading-title);
+  font-size: clamp(var(--type-section), 8cqw, 2.625rem);
+  line-height: 1.05;
   letter-spacing: var(--tracking-heading);
+  font-variant-numeric: tabular-nums;
 }
-@container (width < 360px) {
-  .figures dd { font-size: clamp(20px, 8.2cqw, 28px); }
-  .figures > div + div { padding-left: 3cqw; }
-  .card .headingLink { font-size: var(--type-body); gap: 8px; }
+.detail {
+  display: flex;
+  gap: var(--aspen-space-2);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.detail > svg { color: var(--color-soft); }
+.visual { position: relative; width: 100%; aspect-ratio: 2; }
+.globe {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight { transition: transform var(--motion-reveal); }
+  .card:has(.headingLink:is(:hover, :focus-visible)) .flight { transform: translate(8px, -5px); }
+}
+
+@container (width < 415px) {
+  .readout { grid-template-columns: minmax(0, 1fr) 60%; gap: var(--aspen-space-2); }
+  .figures { grid-template-columns: 1fr; gap: var(--aspen-space-4); }
+  .figures > div { gap: var(--aspen-space-1); }
+  .figures dd { font-size: var(--type-section); }
+  .card .headingLink { font-size: var(--type-body); gap: var(--aspen-space-2); }
+}
+@container (width < 300px) {
+  .readout { grid-template-columns: minmax(0, 1fr) 58%; }
+  .detail { font-size: var(--type-micro); }
 }
 
 /* Use the same photo size and caption baseline for both personal stories. */

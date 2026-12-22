@@ -3,7 +3,7 @@
 const { abs, cos, exp, min, max, sin } = Math;
 const clamp = (n: number) => max(-1, min(1, n));
 
-// Match the dark hero's iris, ink and flare as the pointer wakes the leaf.
+// Transition each glyph from gray to its hover color.
 function tint(gray: number, target: number, amount: number) {
   const channel = (shift: number) => Math.round(gray + (((target >> shift) & 255) - gray) * amount);
   return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
@@ -49,19 +49,10 @@ export function animateLeaf(canvas: HTMLCanvasElement, link: HTMLAnchorElement) 
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
     const color = energy * energy * (3 - 2 * energy);
-    const iris = 0xc2bfff;
+    const ink = tint(224, 0xc2bfff, color);
     const flare = tint(255, 0x52faff, color);
-    if (energy > 0.01) {
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 0.44);
-      glow.addColorStop(0, "#6a5dff95");
-      glow.addColorStop(0.5, "#434eff3a");
-      glow.addColorStop(1, "#434eff00");
-      ctx.globalAlpha = energy;
-      ctx.fillStyle = glow;
-      ctx.fillRect(-half, -half, width, width);
-    }
 
-    ctx.fillStyle = tint(221, iris, color);
+    ctx.fillStyle = ink;
     ctx.font = `600 ${step * 2.1}px ${font}`;
     for (let i = 0; i < 18; i++) {
       const t = i * 23.14 + time * (0.34 + (i % 3) * 0.08);
@@ -71,12 +62,6 @@ export function animateLeaf(canvas: HTMLCanvasElement, link: HTMLAnchorElement) 
       ctx.fillText("+.:*.."[i % 6], u - dx * 12, v - dy * 10);
     }
 
-    const ink = ctx.createLinearGradient(-size * 0.36, -size * 0.4, size * 0.36, size * 0.4);
-    ink.addColorStop(0, tint(255, 0xedfaff, color));
-    ink.addColorStop(0.32 + 0.09 * sin(time), tint(170, iris, color));
-    ink.addColorStop(0.55, tint(250, 0xedfaff, color));
-    ink.addColorStop(0.8, tint(187, iris, color));
-    ink.addColorStop(1, flare);
     ctx.font = `750 ${step * 1.8}px ${font}`;
     const c = cos(roll), s = sin(roll);
     const stripeX = 13 * cos(angle) - 9 * sin(angle);

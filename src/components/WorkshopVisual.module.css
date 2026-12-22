@@ -6,9 +6,7 @@
   place-items: center;
   container-type: inline-size;
   min-width: 0;
-  margin-left: -8%;
   pointer-events: none;
-  background: radial-gradient(ellipse, #383838, transparent 69%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -16,18 +14,14 @@
   @keyframes enter { from { opacity: 0; transform: translateY(5px); } }
 }
 
-.art[data-study="product"], .art[data-study="research"] {
-  background: none;
-  mask-image: linear-gradient(to right, transparent, black 26%);
+@media (width >= 700px) {
+  .art[data-study="research"], .art[data-study="brand"] { margin-left: var(--space-grid); }
 }
 
 .photo { object-fit: cover; filter: grayscale(1); }
 .art[data-study="product"] .photo {
   object-fit: contain;
   transform: scale(.92);
-  mask-image: linear-gradient(to bottom, transparent, black 6%, black 94%, transparent),
-              linear-gradient(to right, transparent, black 18%, black 82%, transparent);
-  mask-composite: intersect;
 }
 .art[data-study="research"] .photo { filter: grayscale(1) brightness(1.42); }
 
@@ -37,7 +31,6 @@
   border-radius: var(--aspen-radius-small);
   background: var(--color-cream);
   overflow: hidden;
-  box-shadow: 0 14px 32px #0008;
 }
 .window img { width: 100%; filter: grayscale(1); }
 .bar {
@@ -59,9 +52,6 @@
   box-shadow: 9px 0 var(--color-disabled), 18px 0 var(--color-raised);
 }
 
-.art[data-study="brand"] {
-  background: radial-gradient(ellipse at bottom, #262626, transparent 72%);
-}
 .sky {
   --night: #101010;
   --frame-ink: #eee;
@@ -69,7 +59,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  mask-image: linear-gradient(to right, transparent, black 22%);
 }
 .lockup {
   width: 50%;
@@ -85,10 +74,9 @@
   width: 58%;
   aspect-ratio: 1.6;
   margin-top: 17%;
-  background: linear-gradient(#494949, #171717);
+  background: var(--color-well);
   border-radius: 2cqw;
   transform: rotate(-6deg);
-  box-shadow: 0 12px 30px #0009;
 }
 .envelope::before, .envelope::after {
   content: "";
@@ -97,17 +85,17 @@
   border-radius: inherit;
   z-index: 1;
   clip-path: polygon(0 0, 50% 59%, 100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(112deg, #999, #565656 49%, #888 50%, #555);
+  background: #777;
 }
 .envelope::after {
   clip-path: polygon(0 99%, 45% 50%, 50% 49%, 55% 50%, 100% 99%, 100% 100%, 0 100%);
-  background: linear-gradient(166deg, #bbb, #505050);
+  background: var(--color-disabled);
 }
 .letter {
   position: absolute;
   inset: -47% 5% 12%;
-  background: linear-gradient(white 38%, #d4d4d4);
-  color: #1b1b1b;
+  background: var(--color-ink);
+  color: var(--color-paper);
   border-radius: 1.5cqw;
   display: flex;
   align-items: center;
@@ -145,8 +133,8 @@
 .track svg { width: 100%; height: 100%; fill: none; stroke: var(--color-soft); }
 .app, .checklist {
   border-radius: 3cqw;
-  box-shadow: inset 0 1px #ffffff38, 0 10px 24px #0006;
-  background: linear-gradient(140deg, #3b3b3b, #1b1b1b);
+  border: 1px solid var(--color-line);
+  background: var(--color-cream);
 }
 .app {
   display: grid;
@@ -168,10 +156,8 @@
 @media (width < 700px) {
   .art {
     grid-area: 1 / 1;
-    margin: 0;
     aspect-ratio: 1.55;
     overflow: hidden;
   }
-  .art[data-study="product"], .art[data-study="research"], .sky { mask-image: none; }
   .art[data-study="product"] .photo { transform: none; }
 }

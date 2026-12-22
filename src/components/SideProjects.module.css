@@ -99,7 +99,7 @@
 .line { margin-top: var(--aspen-space-1); }
 .arrow { color: var(--color-mute); margin-top: 2px; }
 
-/* InPhase uses its original voice panel over a full-width sound wave. */
+/* Keep the sound wave in the illustration column, clear of the caption. */
 .lead { grid-column: 1 / -1; }
 .lead .project {
   position: relative;
@@ -111,8 +111,7 @@
   min-height: clamp(320px, 29vw, 360px);
   padding: var(--space-column);
   border-radius: var(--aspen-radius-feature);
-  background: radial-gradient(ellipse at 74% 50%, var(--color-cream), transparent 54%),
-              color-mix(in srgb, var(--color-paper) 72%, black);
+  background: #131313;
 }
 
 .lead .cover {
@@ -127,13 +126,12 @@
   z-index: -1;
   right: 0;
   top: 0;
-  width: 78%;
+  width: 53%;
   height: 100%;
   fill: none;
   stroke: var(--color-ink);
   stroke-width: .7;
   opacity: .38;
-  mask-image: linear-gradient(to right, transparent 6%, #000 38%);
 }
 
 /* The central panel occupies x=96..1504 and y=299..702 of the 1600×1000 shot. */
@@ -141,7 +139,6 @@
   width: 88%;
   aspect-ratio: 1408 / 403;
   border-radius: 2.85% / 10%;
-  box-shadow: 0 20px 44px -8px rgb(0 0 0 / 55%);
 }
 .lead .image { transform: scale(calc(1600 / 1408)); }
 .lead .caption { grid-area: 1 / 1; }
@@ -231,7 +228,7 @@ a.project:active .image { opacity: .82; }
   .lead .caption { grid-area: 2 / 1; padding: 0 var(--space-card) var(--space-card); }
   .lead .line { max-width: 46ch; }
   .lead .shot { width: 100%; }
-  .wave { width: 100%; mask-image: linear-gradient(black 70%, transparent); }
+  .wave { width: 100%; }
   .category { margin-bottom: var(--aspen-space-2); }
 }
 

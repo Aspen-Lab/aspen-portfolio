@@ -9,7 +9,12 @@
   "Hero": {
     "eyebrow": "Founding Design Engineer at Axel (YC W19) · Bellevue, WA",
     "portrait": "ASCII portrait of Aspen",
-    "motto": "<line>Good tools give you</line> <line>more control and</line> <line>demand less attention.</line>",
+    "skills": {
+      "product": { "title": "Product design", "detail": "I design how people book flights." },
+      "frontend": { "title": "Frontend engineering", "detail": "I build and test React interfaces." },
+      "brand": { "title": "Brand identity", "detail": "I create Axel’s ads and emails." }
+    },
+    "motto": "<line>Good tools give you more control</line> <line>and demand less attention.</line>",
     "location": "Bellevue, WA",
     "headlineLine3a": "One ",
     "headlineLine3Italic": "leverage",
@@ -108,7 +113,6 @@
     }
   },
   "TechStack": {
-    "intro": "I design and build interfaces at Axel and for my own products.",
     "categories": "Tech stack categories"
   },
   "SideProjects": {

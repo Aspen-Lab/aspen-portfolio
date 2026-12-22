@@ -4,7 +4,9 @@ import { useId, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Icon } from "./Icon";
+import { TrendingUp } from "lucide-react";
+import { Icon, outlineProps } from "./Icon";
+import { AxelGlobe } from "./AxelGlobe";
 import { CapabilityRadar } from "./CapabilityRadar";
 import { CommitCard } from "./CommitCalendar";
 import { PersonalArtifacts } from "./PersonalArtifacts";
@@ -57,7 +59,7 @@ function PersonalityCard({ cn }: { cn: boolean }) {
 
 function TeamMilestones({ cn }: { cn: boolean }) {
   return (
-    <div className={styles.card}>
+    <div id="milestones" className={styles.card}>
       <h3>
         <Link href="/work/axel" className={`text-action ${styles.headingLink}`}>
           <span className={styles.axel} aria-hidden="true" />
@@ -65,13 +67,17 @@ function TeamMilestones({ cn }: { cn: boolean }) {
           <Icon name="arrow-up-right" size="control" />
         </Link>
       </h3>
-      <dl className={styles.figures}>
-        <div><dt>{cn ? "交易总额" : "GMV"}</dt><dd>30M</dd></div>
-        <div><dt>{cn ? "用户" : "Users"}</dt><dd>150K</dd></div>
-        <div><dt>{cn ? "收入" : "Revenue"}</dt><dd>{cn ? "增长中" : "Rising"}</dd></div>
-      </dl>
+      <div className={styles.readout}>
+        <dl className={styles.figures}>
+          <div><dt>{cn ? "交易总额" : "GMV"}</dt><dd>30M</dd></div>
+          <div><dt>{cn ? "用户" : "Users"}</dt><dd>150K</dd></div>
+        </dl>
+        <div className={styles.visual}><AxelGlobe /></div>
+      </div>
       <p className={styles.detail}>
-        {cn ? "团队从零起步，交易额与用户数同步增长。" : "The team grew both GMV and user count from zero."}
+        <TrendingUp {...outlineProps("inline")} />
+        {cn ? "营收增长中" : "Revenue rising"}
+        <span className="sr-only">{cn ? "，团队交易额和用户数均从零起步。" : ". GMV and user count both grew from zero."}</span>
       </p>
     </div>
   );

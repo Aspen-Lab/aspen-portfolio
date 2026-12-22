@@ -1,47 +1,52 @@
-.scene { display: block; width: 100%; height: auto; overflow: visible; color: var(--color-ink); font-family: var(--font-sans); }
-/* The illustrated tool panels sit above the demo well. White paper in
-   the email preview keeps its own palette. */
-.surface { fill: var(--color-cream); stroke: var(--color-line); }
-.rule { fill: none; stroke: var(--color-line); stroke-width: 1; }
-.glyph { fill: none; stroke: var(--color-soft); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.connection { stroke: var(--grey-3); stroke-width: 1.5; }
-.packet { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 16 120; stroke-dashoffset: -100; opacity: 0; }
-.filename { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); }
-.name { font-size: var(--type-detail); fill: var(--color-ink); }
-.micro { font-size: var(--type-detail); fill: var(--color-mute); }
-.code { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); }
-.codeBright { font: var(--type-detail) var(--font-mono); fill: var(--color-ink); }
-.lineNumber { font: var(--type-detail) var(--font-mono); fill: var(--color-mute); text-anchor: middle; }
-.dimFill { fill: var(--color-soft); }
-.placeholder { stroke: var(--color-soft); stroke-width: 2; }
-.placeholderQuiet { stroke: var(--color-on-action); stroke-width: 2; }
-.previewHeading { font-size: var(--type-title); font-weight: 700; letter-spacing: var(--tracking-heading); fill: var(--color-ink); }
-.buttonText { font-size: var(--type-detail); fill: var(--color-on-action); }
-.paperMicro { font-size: var(--type-detail); fill: var(--color-on-action-muted); }
-.emailGreeting { font-size: var(--type-body); fill: var(--color-on-action); }
-.emailButton { font-size: var(--type-detail); fill: var(--color-ink); }
-.stageCheck { fill: none; stroke: var(--color-soft); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 15; stroke-dashoffset: 0; }
-/* Lift the highlighted line above the code panel. */
-.codeHighlight, .templateHighlight { fill: var(--color-raised); }
-
-.scene[data-playing="true"] .input { animation: settle 360ms cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .packet { animation: transmit 550ms var(--delay, 0ms) ease-in-out both; }
-.scene[data-playing="true"] .codeHighlight { animation: highlight 1050ms ease both; }
-.scene[data-playing="true"] .frontendResult { animation: arrive 480ms 380ms cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .buttonReveal { animation: arrive 360ms 650ms cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .templateHighlight { animation: highlight 1150ms 120ms ease both; }
-.scene[data-playing="true"] .emailResult { animation: arrive 500ms 700ms cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .source { animation: settle 360ms calc(var(--i) * 70ms) cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .stage { animation: arrive 360ms calc(240ms + var(--i) * 130ms) cubic-bezier(.2,.8,.2,1) both; }
-.scene[data-playing="true"] .stageCheck { animation: check 280ms calc(440ms + var(--i) * 130ms) ease both; }
-.scene[data-playing="true"] .databaseResult { animation: arrive 420ms 1120ms cubic-bezier(.2,.8,.2,1) both; }
-
-@keyframes settle { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes arrive { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes transmit { 0% { stroke-dashoffset: 20; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
-@keyframes highlight { 0%, 30% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes check { from { stroke-dashoffset: 15; } to { stroke-dashoffset: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .scene[data-playing="true"] * { animation: none !important; }
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
+.surface { fill: var(--color-cream); stroke: var(--color-line); }
+.rule, .connection { fill: none; stroke: var(--color-line); }
+.connection { stroke-width: 1.5; }
+.glyph, .darkGlyph, .stageCheck {
+  fill: none;
+  stroke: var(--color-mute);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.darkGlyph { stroke: var(--color-on-action); }
+.record { stroke: var(--color-soft); stroke-width: 3; stroke-linecap: round; }
+.label { font-size: var(--type-detail); fill: var(--color-mute); }
+.code { font: var(--type-detail) var(--font-mono); fill: currentColor; }
+.name { font-size: var(--type-detail); fill: currentColor; }
+.heading, .greeting {
+  font-size: var(--type-title);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  fill: currentColor;
+}
+.greeting { fill: var(--color-on-action); }
+.stageCheck { stroke-dasharray: 20; }
+.packet { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 16 120; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-playing="true"] .input { animation: settle 360ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .packet { animation: transmit 550ms var(--delay) ease-in-out both; }
+  .scene[data-playing="true"] .frontendResult { animation: arrive 480ms 380ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .phone { animation: arrive 360ms 650ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .emailResult { animation: arrive 500ms 700ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .source { animation: settle 360ms calc(var(--i) * 70ms) var(--ease-arrive) both; }
+  .scene[data-playing="true"] .filter { animation: arrive 320ms 550ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .databaseResult { animation: arrive 420ms 900ms var(--ease-arrive) both; }
+  .scene[data-playing="true"] .stageCheck { animation: check 280ms calc(1040ms + var(--i) * 90ms) ease both; }
+}
+
+@keyframes settle { from { opacity: .4; transform: translateY(3px); } }
+@keyframes arrive { from { opacity: 0; transform: translateX(-5px); } }
+@keyframes transmit {
+  0% { stroke-dashoffset: 20; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes check { from { stroke-dashoffset: 20; } }

@@ -748,7 +748,7 @@ export const stack: StackCategory[] = [
   },
   {
     icon: "email",
-    label: "Email engineering",
+    label: "Email",
     items: [
       "Customer.io",
       "Liquid templating",
@@ -759,7 +759,7 @@ export const stack: StackCategory[] = [
   },
   {
     icon: "backend",
-    label: "Backend & data",
+    label: "Backend",
     items: [
       "Python 3.10+ asyncio",
       "SQLite + YAML",

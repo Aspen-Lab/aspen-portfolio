@@ -19,7 +19,7 @@ const strands = Array.from({ length: 36 }, (_, i) => {
   const t = i / 35;
   const low = 331 - 92 * t;
   const high = 34 + 94 * t;
-  return `M-20 ${110 + 118 * t}
+  return `M24 180
     C90 ${120 + 90 * t} ${125 + t * 40} ${low} ${278 + t * 90} ${low}
     S${500 + t * 72} ${high} ${646 + t * 65} ${high}
     S850 ${265 - 205 * t} 970 ${235 - 195 * t}`;

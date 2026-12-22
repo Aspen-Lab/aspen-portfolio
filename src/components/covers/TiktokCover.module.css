@@ -6,31 +6,11 @@
   justify-content: center;
   gap: 3.4cqw;
   padding-top: 6.5cqw;
-  background:
-    radial-gradient(ellipse 53% 88% at 7% 100%, #25f4ee36, transparent 87%),
-    radial-gradient(ellipse 54% 80% at 92% 102%, #fe2c5547, transparent 90%),
-    linear-gradient(172deg, #0c0c0f 4%, #18181d 66%, #111116);
+  background: #0d0d10;
   color: #161823;
   letter-spacing: -.018em;
 }
-.kyc::before, .kyc::after {
-  content: "";
-  position: absolute;
-  width: 114%;
-  height: 86%;
-  top: 51%;
-  rotate: -9deg;
-  border-radius: 50%;
-  border-top: .14cqw solid #ff78994a;
-  box-shadow: 0 -1.4cqw 4cqw #fe2c550e;
-}
-.kyc::after {
-  rotate: 11deg;
-  border-color: #78fffa45;
-  box-shadow: 0 -1.4cqw 4cqw #25f4ee0c;
-}
 .sheet {
-  z-index: 1;
   width: 37cqw;
   height: 38.8cqw;
   padding: 2.5cqw;
@@ -39,7 +19,6 @@
   font-size: 1.88cqw;
   font-weight: 560;
   line-height: 1.2;
-  box-shadow: 0 .35cqw .7cqw #0003, 0 2.4cqw 4cqw -1.2cqw #0009;
 }
 .nav, .progress, .field, .option {
   display: flex;
@@ -98,10 +77,9 @@
 .document {
   margin: 2.3cqw auto;
   position: relative;
-  background: linear-gradient(127deg, #d6f4f4, #e9ecfa 49%, #ffe4ea);
+  background: #e9ecf6;
   width: 22cqw;
   border-radius: 1.55cqw;
-  box-shadow: 0 .6cqw 1.5cqw #16182310;
 }
 .document > svg { width: 100%; border-radius: inherit; }
 .document span {
