@@ -1,23 +1,197 @@
 .portrait {
+  position: relative;
   width: var(--portrait-size);
-  /* Snap the canvas to whole 3 × 4 px glyphs. */
-  width: round(nearest, var(--portrait-size), 12px);
+  /* Four columns and three rows form a square. Align the glyphs with the
+     canvas edges to prevent interference patterns in the bright areas. */
+  --glyph-tile: 18px;
+  width: round(nearest, var(--portrait-size), var(--glyph-tile));
   aspect-ratio: 1;
   font-family: var(--font-mono);
   flex: none;
-  translate: 6% 0;
+  margin-bottom: var(--aspen-space-4);
 }
-.portrait canvas {
+@container (max-width: 315px) {
+  .portrait { --glyph-tile: 15px; }
+}
+@container (min-width: 900px) {
+  .portrait { --glyph-tile: 24px; }
+}
+.portrait [role="img"],
+.portrait canvas,
+.curve {
   pointer-events: none;
   display: block;
   width: 100%;
   height: 100%;
 }
+.curve {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  stroke: var(--color-mute);
+  stroke-width: 1.15;
+}
+.curve * { vector-effect: non-scaling-stroke; }
+.sweep { stroke: var(--color-ink); }
+.sweep:first-of-type { stroke: var(--color-paper); stroke-width: 3; }
+.guides {
+  stroke: var(--color-disabled);
+  stroke-width: .8;
+  fill: var(--color-disabled);
+}
+.tail {
+  stroke: var(--color-soft);
+  stroke-dasharray: 2 6;
+}
+.anchors {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  fill: var(--color-paper);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .portrait canvas { animation: breathe 9s ease-in-out infinite; }
   .portrait[data-paused] canvas { animation-play-state: paused; }
+  .sweep {
+    stroke-dasharray: 1;
+    animation: draw 960ms var(--ease-arrive) 150ms backwards;
+  }
+  .guides, .anchors, .tail { animation: show var(--motion-reveal) 460ms backwards; }
 }
-@keyframes breathe {
-  50% { opacity: .91; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes show { from { opacity: 0; } }
+@keyframes breathe { 50% { opacity: .94; } }
+
+.ink {
+  --night: var(--color-paper);
+  --frame-ink: var(--color-ink);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-ink);
+  opacity: 0;
+}
+.ink[data-visible] { opacity: 1; }
+.ink text {
+  paint-order: stroke;
+  stroke: var(--color-paper);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.wordmark { filter: invert(1); }
+.portrait[data-shape] .curve {
+  opacity: 0;
+  transform: rotate(4deg);
+}
+
+/* One caption shares the stage with the current illustration. Each
+   chapter remains directly reachable in keyboard navigation order. */
+.captions {
+  position: absolute;
+  width: 100%;
+  top: 78%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.caption {
+  grid-area: 1 / 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aspen-space-1);
+  font: 450 var(--type-detail)/1.5 var(--font-mono);
+  letter-spacing: -.035em;
+  color: var(--color-mute);
+  opacity: 0;
+}
+.caption:lang(zh) {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+.caption:is([data-visible], :focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.caption:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+  --arrow-ink: currentColor;
+  --arrow-shift: 2px;
+  --link-decoration: currentColor;
+}
+.pause {
+  position: absolute;
+  border-radius: 50%;
+  cursor: pointer;
+  bottom: -24px;
+  right: -6%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-soft);
+  transition: color var(--motion-feedback), background-color var(--motion-feedback);
+}
+.pause:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+  background: var(--color-well);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .curve { transition: opacity 680ms ease, transform 1.4s var(--ease-arrive); }
+  .ink, .caption { transition: opacity 140ms ease; }
+  .ink[data-visible], .caption[data-visible] {
+    transition: opacity 380ms var(--ease-arrive), color var(--motion-feedback);
+  }
+  .captions:focus-within .caption { transition: none; }
+  .ink[data-visible] .pointer { animation: select 800ms var(--ease-arrive) both; }
+  .ink[data-visible] .plane { animation: fly 760ms var(--ease-arrive) both; }
+  .ink[data-visible] .code { animation: type 620ms steps(14) 120ms backwards; }
+  .ink[data-visible] .check {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: confirm 440ms var(--ease-arrive) 680ms backwards;
+  }
+  .ink[data-visible] .wordmark { animation: reveal 680ms var(--ease-arrive) 100ms backwards; }
+}
+@keyframes select {
+  from { opacity: 0; transform: translate(19px, 20px); }
+  70% { transform: translate(-2px, -3px); }
+}
+@keyframes fly {
+  from { opacity: 0; transform: translate(-12px, 6px) rotate(-3deg); }
+}
+@keyframes type {
+  from { clip-path: inset(0 75% 0 0); }
+  to { clip-path: inset(0 24% 0 0); }
+}
+@keyframes confirm {
+  from { opacity: 0; transform: scale(.4); }
+  68% { transform: scale(1.08); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@container (max-width: 830px) {
+  .portrait { margin-bottom: var(--aspen-space-6); }
+  .pause { bottom: -36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pause { display: none; }
+  .portrait { margin-bottom: 56px; }
+  .captions {
+    display: flex;
+    justify-content: space-around;
+    top: 102%;
+    left: -8%;
+    width: 116%;
+  }
+  .caption { opacity: 1; pointer-events: auto; }
+  .caption svg { display: none; }
+}
+@container (max-width: 990px) {
+  @media (prefers-reduced-motion: reduce) {
+    .wide { display: none; }
+  }
 }

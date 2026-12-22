@@ -25,8 +25,8 @@ function grain() {
 // at fractional browser zoom. The visible canvas scales as a whole in CSS.
 export const CELL_W = 9;
 export const CELL_H = 12;
-export const FACE_FONT = "750 14px";
-const GLYPHS = ".:+xX0M";
+export const FACE_FONT = "650 13px";
+export const GLYPHS = ".:-+*X0#M";
 
 // Center each mark by its ink bounds. This keeps short marks on the same
 // grid as capitals, and lets the pointer move complete characters.
@@ -46,6 +46,10 @@ function glyphStrip(family: string) {
   }
   return strip;
 }
+
+// Screen coordinates span [-1, 1]. Retain depth and luminance for the
+// transition so the final frame lands on the original typeset portrait.
+export type Glyph = { x: number; y: number; z: number; tone: number };
 
 export function drawFace(photo: HTMLImageElement, cols: number, family: string) {
   const rows = cols * CELL_W / CELL_H;
@@ -68,30 +72,36 @@ export function drawFace(photo: HTMLImageElement, cols: number, family: string) 
   const ctx = canvas.getContext("2d")!;
   const strip = glyphStrip(family);
   const random = grain();
+  const points: Glyph[] = [];
 
   for (let row = 1; row < rows - 1; row++) {
     const y = (row + 0.5) / rows;
     // The far eye sits very close to the left edge of the original crop.
     const eyeLine = bell((y - 0.338) / 0.042);
     const leftFade = 0.2 - 0.165 * bell((y - 0.345) / 0.14);
-    const vertical = fade((y - 0.01) / 0.2) * fade((1 - y) / 0.16);
+    const vertical = fade(y / 0.13) * fade((1 - y) / 0.12);
     for (let col = 1; col < cols - 1; col++) {
       const x = (col + 0.5) / cols;
       const i = (row * cols + col) * 4;
       const near = (pixels[i - 4] + pixels[i + 4] + pixels[i - 4 * cols] + pixels[i + 4 * cols]) / 4;
-      const value = pixels[i] + 0.48 * (pixels[i] - near);
+      const value = pixels[i] + 0.75 * (pixels[i] - near);
       const lift = eyeLine * (1.55 * bell((x - 0.45) / 0.136) + 2.4 * bell((x - 0.05) / 0.1));
-      const light = clamp((value - 3) * (1 + lift) / 198) ** 0.63;
+      const light = clamp((value - 2) * (1 + lift) / 182) ** 0.72;
 
       // Dissolve just the outer contours. The central tones stay continuous.
       const radius = Math.hypot((x - 0.41) / 0.52, (y - 0.48) / 0.54);
-      const edge = vertical * fade(x / leftFade) * fade((1 - radius) / 0.32);
+      const edge = vertical * fade(x / leftFade) * fade((1 - radius) / 0.21);
       const tone = light * clamp(edge + (random() - 0.5) * 4 * edge * (1 - edge));
       if (tone < 0.035) continue;
+      points.push({
+        x: 2 * x - 1, y: 2 * y - 1,
+        z: 0.42 * Math.sqrt(Math.max(0, 1 - radius * radius)) + 0.16 * light,
+        tone,
+      });
       const index = Math.min(GLYPHS.length - 1, Math.floor(tone * GLYPHS.length));
-      ctx.globalAlpha = 0.15 + tone * 0.85;
+      ctx.globalAlpha = 0.29 + tone * 0.71;
       ctx.drawImage(strip, index * CELL_W, 0, CELL_W, CELL_H, col * CELL_W, row * CELL_H, CELL_W, CELL_H);
     }
   }
-  return canvas;
+  return { canvas, strip, points };
 }

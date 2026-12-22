@@ -1,14 +1,26 @@
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { HeroPortrait } from "./HeroPortrait";
-import { Icon } from "./Icon";
 import styles from "./Hero.module.css";
 
-const skills = [
-  { key: "product", icon: "layers", href: "/work/axel#s-02" },
-  { key: "frontend", icon: "code", href: "/work/axel#s-01" },
-  { key: "brand", icon: "pen", href: "/work/axel#s-03" },
-] as const;
+// Each strand passes through the same midpoint with a different tangent.
+function Flourish() {
+  return (
+    <svg className={styles.flourish} viewBox="0 0 108 36" fill="none" stroke="currentColor"
+      strokeWidth=".9" strokeLinecap="round" aria-hidden="true" focusable="false">
+      {Array.from({ length: 9 }, (_, index) => {
+        const t = index / 8;
+        return (
+          <path
+            key={index}
+            pathLength="1"
+            style={{ animationDelay: `${160 + 30 * index}ms` }}
+            d={`M2 20C26 ${16 + t * 30} 33 ${-18 + t * 27} 53 16S87 ${50 - t * 27} 106 11`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
 export function Hero() {
   const t = useTranslations("Hero");
@@ -18,27 +30,13 @@ export function Hero() {
       <div className={styles.intro}>
         <h1 className={`type-display type-editorial ${styles.motto}`}>
           {t.rich("motto", {
-            line: (text) => <span>{text}</span>,
+            line: text => <span className={styles.line}>{text}</span>,
+            echo: text => <span className={styles.echo}><Flourish />{text}</span>,
+            em: text => <em>{text}</em>,
           })}
         </h1>
-        <HeroPortrait label={t("portrait")} />
+        <HeroPortrait />
       </div>
-      <ul className={styles.skills}>
-        {skills.map(({ key, icon, href }) => (
-          <li key={key}>
-            <Link href={href} className={styles.skill}>
-              <Icon name={icon} size="heading" className={styles.mark} />
-              <span>
-                <span className={`text-action ${styles.title}`}>
-                  {t(`skills.${key}.title`)}
-                  <Icon name="arrow-up-right" size="compact" />
-                </span>
-                <span className={styles.detail}>{t(`skills.${key}.detail`)}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
