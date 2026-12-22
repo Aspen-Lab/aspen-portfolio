@@ -1,23 +1,12 @@
 "use client";
 
-import { memo, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { Icon } from "./Icon";
-import { Link } from "@/i18n/navigation";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale } from "next-intl";
 import { useInView } from "motion/react";
-import { CoverDetail, StageMedia } from "./CatalogueMedia";
+import { Link } from "@/i18n/navigation";
+import { Icon } from "./Icon";
+import { CoverDetail, StageMedia, Wordmark } from "./CatalogueMedia";
 import styles from "./CatalogueIndex.module.css";
-
-/* The project list sits beside the preview on desktop and folds into a
-   horizontal dock below it on smaller screens. The progress bar drives
-   autoplay, so pausing its animation also pauses the catalogue. */
-const VERTICAL = "(min-width: 1024px)";
-function subscribeOrientation(change: () => void) {
-  const query = window.matchMedia(VERTICAL);
-  query.addEventListener("change", change);
-  return () => query.removeEventListener("change", change);
-}
-const isVertical = () => window.matchMedia(VERTICAL).matches;
 
 export type CatalogueRow = {
   key: string;
@@ -30,211 +19,122 @@ export type CatalogueRow = {
   coverLine: string;
 };
 
-/* Only the two changed rows and their covers need to update. Delay hover
-   for a beat so moving across several rows doesn't flash every cover. */
-const DWELL = 70;
-
-function createActive() {
-  let value = 0;
-  let pending = -1;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const listeners = new Set<() => void>();
-  const set = (next: number) => {
-    clearTimeout(timer);
-    pending = -1;
-    if (next === value) return;
-    value = next;
-    listeners.forEach((listener) => listener());
-  };
-  return {
-    get: () => value,
-    set,
-    enter(next: number) {
-      clearTimeout(timer);
-      pending = next;
-      timer = setTimeout(() => set(next), DWELL);
-    },
-    leave(prev: number) {
-      if (pending !== prev) return;
-      clearTimeout(timer);
-      pending = -1;
-    },
-    dispose: () => clearTimeout(timer),
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-}
-
-type Active = ReturnType<typeof createActive>;
-
-/* The server renders the first entry on the plate, as the store starts. */
-const useIsActive = (active: Active, i: number) =>
-  useSyncExternalStore(active.subscribe, () => active.get() === i, () => i === 0);
-const useActiveIndex = (active: Active) => useSyncExternalStore(active.subscribe, active.get, () => 0);
-
-/* Keep covers mounted so the preview can crossfade on hover. */
-const Layer = memo(function Layer({ row, i, active }: {
-  row: CatalogueRow;
-  i: number;
-  active: Active;
-}) {
-  const on = useIsActive(active, i);
-  return (
-    <div className={styles.layer} data-active={on} aria-hidden>
-      <StageMedia row={row} />
-    </div>
-  );
-});
-
-const DockItem = memo(function DockItem({ id, row, i, active }: {
-  id: string;
-  row: CatalogueRow;
-  i: number;
-  active: Active;
-}) {
-  const on = useIsActive(active, i);
-
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={`${id}-tab-${i}`}
-      aria-controls={`${id}-panel`}
-      aria-selected={on}
-      aria-label={row.name}
-      aria-describedby={row.sub ? `${id}-sub-${i}` : undefined}
-      tabIndex={on ? 0 : -1}
-      className={styles.item}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") active.enter(i);
-      }}
-      onPointerLeave={() => active.leave(i)}
-      onFocus={() => active.set(i)}
-      onClick={() => active.set(i)}
-    >
-      <span className={styles.thumb}>
-        <CoverDetail project={row.key} />
-      </span>
-      <span className={styles.label}>
-        <span className={styles.name}>{row.name}</span>
-        {row.sub && <span id={`${id}-sub-${i}`} className={styles.itemSub}>{row.sub}</span>}
-      </span>
-    </button>
-  );
-});
-
-function Caption({ current, cn }: { current: CatalogueRow; cn: boolean }) {
-  const action = cn ? "查看项目" : "View project";
-  return (
-    <div className={styles.caption}>
-      <div key={current.key} className={styles.captionCopy}>
-        <span className="sr-only">{current.coverLine}</span>
-        <p className={styles.mobileName}>{current.name}</p>
-        {current.sub && <p className={styles.mobileSub}>{current.sub}</p>}
-        <p className={styles.role}>{current.role}</p>
-        <p className={styles.facts}>
-          {current.category}
-          <span className={styles.when}>{current.when}</span>
-        </p>
-      </div>
-      <Link
-        href={current.href}
-        aria-label={`${action} · ${current.name}`}
-        className={`text-action ${styles.stageAction}`}
-      >
-        {action}
-        <Icon name="arrow-up-right" />
-      </Link>
-    </div>
-  );
-}
-
 function navigateDock(event: KeyboardEvent<HTMLDivElement>) {
-  if (!["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]'));
-  const index = tabs.findIndex((tab) => tab === event.target);
+  const tabs = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const index = Array.from(tabs).findIndex(tab => tab === event.target);
   if (index < 0) return;
-
+  const next = {
+    ArrowLeft: (index + tabs.length - 1) % tabs.length,
+    ArrowRight: (index + 1) % tabs.length,
+    Home: 0,
+    End: tabs.length - 1,
+  }[event.key];
+  if (next === undefined) return;
   event.preventDefault();
-  if (event.key === "Home") tabs[0].focus();
-  else if (event.key === "End") tabs[tabs.length - 1].focus();
-  else {
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-    tabs[(index + step + tabs.length) % tabs.length].focus();
-  }
+  tabs[next].focus();
 }
 
-export function CatalogueIndex({ rows }: { rows: CatalogueRow[] }) {
+function ProjectTitle({ text, cn }: { text: string; cn: boolean }) {
+  // Use the same italic accent as the homepage motto.
+  const split = text.lastIndexOf(" ");
+  if (cn || split < 0) return text;
+  return <>{text.slice(0, split)} <em>{text.slice(split + 1)}</em></>;
+}
+
+const twoDigits = (value: number) => String(value).padStart(2, "0");
+
+export function CatalogueIndex({ rows, title }: { rows: CatalogueRow[]; title: string }) {
   const cn = useLocale() === "cn";
   const id = useId();
-  const vertical = useSyncExternalStore(subscribeOrientation, isVertical, () => false);
-  const [active] = useState(createActive);
-  const index = useActiveIndex(active);
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  useEffect(() => active.dispose, [active]);
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const plate = useRef<HTMLDivElement>(null);
   const seenWell = useInView(plate, { amount: 0.45 });
-  if (!rows.length) return null;
-  const current = rows[index] ?? rows[0];
+  const cancelPreview = () => clearTimeout(pending.current);
+  useEffect(() => cancelPreview, []);
 
+  if (!rows.length) return null;
+  const current = rows[index];
+  const choose = (next: number) => {
+    cancelPreview();
+    setIndex((next + rows.length) % rows.length);
+  };
   const playbackLabel = paused
     ? (cn ? "继续自动切换项目" : "Resume slideshow")
     : (cn ? "暂停自动切换项目" : "Pause slideshow");
+  const action = cn ? "查看项目" : "View project";
 
   return (
     <div className={styles.catalogue} data-inview={seenWell} data-paused={paused}>
-      <div className={styles.controls}>
-        <span className={styles.count} aria-hidden>
-          <span>{String(index + 1).padStart(2, "0")}</span>
-          <span>/</span>
-          {String(rows.length).padStart(2, "0")}
-        </span>
-        <div className={styles.track} aria-hidden>
-          {rows.map((row, i) => (
-            <span key={row.key} className={styles.segment} data-past={i < index}>
-              {i === index && (
-                <span
-                  className={styles.progress}
-                  onAnimationEnd={() => active.set((index + 1) % rows.length)}
-                />
-              )}
-            </span>
-          ))}
+      <header className={styles.header}>
+        <h2 id="work-title" className="type-section type-editorial text-ink">{title}</h2>
+        <div className={styles.controls}>
+          <span className={styles.count} aria-hidden>
+            <span>{twoDigits(index + 1)}</span> / {twoDigits(rows.length)}
+          </span>
+          <button type="button" onClick={() => choose(index - 1)} aria-label={cn ? "上一个项目" : "Previous project"}>
+            <Icon name="arrow-left" size="control" />
+          </button>
+          <button type="button" className={styles.playback} aria-label={playbackLabel}
+            title={playbackLabel} onClick={() => setPaused(value => !value)}>
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden>
+              <circle cx="20" cy="20" r="18.5" opacity=".22" />
+              {/* The visible stroke is the clock. CSS also pauses it offscreen. */}
+              <circle key={current.key} cx="20" cy="20" r="18.5" pathLength="1"
+                className={styles.progress} onAnimationEnd={() => choose(index + 1)} />
+            </svg>
+            <Icon name={paused ? "play" : "pause"} size="compact" />
+          </button>
+          <button type="button" onClick={() => choose(index + 1)} aria-label={cn ? "下一个项目" : "Next project"}>
+            <Icon name="arrow-right" size="control" />
+          </button>
         </div>
-        <button
-          type="button"
-          className={`action-icon ${styles.playback}`}
-          aria-label={playbackLabel}
-          title={playbackLabel}
-          onClick={() => setPaused(!paused)}
-        >
-          <Icon name={paused ? "play" : "pause"} size="compact" />
-        </button>
-      </div>
+      </header>
 
-      <div
-        className={styles.dock}
-        role="tablist"
-        aria-label={cn ? "选择项目" : "Choose a project"}
-        aria-orientation={vertical ? "vertical" : "horizontal"}
-        onKeyDown={navigateDock}
-      >
+      <div className={styles.dock} role="tablist" aria-label={cn ? "选择项目" : "Choose a project"}
+        onKeyDown={navigateDock}>
         {rows.map((row, i) => (
-          <DockItem key={row.key} id={id} row={row} i={i} active={active} />
+          <button key={row.key} type="button" role="tab" id={`${id}-tab-${i}`}
+            aria-controls={`${id}-panel`} aria-selected={i === index} aria-label={row.name}
+            aria-describedby={row.sub ? `${id}-sub-${i}` : undefined}
+            tabIndex={i === index ? 0 : -1} className={styles.item}
+            onPointerEnter={event => {
+              if (event.pointerType !== "mouse" || event.currentTarget.parentElement?.matches(":has(:focus-visible)")) return;
+              cancelPreview();
+              pending.current = setTimeout(() => choose(i), 120);
+            }}
+            onPointerLeave={cancelPreview} onFocus={() => choose(i)} onClick={() => choose(i)}>
+            <span className={styles.symbol}><CoverDetail project={row.key} /></span>
+            <span className={styles.name}>{row.name}</span>
+            {row.sub && <span id={`${id}-sub-${i}`} className="sr-only">{row.sub}</span>}
+          </button>
         ))}
       </div>
 
-      <div className={styles.panel} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${index}`}>
-        <div className={styles.stage} ref={plate}>
-          {rows.map((row, i) => (
-            <Layer key={row.key} row={row} i={i} active={active} />
-          ))}
-        </div>
-        <Caption current={current} cn={cn} />
+      <div ref={plate} className={styles.panel} role="tabpanel" id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${index}`} data-project={current.key}>
+        <Link href={current.href} className={styles.stage} aria-label={`${action} · ${current.name}`}
+          aria-describedby={`${id}-details`}>
+          <div key={current.key} className={styles.copy}>
+            <div className={styles.logo} aria-hidden>
+              <Wordmark project={current.key} name={current.name} />
+            </div>
+            <div className={styles.details} id={`${id}-details`}>
+              <h3 className={styles.headline}><ProjectTitle text={current.coverLine} cn={cn} /></h3>
+              <p className={styles.role}>{current.role}</p>
+              <p className={styles.facts}>{current.category}<span>{current.when}</span></p>
+            </div>
+            <span className={styles.open}>{action}<Icon name="arrow-up-right" /></span>
+          </div>
+          <div className={styles.art} aria-hidden>
+            {rows.map((row, i) => (
+              <div key={row.key} className={styles.layer} data-active={i === index}>
+                <StageMedia row={row} />
+              </div>
+            ))}
+          </div>
+        </Link>
       </div>
     </div>
   );

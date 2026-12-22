@@ -81,6 +81,62 @@
   .address { font-size: var(--type-body); }
 }
 
-@media (min-width: 700px) {
-  .inline { grid-template-columns: minmax(0, 1fr) auto; }
+.inline, .inline .profiles {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.inline .email { container-type: normal; }
+.inline .row { gap: 0; }
+.inline .profiles::before {
+  content: "";
+  height: 16px;
+  width: 1px;
+  margin: 0 8px;
+  background: #ffffff38;
+}
+.inline :is(.copy, .address, .profiles a) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #dedede;
+}
+.inline .copy svg { width: 17px; height: 17px; }
+
+/* Keep the address selectable if the browser declines clipboard access. */
+.inline .address span, .inline .feedback:not(:empty) {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  top: calc(100% + 5px);
+  bottom: auto;
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100vw - 72px);
+  background: var(--color-well);
+  color: var(--color-ink);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font: 400 var(--type-detail)/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-align: center;
+}
+.inline .address span {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-feedback);
+}
+.inline .row[data-status="idle"] .address:is(:hover, :focus-visible) span,
+.inline .row:is([data-status="selected"], [data-status="unavailable"]) .address span {
+  opacity: 1;
+  pointer-events: auto;
+}
+.inline .row:not([data-status="copied"]) .feedback:not(:empty) {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
+@media (max-width: 480px) {
+  .inline .profiles::before { margin: 0 3px; }
 }

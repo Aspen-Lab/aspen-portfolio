@@ -16,7 +16,7 @@
       "frontend": { "tag": "前端开发", "title": "前端开发", "detail": "React 组件与交互预览" },
       "brand": { "tag": "品牌视觉", "title": "品牌视觉", "detail": "广告创意与 79 个邮件模板" }
     },
-    "motto": "<line>好工具让你掌控更多，</line><echo>却占用更少的注意力。</echo>",
+    "motto": "<line>好工具让你<em>掌控</em>更多，</line><echo>却占用更少的<em>注意力</em>。</echo>",
     "location": "西雅图 Bellevue",
     "headlineLine3a": "一股",
     "headlineLine3Italic": "杠杆",

@@ -882,9 +882,9 @@ type Bilingual = { en: string; cn: string };
    whole screens: 「不够简单」): ONE thing from the product — a card, an
    object, a mark, a map — on that product's own ground, with room around
    it. Not a whole screen, not the marketing page shrunk to fit, never a
-   redrawn demo. Captured from the live product at 3–4x and saved
-   1600 × 1000; public/side/2026-11-23-simple/ was shot on 2026-11-23, and what
-   each one shows is noted at its thumb. A new capture goes in a new
+   redrawn demo. Cover compositions in components/side use the original
+   product artwork in public/side/objects and the 1600 × 1000 captures in
+   public/side/2026-11-23-simple/. A new capture goes in a new
    folder, never over an old file: image caches key on the URL. */
 export type SideProject = {
   slug: string;
@@ -952,8 +952,8 @@ export const sideProjects: SideProject[] = [
     platforms: [{ en: "Web", cn: "网页" }],
     tech: ["React", "TypeScript", "Three.js"],
     href: "https://bakerry.ai",
-    // The studio's 3D case wearing a finished design (Be Silly) on its turntable; the stage's controls faded out
-    thumb: "/side/2026-11-23-simple/bakerry.jpg",
+    // Original Be Silly case from the Bakerry hero.
+    thumb: "/side/objects/be-silly.webp",
   },
   {
     slug: "peer",
@@ -973,8 +973,8 @@ export const sideProjects: SideProject[] = [
     tech: ["Next.js", "Supabase", "Gemini API", "Tailwind"],
     href: "https://peer.homes",
     links: [{ label: { en: "GitHub · MIT", cn: "GitHub · MIT" }, href: "https://github.com/Aspen-Lab/peer" }],
-    // One paper from a briefing: its keyword plate, source and title (on the card's own ground)
-    thumb: "/side/2026-11-23-simple/peer.jpg",
+    // Original pear illustration from Peer.
+    thumb: "/side/objects/peer.png",
   },
   {
     slug: "pado",
@@ -1133,47 +1133,78 @@ export const sideProjects: SideProject[] = [
 export const designSystem = "https://aspenlab-design.vercel.app/";
 
 export type Combo = {
-  index: string;
-  title: string;
-  proof: string;
-  body: string;
+  key: "vendors" | "identity" | "axel" | "awards" | "xing" | "investing";
+  title: Bilingual;
+  value: string;
+  caption: Bilingual;
+  detail: Bilingual;
+  link?: { href: string; label: Bilingual };
 };
 
 export const combos: Combo[] = [
   {
-    index: "01",
-    title: "Vendor integration",
-    proof: "≈40% less time",
-    body: "I wrote a guide for TikTok Pay teams in Vietnam, Malaysia and Indonesia. It set out the steps and acceptance criteria for integrating new vendors.",
+    key: "vendors",
+    title: { en: "Vendor integration", cn: "供应商接入" },
+    value: "≈40%",
+    caption: { en: "Less integration time", cn: "接入周期缩短" },
+    detail: {
+      en: "I wrote TikTok Pay’s vendor setup and acceptance guide for Vietnam, Malaysia and Indonesia.",
+      cn: "我为 TikTok Pay 越南、马来西亚和印度尼西亚团队编写了接入步骤与验收标准。",
+    },
+    link: { href: "/work/tiktok#s-07", label: { en: "TikTok Pay", cn: "TikTok Pay" } },
   },
   {
-    index: "02",
-    title: "Identity checks",
-    proof: "70% → 90%",
-    body: "More new users in Vietnam completed TikTok Pay’s identity check after we showed their progress and gave them a way to flag the wrong ID.",
+    key: "identity",
+    title: { en: "Identity checks", cn: "身份验证" },
+    value: "70% → 90%",
+    caption: { en: "New user completion in Vietnam", cn: "越南新用户完成率" },
+    detail: {
+      en: "We showed progress and let people flag a misread ID in TikTok Pay.",
+      cn: "我们在 TikTok Pay 标出验证进度，用户也可以在证件识别出错时纠正。",
+    },
+    link: { href: "/work/tiktok#s-06", label: { en: "TikTok Pay", cn: "TikTok Pay" } },
   },
   {
-    index: "03",
-    title: "Axel",
-    proof: "From design to code",
-    body: "As Axel’s founding design engineer, I build the interfaces I design and submit the code for review. I also work on branding, campaigns and email.",
+    key: "axel",
+    title: { en: "Axel", cn: "Axel" },
+    value: "79",
+    caption: { en: "Transactional email templates", cn: "交易邮件模板" },
+    detail: {
+      en: "I designed and coded Axel’s emails from signup to cancellation.",
+      cn: "作为创始设计工程师，我负责设计和开发从注册到取消预订的全套邮件。",
+    },
+    link: { href: "/work/axel#s-04", label: { en: "Email design", cn: "邮件设计" } },
   },
   {
-    index: "04",
-    title: "Awards",
-    proof: "Three awards in 2025",
-    body: "Two projects earned these awards. Field of Vision is a cane for blind users. CryoSave is a packaging system for the CDC’s NWSS Lab.",
+    key: "awards",
+    title: { en: "Design awards", cn: "设计奖项" },
+    value: "3",
+    caption: { en: "iF, Red Dot and IDEA in 2025", cn: "2025 年获 iF、红点、IDEA" },
+    detail: {
+      en: "Field of Vision won iF and Red Dot. CryoSave, designed for CDC’s NWSS Lab, won an IDEA Student Award.",
+      cn: "Field of Vision 获 iF 和红点奖，为 CDC NWSS 实验室设计的 CryoSave 获 IDEA 学生奖。",
+    },
+    link: { href: "#about-awards", label: { en: "All awards", cn: "全部奖项" } },
   },
   {
-    index: "05",
-    title: "XING Art",
-    proof: "$300K · 1K+ users",
-    body: "I co-founded XING Art and worked on product design. We raised pre-seed funding from MiraclePlus in 2025. I later became a shareholder and advisor.",
+    key: "xing",
+    title: { en: "XING Art", cn: "XING Art" },
+    value: "$300K",
+    caption: { en: "Pre-seed funding · 1K+ users", cn: "种子前轮融资 · 1,000+ 用户" },
+    detail: {
+      en: "I co-founded XING Art. MiraclePlus invested in 2025. I later became a shareholder and advisor.",
+      cn: "我联合创办 XING Art 并参与产品设计。2025 年获奇绩创坛投资，后转任股东和顾问。",
+    },
+    link: { href: "#about-projects", label: { en: "Past work", cn: "过往项目" } },
   },
   {
-    index: "06",
-    title: "Investing",
-    proof: "200%+ annualized",
-    body: "This is the return on my personal portfolio. I look at how much an investment could grow over time and what the market has already priced in.",
+    key: "investing",
+    title: { en: "Personal investing", cn: "个人投资" },
+    value: "200%+",
+    caption: { en: "Annualized portfolio return", cn: "个人投资组合年化收益" },
+    detail: {
+      en: "I compare long-term growth potential with the expectations already priced into each investment.",
+      cn: "我比较一项投资的长期增长潜力与当前价格已经反映的市场预期。",
+    },
   },
 ];

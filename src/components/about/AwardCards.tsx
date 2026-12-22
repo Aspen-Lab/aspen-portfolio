@@ -1,181 +1,142 @@
 "use client";
 
-import { useId, useState } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { animate, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/Icon";
 import styles from "./AwardCards.module.css";
 
 type AwardItem = { title: string; project: string; year: string };
 
-/* The studies are drawn in 1-bit, like the portrait above them: every
-   tone is a pattern of square pixels on a 3-unit grid (four of four cells
-   lit, two, one, one in sixteen), with hairline edges on top. Each pattern
-   sits on an opaque ground, so a face hides what is behind it like paper. */
-const PIXEL = 2.4;
+// Each little sculpture is a stack of planar, opaque sections. Project the two
+// axes of each section into its SVG matrix and paint rear to front.
+type Vec = [number, number, number];
+type Section = { center: Vec; u: Vec; v: Vec; path: string };
+const { sin, cos, PI } = Math;
+const square = "M-1 -1H1V1H-1Z";
+const ring = "M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z";
+const frame = square + "M-.84 -.84H.84V.84H-.84Z";
+const series = (n: number, shape: (t: number) => Section) =>
+  Array.from({ length: n }, (_, i) => shape(i / (n - 1)));
 
-function Patterns({ id }: { id: string }) {
-  const pattern = (key: string, size: number, cells: ReadonlyArray<readonly [number, number]>) => (
-    <pattern id={`${id}-${key}`} width={size} height={size} patternUnits="userSpaceOnUse">
-      <rect className={styles.pixelGround} width={size} height={size} />
-      {cells.map(([x, y]) => <rect key={`${x}-${y}`} className={styles.pixel} x={x} y={y} width={PIXEL} height={PIXEL} />)}
-    </pattern>
-  );
-  return (
-    <defs>
-      {pattern("light", 6, [[0, 0], [3, 0], [0, 3], [3, 3]])}
-      {pattern("mid", 6, [[0, 0], [3, 3]])}
-      {pattern("dark", 6, [[0, 0]])}
-      {pattern("faint", 12, [[0, 0]])}
-    </defs>
-  );
+const loop = (n: number, shape: (angle: number) => Section) =>
+  Array.from({ length: n }, (_, i) => shape(i * 2 * PI / n));
+
+function plate(z: number, size: number, angle: number, path: string): Section {
+  const x = size * cos(angle);
+  const y = size * sin(angle);
+  return { center: [0, 0, z], u: [x, y, 0], v: [-y, x, 0], path };
 }
 
-/** These are independent geometric studies, never representations of awards. */
-function AbstractShape({ kind }: { kind: number }) {
-  if (kind === 0) {
-    return (
-      <g>
-        <path className={styles.shadow} d="m112 160 101 39 93-65-108-53Z" />
-        <g className={styles.partA}>
-          <path className={styles.paperLight} d="m110 135 88-87 14 112Z" />
-          <path className={styles.paperMid} d="m110 135 102 25 6 38Z" />
-          <path className={styles.edge} d="m110 135 108 63" />
-        </g>
-        <g className={styles.partB}>
-          <path className={styles.paperMid} d="m198 48 94 62-80 50Z" />
-          <path className={styles.paperDark} d="m212 160 80-50-74 88Z" />
-          <path className={styles.edge} d="m198 48 14 112 6 38" />
-        </g>
-      </g>
-    );
+const studies = [
+  // Crystal
+  series(27, t => plate((t - .5) * 140, 54 - 51 * Math.abs(t * 2 - 1), t * .34, square)),
+  // Ribbed torus
+  loop(52, a => {
+    return { center: [52 * cos(a), 52 * sin(a), 0], u: [26 * cos(a), 26 * sin(a), 0], v: [0, 0, 26], path: ring };
+  }),
+  // Terraces
+  series(10, t => plate((t - .5) * 78, 50 - 13 * t, .2 * t, square)),
+  // Twisting open frames
+  series(17, t => plate((t - .5) * 93, 39, t * PI / 2, frame)),
+  // Pleated fan
+  series(25, t => {
+    const a = (t - .5) * 2.65;
+    return { center: [0, 0, -44], u: [87 * sin(a), 0, 87 * cos(a)], v: [0, 38, 0], path: "M0 0L.89 -1L1 .9Z" };
+  }),
+  // Figure eight
+  loop(84, a => {
+    const turn = Math.atan2(64 * cos(2 * a), 64 * cos(a));
+    return {
+      center: [64 * sin(a), 32 * sin(2 * a), 27 * cos(a)],
+      u: [16 * sin(turn), -16 * cos(turn), 0], v: [0, 0, 16], path: ring,
+    };
+  }),
+];
+
+const views = [
+  [.48, .34, -.16], [.15, .69, -.65], [.62, .55, 0],
+  [.14, .42, .72], [.3, .32, -.2], [0, 1.02, -.39],
+];
+
+function project(kind: number, progress: number) {
+  const [yaw, pitch, tilt] = views[kind];
+  const a = yaw + progress * .88;
+  const b = pitch + progress * .24;
+  const c = tilt - progress * .28;
+  function rotate([x, y, z]: Vec) {
+    const u = x * cos(a) - y * sin(a);
+    const v = x * sin(a) + y * cos(a);
+    const h = v * sin(b) - z * cos(b);
+    return [u * cos(c) - h * sin(c), u * sin(c) + h * cos(c), v * cos(b) + z * sin(b)];
   }
 
-  if (kind === 1) {
-    return (
-      <g>
-        <ellipse className={styles.shadow} cx="203" cy="176" rx="90" ry="15" />
-        <g className={styles.partA}><g transform="rotate(-35 200 124)">
-          <ellipse className={styles.bandDark} cx="200" cy="128" rx="87" ry="39" />
-          <ellipse className={styles.band} cx="200" cy="120" rx="87" ry="39" />
-        </g></g>
-        <g className={styles.partB}><g transform="rotate(35 200 124)">
-          <ellipse className={styles.bandDark} cx="200" cy="128" rx="87" ry="39" />
-          <ellipse className={styles.bandThin} cx="200" cy="120" rx="87" ry="39" />
-        </g></g>
-        <circle className={styles.core} cx="200" cy="122" r="15" />
-        <circle className={styles.coreHighlight} cx="196" cy="117" r="4" />
-      </g>
-    );
-  }
+  return studies[kind].map(({ center, u, v, path }, index) => {
+    const [x, y, z] = rotate(center);
+    const [ux, uy] = rotate(u);
+    const [vx, vy] = rotate(v);
+    const matrix = [ux, uy, vx, vy, x, y].map(n => Math.round(n * 1000) / 1000);
+    return { index, path, z, transform: `matrix(${matrix.join(" ")})` };
+  }).sort((a, b) => a.z - b.z);
+}
 
-  if (kind === 2) {
-    return (
-      <g>
-        {Array.from({ length: 6 }, (_, i) => (
-          <g key={i} className={styles.terraceSlice} style={{ "--slice": i } as CSSProperties} transform={`translate(0 ${24 - i * 6})`}>
-            <path className={styles.paperDark} d="m112 115 85-49 91 52v9l-85 49-91-52Z" />
-            <path className={i === 5 ? styles.paperLight : styles.paperMid} d="m112 115 85-49 91 52-85 49Z" />
-            <path className={styles.edge} d="m112 115 91 52 85-49" />
-          </g>
-        ))}
-      </g>
-    );
-  }
+function Sculpture({ kind, alternate }: { kind: number; alternate: boolean }) {
+  const reduce = useReducedMotion();
+  const [view, setView] = useState(0);
+  const current = useRef(0);
 
-  if (kind === 3) {
-    return (
-      <g>
-        {Array.from({ length: 7 }, (_, i) => (
-          <g key={i} className={styles.frameSlice} style={{ "--slice": i } as CSSProperties}>
-            <rect
-              className={i % 2 === 0 ? styles.frameLight : styles.frameDark}
-              x={142 + i * 2}
-              y={50 + i * 4}
-              width="112"
-              height="128"
-              rx="7"
-              transform={`rotate(${i * 8 - 24} 200 124)`}
-            />
-          </g>
-        ))}
-      </g>
-    );
-  }
-
-  if (kind === 4) {
-    return (
-      <g>
-        {Array.from({ length: 9 }, (_, i) => (
-          <g key={i} className={styles.fanSlice} style={{ "--slice": i } as CSSProperties}>
-            <path
-              className={i % 3 === 0 ? styles.paperLight : i % 3 === 1 ? styles.paperMid : styles.paperDark}
-              d="M194 187V58Q233 69 247 93Z"
-              transform={`rotate(${i * 16 - 65} 194 187)`}
-            />
-          </g>
-        ))}
-        <circle className={styles.core} cx="194" cy="187" r="8" />
-      </g>
-    );
-  }
+  useEffect(() => {
+    const target = alternate ? 1 : 0;
+    if (current.current === target) return;
+    const turn = animate(current.current, target, {
+      duration: reduce ? 0 : .78,
+      ease: [.22, .8, .22, 1],
+      onUpdate: value => {
+        current.current = value;
+        setView(value);
+      },
+    });
+    return () => turn.stop();
+  }, [alternate, reduce]);
 
   return (
-    <g>
-      <g className={styles.partA}>
-        <path className={styles.ribbonBack} d="M108 146C116 54 203 58 232 109S294 177 294 89" />
-        <path className={styles.ribbonEdge} d="M108 146C116 54 203 58 232 109S294 177 294 89" />
-      </g>
-      <g className={styles.partB}>
-        <path className={styles.ribbonFront} d="M113 100C101 184 188 191 220 134S284 62 296 143" />
-        <path className={styles.ribbonEdge} d="M113 100C101 184 188 191 220 134S284 62 296 143" />
-      </g>
-    </g>
+    <svg viewBox="-106 -88 212 176" className={styles.artwork} aria-hidden="true" focusable="false" fillRule="evenodd">
+      {project(kind, view).map(({ index, path, transform, z }) => {
+        const ink = Math.min(255, Math.round(190 + z * 1.2));
+        const paper = Math.round(42 + z * .22);
+        return <path key={index} d={path} transform={transform}
+          fill={`rgb(${paper} ${paper} ${paper})`} stroke={`rgb(${ink} ${ink} ${ink})`}
+          vectorEffect="non-scaling-stroke" />;
+      })}
+    </svg>
   );
 }
 
 function AwardCard({ item, index, cn }: { item: AwardItem; index: number; cn: boolean }) {
   const [alternate, setAlternate] = useState(false);
-  const visualId = useId();
-  const patternId = `study${visualId.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const paints = {
-    "--p-light": `url(#${patternId}-light)`,
-    "--p-mid": `url(#${patternId}-mid)`,
-    "--p-dark": `url(#${patternId}-dark)`,
-    "--p-faint": `url(#${patternId}-faint)`,
-  } as CSSProperties;
+  const action = cn ? `旋转为 ${item.title} 创作的图形` : `Rotate the sculpture for ${item.title}`;
 
   return (
-    <li className={styles.card} data-alternate={alternate}>
-      <button
-        type="button"
-        className={styles.visual}
-        aria-pressed={alternate}
-        aria-label={cn ? `切换 ${item.title} 图形的视角` : `Change the abstract view on ${item.title}`}
-        onClick={() => setAlternate((value) => !value)}
-      >
-        <svg viewBox="0 0 400 240" className={styles.artwork} style={paints} aria-hidden="true" focusable="false">
-          <Patterns id={patternId} />
-          <g className={styles.sculpture}>
-            <AbstractShape kind={index % 6} />
-          </g>
-        </svg>
-        <Icon name="rotate-3d" size="compact" className={styles.rotate} />
+    <li className={styles.card}>
+      <button type="button" className={styles.visual} aria-pressed={alternate}
+        aria-label={action} title={action} onClick={() => setAlternate(value => !value)}>
+        <Sculpture kind={index % studies.length} alternate={alternate} />
+        <span className={styles.rotate}><Icon name="rotate-3d" size="compact" /></span>
       </button>
-      <div className={styles.copy}>
-        <h3>{item.title}</h3>
-        {(item.project || item.year) && <div className={styles.meta}>
-          {item.project && <p>{item.project}</p>}
+      <h3>{item.title}</h3>
+      {(item.project || item.year) && (
+        <div className={styles.meta}>
+          {item.project && <span>{item.project}</span>}
           {item.year && <span className={styles.year}>{item.year}</span>}
-        </div>}
-      </div>
+        </div>
+      )}
     </li>
   );
 }
 
 export function AwardCards({ cn, items }: { cn: boolean; items: ReadonlyArray<AwardItem> }) {
   return (
-    <ul className={styles.grid}>
-      {items.map((item, index) => <AwardCard key={`${item.title}-${index}`} item={item} index={index} cn={cn} />)}
+    <ul className={styles.grid} aria-label={cn ? "奖项与我为它们创作的抽象图形" : "Awards and my abstract studies"}>
+      {items.map((item, index) => <AwardCard key={item.title} item={item} index={index} cn={cn} />)}
     </ul>
   );
 }

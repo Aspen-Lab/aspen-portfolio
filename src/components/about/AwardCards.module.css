@@ -1,83 +1,58 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-grid) var(--space-column);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-block) var(--space-grid);
 }
-.card {
-  display: grid;
-  grid-template-columns: clamp(96px, 11vw, 144px) minmax(0, 1fr);
-  align-items: center;
-  gap: 20px;
-}
-
+.card { min-width: 0; }
 .visual {
   position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--color-cream);
+  height: clamp(150px, 14vw, 176px);
+  overflow: hidden;
+  border: 1px solid #ffffff12;
   border-radius: var(--aspen-radius-card);
+  background: #141414 url(/system/graphite.svg);
+  transition: border-color var(--motion-switch);
 }
-
+.artwork {
+  position: absolute;
+  height: 90%;
+  width: 86%;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transition: scale var(--motion-reveal);
+}
 .rotate {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
-  color: var(--color-soft);
-  transition: color var(--motion-feedback);
+  bottom: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-mute);
+  background: var(--color-cream);
+  transition: color var(--motion-feedback), background-color var(--motion-feedback);
 }
-.visual:focus-visible { background: var(--color-well); }
-.visual:is(:focus-visible, [aria-pressed="true"]) .rotate { color: var(--color-ink); }
+.visual:is(:focus-visible, [aria-pressed="true"]) .rotate {
+  color: var(--color-paper);
+  background-color: var(--color-ink);
+}
 @media (hover: hover) {
-  .visual:hover { background: var(--color-well); }
-  .visual:hover .rotate { color: var(--color-ink); }
+  .visual:hover { border-color: var(--color-line); }
+  .visual:hover .rotate { color: var(--color-paper); background-color: var(--color-ink); }
 }
-.visual[aria-pressed="true"] { background: var(--color-selected); }
-
-.artwork { display: block; width: 100%; height: 100%; overflow: visible; }
-/* 1-bit paints · each tone is a pixel pattern (see Patterns), never a grey;
-   the outlines are the one text grey, never a faded ink. */
-.pixel { fill: var(--color-ink); }
-.pixelGround { fill: var(--color-cream); }
-.shadow { fill: var(--p-faint); }
-.paperLight { fill: var(--p-light); stroke: #8c8c8c; stroke-width: .6; }
-.paperMid { fill: var(--p-mid); stroke: #8c8c8c; stroke-width: .6; }
-.paperDark { fill: var(--p-dark); stroke: #8c8c8c; stroke-width: .6; }
-.edge { fill: none; stroke: #8c8c8c; stroke-width: .6; }
-.band, .bandThin, .bandDark { fill: none; stroke-width: 12px; }
-.band { stroke: var(--p-light); }
-.bandThin { stroke: var(--p-mid); stroke-width: 8px; }
-.bandDark { stroke: var(--p-dark); }
-.core { fill: var(--p-light); stroke: #8c8c8c; stroke-width: .6; }
-.coreHighlight { fill: var(--color-ink); }
-.frameLight, .frameDark { fill: none; stroke-width: 5; }
-.frameLight { stroke: var(--p-light); }
-.frameDark { stroke: var(--p-dark); }
-.ribbonBack, .ribbonFront, .ribbonEdge { fill: none; stroke-linecap: butt; }
-.ribbonBack { stroke: var(--p-dark); stroke-width: 21px; }
-.ribbonFront { stroke: var(--p-light); stroke-width: 18px; }
-.ribbonEdge { stroke: #8c8c8c; stroke-width: .8px; }
-
-.sculpture {
-  transform-origin: 200px 128px;
-  transform: rotate(0deg);
-  transition: transform 460ms cubic-bezier(.22,.61,.36,1);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .visual:hover .artwork { scale: 1.055; }
 }
-
-.partA, .partB, .terraceSlice, .frameSlice, .fanSlice {
-  transition: translate 460ms cubic-bezier(.22,.61,.36,1), rotate 460ms cubic-bezier(.22,.61,.36,1);
-}
-
-.partA, .partB { transform-origin: 200px 128px; }
-.card[data-alternate="true"] .sculpture { transform: rotate(-13deg) scale(.93); }
-.card[data-alternate="true"] .partA { translate: -10px -5px; rotate: -6deg; }
-.card[data-alternate="true"] .partB { translate: 11px 8px; rotate: 7deg; }
-.card[data-alternate="true"] .terraceSlice { translate: calc((var(--slice) - 2.5) * 5px) calc((var(--slice) - 2.5) * -3px); }
-.card[data-alternate="true"] .frameSlice { translate: calc((var(--slice) - 3) * 7px) calc((var(--slice) - 3) * -2px); }
-.card[data-alternate="true"] .fanSlice { translate: calc((var(--slice) - 4) * 3px) calc((var(--slice) - 4) * -1px); }
-
-.copy h3 {
+.card h3 {
+  margin-top: var(--aspen-space-3);
+  font-family: var(--font-geist-sans), var(--font-sans);
   font-size: var(--type-title);
-  font-weight: 700;
+  font-weight: 500;
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -85,27 +60,31 @@
 .meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin-top: 4px;
+  gap: 2px var(--aspen-space-2);
+  margin-top: var(--aspen-space-1);
   font-size: var(--type-detail);
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--color-mute);
 }
-.year { font-variant-numeric: tabular-nums; }
-
-@media (max-width: 900px) {
-  .grid { gap: var(--space-grid); }
-  .card { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
-  .visual { aspect-ratio: 1.2; }
-  .rotate { right: 4px; bottom: 4px; }
+.year {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
-@media (max-width: 699px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+@media (width < 960px) {
+  .card h3 { font-size: var(--type-body); letter-spacing: var(--tracking-copy); }
+  .rotate { width: 26px; height: 26px; bottom: 8px; right: 8px; }
 }
-@media (max-width: 359px) {
-  .card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+@media (width < 800px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-grid); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sculpture, .partA, .partB, .terraceSlice, .frameSlice, .fanSlice, .visual { transition: none; }
+@media (width < 520px) {
+  .visual { height: clamp(122px, 34vw, 150px); border-radius: var(--aspen-radius-small); }
+  .artwork { width: 84%; height: 78%; stroke-width: .87; translate: 0 -4%; }
+  .rotate { width: 22px; height: 22px; bottom: 5px; right: 5px; }
+  .rotate svg { width: 14px; height: 14px; }
+  .meta { font-size: .8125rem; align-items: baseline; }
+  .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 0; }
+  .card h3 { margin-top: 8px; }
+  .visual { align-self: start; }
+  .year { margin-left: 0; }
 }

@@ -3,62 +3,44 @@
   inset: 0;
   container-type: inline-size;
   pointer-events: none;
-  background: #101012;
   color: #fff;
   font: 500 1rem/1.2 var(--font-geist-sans), var(--font-sans);
   letter-spacing: -.015em;
 }
-.header {
-  position: absolute;
-  inset: 3.6cqw 4.5cqw auto;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2.1cqw;
-  height: 3.8cqw;
+.axel, .nutra, .hyundai {
+  display: block;
+  background-color: currentColor;
 }
-.axel, .nutra, .hyundai { background-color: currentColor; }
 .axel {
-  width: 14cqw;
+  height: 100%;
   aspect-ratio: 329 / 83;
   mask: url(/logos/axel.svg) center / contain no-repeat;
 }
 .nutra {
-  width: 15cqw;
+  height: 96%;
   aspect-ratio: 2956 / 750;
   mask: url(/logos/nutra.svg) center / contain no-repeat;
 }
 .hyundai {
-  width: 20cqw;
+  height: 72%;
   aspect-ratio: 1000 / 128.62;
   mask: url(/logos/hyundai.svg) center / contain no-repeat;
 }
-.tiktok {
+.tiktok, .title {
   display: flex;
   align-items: center;
   gap: .24em;
-  font-size: 3.15cqw;
+  font-family: var(--font-geist-sans), var(--font-sans);
+  font-size: .91em;
+  line-height: 1;
+  font-weight: 570;
   letter-spacing: -.05em;
+  white-space: nowrap;
 }
-.tiktok svg { width: 1.08em; margin-right: -.14em; }
+.tiktok svg { width: 1.12em; margin-right: -.14em; }
 .tiktok strong { font-weight: 850; }
-.media[data-project="cone"] { color: #16171a; }
-.title { font-size: 3.45cqw; font-weight: 620; letter-spacing: -.055em; }
-.line {
-  font-size: 1.95cqw;
-  font-weight: 450;
-  opacity: .8;
-  padding-inline-start: 2.1cqw;
-  border-left: .12cqw solid color-mix(in srgb, currentColor 38%, transparent);
-}
-@container (width < 500px) {
-  .header { inset-block-start: 4.2cqw; }
-  .line { display: none; }
-  .axel, .nutra { width: 18cqw; }
-  .hyundai { width: 25cqw; }
-  .tiktok, .title { font-size: 4.3cqw; }
-  .media[data-project="cone"] .line { display: block; font-size: 3.1cqw; }
-}
+.title { font-size: .85em; }
+.title svg { width: .97em; height: .97em; rotate: -20deg; }
 
 .detail {
   position: absolute;
@@ -66,25 +48,25 @@
   display: grid;
   place-items: center;
 }
-.detail svg { width: 48%; height: auto; }
+.detail svg { width: 80%; height: auto; }
 .detail[data-project="cone"] svg { rotate: -20deg; }
 /* Only the symbol from each horizontal SVG lockup is shown at this size. */
 .detail::before { background: currentColor; }
 .detail[data-project="axel"]::before {
   content: "";
-  width: 58%;
+  width: 90%;
   aspect-ratio: 99 / 83;
   mask: url(/logos/axel.svg) left center / auto 100% no-repeat;
 }
 .detail[data-project="nutra"]::before {
   content: "";
-  width: 46%;
+  width: 71%;
   aspect-ratio: 654 / 750;
   mask: url(/logos/nutra.svg) left center / auto 100% no-repeat;
 }
 .detail[data-project="hyundai"]::before {
   content: "";
-  width: 70%;
+  width: 99%;
   aspect-ratio: 258 / 128.62;
   mask: url(/logos/hyundai.svg) left center / auto 100% no-repeat;
 }

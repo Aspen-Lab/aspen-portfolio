@@ -97,7 +97,7 @@ const skills = [
 ] as const;
 const cycle: Scene[] = [null, ...skills.map(skill => skill.key)];
 
-export function HeroPortrait() {
+export function HeroPortrait({ onPlaybackChange }: { onPlaybackChange: (playing: boolean) => void }) {
   preload(PORTRAIT, { as: "image" });
   const t = useTranslations("Hero");
   const locale = useLocale() as Locale;
@@ -115,6 +115,10 @@ export function HeroPortrait() {
   const firstPass = useRef(true);
   const [paused, setPaused] = useState(false);
   const [canAnimate, setCanAnimate] = useState(false);
+
+  useEffect(() => {
+    onPlaybackChange(canAnimate && !paused);
+  }, [canAnimate, paused, onPlaybackChange]);
 
   useEffect(() => {
     if (paused || preview || !canAnimate) return;

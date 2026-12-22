@@ -1,69 +1,32 @@
 .cluster {
   position: absolute;
   inset: 0;
-  color: #fcfbfb;
-  background: #090b0d;
+  display: block;
+  width: 100%;
+  height: 100%;
   font-weight: 400;
-  line-height: 1;
-  text-align: center;
   letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
 }
-.road { display: block; width: 100%; height: 100%; }
 
-.status {
-  position: absolute;
-  top: 16%;
-  left: 50%;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 2.3cqw;
-  padding: 1.2cqw 2.7cqw 1.2cqw 1.9cqw;
-  border: .25cqw solid #26d358;
-  border-radius: 20cqw;
-  background: #202529;
-  font-size: 2.3cqw;
-  font-weight: 600;
-}
-.status span { white-space: nowrap; }
-.status span span { color: #d3e1dd; font-weight: 500; }
-.status svg { width: 4cqw; height: auto; }
-.status svg:first-child { width: 3.6cqw; }
+.wheel { transform: translate(-28px, -74px); }
 
-.speed, .ring {
-  position: absolute;
-  top: 56%;
-  translate: -50% -50%;
-  display: grid;
-  justify-items: center;
-  align-items: center;
-}
-.speed {
-  left: 16.5%;
-  gap: .6cqw;
-  font-size: 3cqw;
-}
-.speed svg { width: 7cqw; height: auto; }
-.speed span {
-  padding-inline: 2.2cqw 2.7cqw;
-  border-top: .23cqw solid #26d358;
-  font-size: 10.4cqw;
-  letter-spacing: -.055em;
-}
-.ring {
-  left: 83.5%;
-  width: 18cqw;
-  aspect-ratio: 1;
-  padding: 2cqw;
-  border: .58cqw solid #26d358;
-  border-radius: 50%;
-  background: #090b0d;
-  color: #51ea81;
-  font-size: 2.25cqw;
-  line-height: 1.18;
-  font-weight: 600;
-}
 @container (width < 500px) {
-  .status { top: 16.5%; font-size: 2.85cqw; }
-  .ring { font-size: 2.8cqw; width: 21cqw; }
+  .status {
+    transform-origin: 500px 124px;
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .traffic {
+    --motion: calc(var(--cover-hover, 0) - var(--cover-entry));
+    transform: translate(calc(14px * var(--motion)), calc(24px * var(--motion))) scale(calc(1 + .055 * var(--motion)));
+    transform-origin: 680px 387px;
+    transition: transform 900ms var(--ease-arrive);
+  }
+  .sensor {
+    transform: scale(calc(1 + .13 * var(--cover-hover, 0) - .3 * var(--cover-entry)));
+    transition: transform 800ms var(--ease-arrive);
+  }
 }

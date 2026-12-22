@@ -1,0 +1,41 @@
+.backend { font-size: 14px; fill: currentColor; }
+.guide { fill: none; stroke: #636363; stroke-dasharray: 2 4; stroke-width: .8; }
+.rim { fill: none; stroke: #737373; stroke-width: .7; }
+.cells { stroke-width: 9; stroke-dasharray: 10 2; }
+.dots { stroke: #aaa; stroke-width: 1.5; stroke-dasharray: .01 6; stroke-linecap: round; }
+.fields, .check {
+  fill: #212121;
+  stroke: #c1c1c1;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.check { fill: none; stroke: currentColor; stroke-dasharray: 1; }
+.signal {
+  opacity: 0;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 12 110;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backend[data-playing="true"] .layer { animation: settle 820ms var(--ease-arrive) both; }
+  .backend[data-playing="true"] .signal { animation: transmit 800ms ease-in-out both; }
+  .backend[data-playing="true"] .result { animation: receive 580ms 1360ms var(--ease-arrive) both; }
+  .backend[data-playing="true"] .check { animation: mark 260ms ease-out both; }
+}
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-22px); }
+}
+@keyframes transmit {
+  0% { stroke-dashoffset: 13; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes receive {
+  from { opacity: .35; transform: translateX(-5px); }
+}
+@keyframes mark {
+  from { stroke-dashoffset: 1; }
+}

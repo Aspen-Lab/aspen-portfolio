@@ -40,34 +40,22 @@ const CAPABILITIES: ReadonlyArray<{ name: Bi; desc: Bi; icon: CapIcon }> = [
   {
     icon: "design",
     name: { en: "Product design", cn: "产品设计" },
-    desc: {
-      en: "I’ve designed identity checks for TikTok Pay and driver assistance displays for Hyundai.",
-      cn: "我为 TikTok Pay 设计了身份验证流程，也为现代汽车设计过驾驶辅助界面。",
-    },
+    desc: { en: "Identity checks and driver assistance", cn: "身份验证与驾驶辅助界面" },
   },
   {
     icon: "code",
     name: { en: "Design engineering", cn: "设计工程" },
-    desc: {
-      en: "At Axel, I turn prototypes into React components and test how they behave as data loads.",
-      cn: "在 Axel，我把原型写成 React 组件，测试数据加载时界面的变化。",
-    },
+    desc: { en: "React components and loading states", cn: "React 组件与加载状态" },
   },
   {
     icon: "brand",
     name: { en: "Brand & typography", cn: "品牌与字体" },
-    desc: {
-      en: "I carry Axel’s visual identity from the product into ad campaigns and booking emails.",
-      cn: "从产品到广告和预订邮件，我负责让 Axel 的视觉语言保持一致。",
-    },
+    desc: { en: "Type for products, ads and emails", cn: "产品、广告与邮件中的字体应用" },
   },
   {
     icon: "research",
     name: { en: "Research & psychology", cn: "研究与心理学" },
-    desc: {
-      en: "Studying psychology made me curious about the gap between what people say and what they do.",
-      cn: "学心理学时，我开始好奇，为什么人们说的和实际做的常常不一样。",
-    },
+    desc: { en: "Simulated gaze paths", cn: "模拟视线轨迹" },
   },
 ];
 
@@ -208,6 +196,9 @@ function Block({ id, locale, children }: {
     <section id={id} className={styles.section} aria-labelledby={id + "-title"}>
       <header className={styles.heading}>
         <h2 className="type-section type-editorial" id={id + "-title"}>{SECTIONS[id][locale]}</h2>
+        {id === "about-capabilities" && (
+          <p>{locale === "cn" ? "交互练习 · 示例界面" : "Personal UI studies"}</p>
+        )}
         {id === "about-trajectory" && (
           <p>{locale === "cn" ? "选择一段经历，查看对应的作品和成果。" : "Select an entry to see the work behind it."}</p>
         )}
@@ -240,24 +231,16 @@ export default async function About({ params }: { params: Promise<{ locale: Loca
       </Block>
 
       <Block id="combo" locale={locale}>
-        <Moat inPage />
+        <Moat />
       </Block>
 
       <Block id="about-capabilities" locale={locale}>
-        <p className={styles.note}>
-          {cn
-            ? "这些是我在工作之余用虚构界面做的交互练习。"
-            : "I made these interactive studies outside work, using sample interfaces."}
-        </p>
         <CapabilityCards cn={cn} items={CAPABILITIES.map((item) => ({
           icon: item.icon, name: item.name[locale], desc: item.desc[locale],
         }))} />
       </Block>
 
       <Block id="about-awards" locale={locale}>
-        <p className={styles.note}>
-          {cn ? "每个奖项旁都是我自己画的抽象图形，点击可以换个角度看。" : "I drew these shapes to mark each award. Select one to rotate it."}
-        </p>
         <AwardCards cn={cn} items={cn ? AWARDS_CN : awards} />
       </Block>
 

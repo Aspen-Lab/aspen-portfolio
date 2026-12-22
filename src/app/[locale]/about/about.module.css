@@ -46,13 +46,6 @@
   margin-block: var(--space-block) var(--aspen-space-4);
   color: var(--color-soft);
 }
-.note {
-  margin-bottom: var(--space-block);
-  color: var(--color-mute);
-  font-size: var(--type-body);
-  line-height: var(--leading-copy);
-  text-wrap: pretty;
-}
 
 @media (width < 980px) {
   .jumpNav { column-gap: var(--aspen-space-5); }

@@ -1,0 +1,17 @@
+.pad { font-family: var(--font-geist-sans), var(--font-sans); font-weight: 500; }
+.cap { color: #eee; transition: color var(--motion-feedback), translate var(--motion-feedback); }
+.base { fill: #202020; stroke: #393939; }
+.top { fill: #343434; stroke: #656565; transition: fill var(--motion-feedback); }
+.cap[data-light="true"] { color: var(--color-paper); }
+.cap[data-light="true"] .base { fill: #a7a7a7; }
+.cap[data-light="true"] .top { fill: #f4f4f4; stroke: #fff; }
+.cap[data-selected="true"], .cap:active { translate: 0 4px; }
+@media (hover: hover) {
+  .cap:not([data-light="true"]):hover .top { fill: var(--color-raised); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-playing="true"] .cap { animation: press 360ms ease-in-out; }
+}
+@keyframes press {
+  35%, 52% { transform: translateY(5px); }
+}

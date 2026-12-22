@@ -12,7 +12,7 @@ function splitTitle(title: string): [string, string | null] {
   return m ? [m[1], m[2]] : [title, null];
 }
 
-export function SelectedWork() {
+export function SelectedWork({ title }: { title: string }) {
   const t = useTranslations("SelectedWork");
 
   const rows: CatalogueRow[] = projects.map((p) => {
@@ -35,9 +35,9 @@ export function SelectedWork() {
   });
 
   return (
-    <section className="container-fluid">
+    <section id="work" className="container-fluid scroll-mt-(--anchor-offset)" aria-labelledby="work-title">
       <Reveal amount="some">
-        <CatalogueIndex rows={rows} />
+        <CatalogueIndex title={title} rows={rows} />
       </Reveal>
     </section>
   );

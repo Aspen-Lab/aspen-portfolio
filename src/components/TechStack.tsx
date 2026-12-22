@@ -3,9 +3,10 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useInView, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { VectorSquare } from "lucide-react";
 import { Icon, outlineProps } from "./Icon";
+import { switchTransition } from "@/lib/motion";
 import { stack } from "@/lib/work";
 import type { StackIcon } from "@/lib/work";
 import { Reveal } from "./Reveal";
@@ -22,39 +23,40 @@ const SCENES: Record<StackIcon, { en: [string, string]; cn: [string, string] }> 
     cn: ["矢量路径与字形", "Aspen 标志中，叶片上的贝塞尔控制点和字标的对齐辅助线。"],
   },
   frontend: {
-    en: ["Component preview", "A travel card rendered from a React component."],
-    cn: ["组件预览", "React 组件渲染出的旅行卡片。"],
+    en: ["Component preview", "A single React component renders a Mount Fuji travel card on desktop and mobile."],
+    cn: ["组件预览", "同一个 React 组件在桌面和手机上呈现富士山旅行卡片。"],
   },
   email: {
-    en: ["Email template", "Liquid uses the name in an event to personalize the greeting."],
-    cn: ["邮件模板", "Liquid 使用事件数据中的姓名生成个性化问候语。"],
+    en: ["Email template", "An Axel flight confirmation slides out of an envelope. Liquid fills in the traveler’s name."],
+    cn: ["邮件模板", "Axel 航班确认单从信封中滑出，Liquid 填入旅客姓名。"],
   },
   backend: {
     en: ["Data pipeline", "A Python pipeline collects, normalizes, deduplicates and stores research papers."],
     cn: ["数据处理流程", "Python 流程采集论文，统一格式后去重并存储。"],
   },
   ai: {
-    en: ["Model routing", "The router selects a local model over rules or a cloud model for this task."],
-    cn: ["模型路由", "在规则、本地模型和云端模型中，当前任务选用了本地模型。"],
+    en: ["Model routing", "Model routing between rules, local inference and cloud models. Choose a tool below to highlight its route."],
+    cn: ["模型路由", "任务可分配给规则、本地模型或云端模型。选择下方工具可查看对应的路径。"],
   },
   game: {
     en: ["Motion & states", "The character jumps onto a platform and returns to idle."],
     cn: ["动作与状态", "角色跳上平台，回到待机状态。"],
   },
   tooling: {
-    en: ["MCP workflow", "MCP connects the editor to Figma, Unity and Customer.io for a pull request preview."],
-    cn: ["MCP 工作流", "编辑器通过 MCP 连接 Figma、Unity 和 Customer.io，生成 PR 预览。"],
+    en: ["MCP workflow", "A keypad for the MCP workflow, from Cursor and Claude to a Vercel pull request preview."],
+    cn: ["MCP 工作流", "键盘依次展示 MCP 工作流中的工具，从 Cursor 和 Claude 到 Vercel 的 PR 预览。"],
   },
 };
 
-function ToolDock({ kind, items, name, cn }: {
+function ToolDock({ kind, items, name, cn, tip, setTip }: {
+  tip: number | null;
+  setTip: (index: number | null) => void;
   kind: StackIcon;
   items: string[];
   name: string;
   cn: boolean;
 }) {
   const id = useId();
-  const [tip, setTip] = useState<number | null>(null);
   const tools = TOOL_ROLES[kind];
   return (
     <div className={styles.dock} role="group" aria-label={cn ? `${name}工具` : `${name} tools`}>
@@ -97,6 +99,7 @@ export function TechStack({ title }: { title: string }) {
   const reduce = useReducedMotion();
   const id = useId();
   const [active, setActive] = useState(0);
+  const [tip, setTip] = useState<number | null>(null);
   const [guides, setGuides] = useState(true);
   const [compact, setCompact] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -127,6 +130,11 @@ export function TechStack({ title }: { title: string }) {
   const { icon: kind, label: name } = cat;
   const [sceneTitle, description] = SCENES[kind][cn ? "cn" : "en"];
   const sceneProps = { cn, compact, playing: entered && !reduce };
+
+  function selectTab(index: number) {
+    setTip(null);
+    setActive(index);
+  }
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next: number;
@@ -161,14 +169,22 @@ export function TechStack({ title }: { title: string }) {
               aria-selected={i === active}
               aria-controls={`${id}-panel`}
               tabIndex={i === active ? 0 : -1}
-              onFocus={() => setActive(i)}
-              onClick={() => setActive(i)}
+              onFocus={() => selectTab(i)}
+              onClick={() => selectTab(i)}
               onKeyDown={(event) => moveTab(event, i)}
               className={styles.tab}
               title={category.label}
             >
+              {i === active && (
+                <motion.span
+                  aria-hidden="true"
+                  className={styles.selection}
+                  layoutId={`${id}-selected`}
+                  transition={reduce ? { duration: 0 } : switchTransition}
+                />
+              )}
               <StackCategoryIcon kind={category.icon} />
-              <span>{category.label}</span>
+              <span className={styles.tabName}>{category.label}</span>
             </button>
           ))}
         </div>
@@ -176,6 +192,7 @@ export function TechStack({ title }: { title: string }) {
       <Reveal>
         <div
           className={styles.stage}
+          data-category={kind}
           data-guides={kind !== "design" || guides}
           id={`${id}-panel`}
           role="tabpanel"
@@ -215,19 +232,19 @@ export function TechStack({ title }: { title: string }) {
             ref={sceneViewport}
             className={styles.sceneViewport}
             data-compact={compact}
-            role="img"
+            role={kind === "ai" ? "group" : "img"}
             aria-label={kind === "design" && !guides ? (cn ? "Aspen 标志" : "Aspen logo") : description}
           >
             <div key={`${kind}-${replay}`} className={styles.scene}>
               {loadScene && (
                 kind === "frontend" || kind === "email" || kind === "backend"
                   ? <BuildScene kind={kind} {...sceneProps} />
-                  : <ExploreScene kind={kind} guides={guides} {...sceneProps} />
+                  : <ExploreScene kind={kind} tool={tip} guides={guides} {...sceneProps} />
               )}
             </div>
           </div>
           <p className="sr-only">{sceneTitle}{cn ? "。" : ". "}{cat.note}</p>
-          <ToolDock key={kind} kind={kind} name={name} items={cat.items} cn={cn} />
+          <ToolDock key={kind} tip={tip} setTip={setTip} kind={kind} name={name} items={cat.items} cn={cn} />
         </div>
       </Reveal>
     </section>

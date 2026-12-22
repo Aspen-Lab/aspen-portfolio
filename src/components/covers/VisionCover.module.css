@@ -1,34 +1,54 @@
-.map {
+.stage {
   position: absolute;
   inset: 0;
-  color: #ef423c;
-  background: #fafafa;
+  color: #191a1b;
 }
-.map > svg {
-  /* Keep the full route below the solid header. */
-  translate: 0 3.5cqw;
-  clip-path: inset(7.5cqw 0 0);
-}
-.directions {
+.hardware {
   position: absolute;
-  top: 29%;
-  left: 8%;
-  width: 34cqw;
-  padding: 3.4cqw;
-  color: white;
-  background: #17181a;
-  border-radius: 3.5cqw;
+  top: -17.8cqw;
+  left: 87.4cqw;
+  width: 62cqw;
+  height: 49.5cqw;
+  /* Use just the device and earpiece from the original project render. */
+  background: var(--ground) url(/work/cone.png) left top / 88.9cqw auto no-repeat;
+  background-blend-mode: multiply;
+  transform-origin: top left;
+  transform: rotate(76deg);
 }
-.turn, .audio { display: flex; align-items: center; gap: 2.5cqw; }
-.turn > svg { width: 9cqw; height: 9cqw; stroke-width: 2.5; }
-.turn span { display: grid; gap: .75cqw; font-size: 2.7cqw; font-weight: 500; letter-spacing: -.03em; }
-.turn b { font-size: 6.2cqw; line-height: 1; letter-spacing: -.06em; }
-.audio { border-top: .15cqw solid #ffffff40; padding-top: 2.2cqw; margin-top: 3cqw; }
-.audio svg:first-child { width: 4cqw; height: 4cqw; }
-.audio svg:last-child { width: 20cqw; color: #ff655e; }
+.map {
+  position: absolute;
+  width: 41cqw;
+  left: 5.5cqw;
+  top: 10.2cqw;
+}
+.cue {
+  position: absolute;
+  top: 6cqw;
+  left: 7.5cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.45cqw;
+  padding: 1.65cqw 2.45cqw;
+  border-radius: 2.3cqw;
+  background: #fff;
+  box-shadow: 0 1.5cqw 2.8cqw #2023211a, 0 .1cqw .32cqw #2023210d;
+}
+.cue > svg:first-child { width: 5.6cqw; height: 5.6cqw; stroke-width: 2.3; }
+.turn { min-width: 10cqw; }
+.turn b { font-size: 4cqw; font-weight: 580; letter-spacing: -.05em; line-height: 1; }
+.turn span { display: block; font-size: 2.1cqw; color: #56575a; }
+.wave { width: 12.4cqw; }
 @container (width < 500px) {
-  .directions { left: 5%; width: 40cqw; }
-  .turn span { font-size: 3.7cqw; }
-  .turn b { font-size: 7.7cqw; }
-  .audio svg:last-child { width: 25cqw; }
+  .cue { top: 4.5cqw; }
+  .turn span { font-size: 3cqw; }
+  .turn b { font-size: 5.1cqw; }
+  .wave { width: 10cqw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cursor, .hardware, .wave path { transition: transform .85s var(--ease-arrive); }
+  .hardware { transform: rotate(calc(76deg + 2.5deg * var(--cover-hover, 0) - 4deg * var(--cover-entry))); }
+  .cursor { transform: translateY(calc(-40px * var(--cover-hover, 0) + 29px * var(--cover-entry))); }
+  .wave path { transform-origin: center; }
+  .wave path:nth-child(odd) { transform: scaleY(calc(1 - .5 * var(--cover-hover, 0))); }
+  .wave path:nth-child(even) { transform: scaleY(calc(1 + .34 * var(--cover-hover, 0))); }
 }

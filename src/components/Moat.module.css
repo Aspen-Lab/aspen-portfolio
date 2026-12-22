@@ -1,515 +1,116 @@
-.section {
-  padding-top: var(--space-section);
-  scroll-margin-top: var(--anchor-offset);
+.highlights {
+  --hairline: #ffffff1c;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #141414 url(/system/graphite.svg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--aspen-radius-card);
+  overflow: clip;
 }
-
-.tabs {
-  display: flex;
-  gap: var(--space-grid);
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: 12px;
-  scrollbar-width: none;
-}
-
-.tabs button {
-  --tab-line-bottom: 2px;
+.cell {
   position: relative;
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: var(--type-body);
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--color-mute);
-}
-
-.tabs button:focus-visible { outline-offset: -2px; }
-
-/* Stack all panels so the longest translation sets the available space.
-   Below tablet width, share the rows too, keeping each chart in place. */
-.panel {
-  --dash: var(--color-soft);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: var(--space-block);
-}
-
-.entry {
-  grid-area: 1 / 1;
-  display: grid;
-  align-items: center;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-column);
+  grid-template-rows: auto 1fr;
+  padding: 10px var(--space-card) 16px;
+  container-type: inline-size;
+  gap: 6px;
   min-width: 0;
+  transition: background var(--motion-feedback);
 }
-.entry[aria-hidden="true"] {
-  visibility: hidden;
-  opacity: 0;
+.cell h3 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--aspen-space-2);
+  min-height: 44px;
+  text-align: start;
+  color: #dedede;
+  font: 500 var(--type-body)/1.25 var(--font-geist-sans), var(--font-sans);
+  letter-spacing: var(--tracking-copy);
 }
-
-.copy { min-width: 0; }
-.proof {
-  font-size: var(--type-title);
-  font-weight: 700;
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-heading);
-  text-wrap: balance;
-}
-.body {
-  max-width: 48ch;
-  margin-top: 12px;
+.cell h3 button::after { content: ""; position: absolute; inset: 0; }
+.cell h3 svg {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+  margin-inline: 5px;
+  border-radius: 50%;
+  background: #ffffff0c;
   color: var(--color-mute);
-  font-size: var(--type-body);
-  line-height: var(--leading-copy);
+  transition: background var(--motion-feedback), color var(--motion-feedback);
+}
+.cell[data-open="true"] { background: #202020; }
+.cell[data-open="true"] h3 svg { rotate: 45deg; background: white; color: #171717; }
+.summary, .detail {
+  grid-area: 2 / 1;
+  align-self: center;
+  font-size: var(--type-detail);
+  line-height: 1.4;
+  color: var(--color-mute);
   text-wrap: pretty;
 }
-
-.sheet {
+.summary {
   display: flex;
-  align-self: stretch;
-  flex-direction: column;
-  container-type: inline-size;
-  padding: var(--space-card);
-  gap: var(--space-grid);
-  min-width: 0;
-  border-radius: var(--aspen-radius-card);
-  background: var(--color-cream);
-}
-
-.kicker {
-  color: var(--color-ink);
-  font-size: var(--type-detail);
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.drawing {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-}
-
-@media (max-width: 767px) {
-  .panel {
-    grid-template-rows: auto auto;
-    row-gap: var(--space-grid);
-  }
-  .entry {
-    grid-row: 1 / 3;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  .body { max-width: none; }
-}
-
-/* ── Bars on an axis ── */
-.bars { position: relative; }
-.gridlines {
-  position: absolute;
-  inset: 0 0 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block: 8px;
   pointer-events: none;
 }
-.gridlines > span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  translate: -50% 0;
-  background: var(--color-line);
-}
-.gridlines > span[data-axis="true"] {
-  translate: 0 0;
-  background: var(--color-soft);
-}
-
-.row { position: relative; }
-.row + .row { margin-top: 20px; }
-/* The tag hangs in a lane under the focus row, above the axis */
-.row[data-focus="true"] { margin-bottom: 70px; }
-.rowHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding-left: 8px;
-  color: var(--color-mute);
-  font-size: var(--type-detail);
-  line-height: 1.3;
-}
-.rowValue {
-  color: var(--color-mute);
-  font-variant-numeric: tabular-nums;
-}
-.row[data-focus="true"] .rowHead,
-.row[data-focus="true"] .rowValue { color: var(--color-ink); }
-
-.track {
-  position: relative;
-  height: 12px;
-}
-.fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  background: var(--color-soft);
-  transform-origin: left;
-}
-.row[data-focus="true"] .fill[data-split="false"] { background: var(--color-ink); }
-.gain {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-ink);
-}
-/* The ghost continues to the previous value or suggests an open end. */
-.ghost {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--color-well);
-}
-
-.axis {
-  position: relative;
-  height: 26px;
-  border-top: 1px solid var(--color-soft);
-}
-.tick {
-  position: absolute;
-  top: 0;
-  padding-top: 9px;
-  translate: -50% 0;
-  color: var(--color-mute);
-  font-size: var(--type-micro);
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.tick::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 5px;
-  background: var(--color-soft);
-}
-.tick[data-edge="start"] { translate: 0 0; }
-.tick[data-edge="start"]::before { left: 0; }
-.tick[data-edge="end"] { translate: -100% 0; }
-.tick[data-edge="end"]::before { right: 0; left: auto; }
-
-/* ── The focus: dot, dashed hexagon, dashed leader, tag on a plane ── */
-.focus {
-  position: absolute;
-  top: 50%;
-  z-index: 1;
-  width: 0;
-  height: 0;
-}
-.mark {
-  position: absolute;
-  top: -22px;
-  left: -22px;
-  width: 44px;
-  height: 44px;
-  overflow: visible;
-}
-.hex {
-  fill: none;
-  stroke: var(--dash);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-}
-.dot {
-  fill: var(--color-ink);
-  stroke: var(--color-cream);
-  stroke-width: 2;
-}
-.leader {
-  position: absolute;
-  top: 19px;
-  left: -0.5px;
-  height: 19px;
-  border-left: 1px dashed var(--dash);
-}
-.focus[data-dir="up"] .leader { top: auto; bottom: 19px; }
-
-.tag {
-  padding: 4px 8px;
-  border-radius: var(--aspen-radius-small);
-  background: var(--color-well);
-  color: var(--color-ink);
-  font-size: var(--type-detail);
-  line-height: 1.3;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.focus > .tag {
-  position: absolute;
-  top: 38px;
-  left: 0;
-  translate: -50% 0;
-}
-.focus[data-dir="up"] > .tag { top: auto; bottom: 38px; }
-/* Near the sheet's right edge the tag stops flush with the hexagon */
-.focus[data-align="end"] > .tag { translate: calc(-100% + 17px) 0; }
-
-/* ── A chain of stations ── */
-.chain {
-  position: relative;
-  padding-top: 70px;
-}
-.line {
-  position: absolute;
-  top: 76px;
-  right: calc(50% / var(--n));
-  left: calc(50% / var(--n));
-  height: 1px;
-  background: var(--color-well);
-}
-.lineLit {
-  position: absolute;
-  inset: 0;
-  background: var(--color-ink);
-  transform-origin: left;
-}
-.chevron {
-  position: absolute;
-  top: 71px;
-  width: 8px;
-  height: 10px;
-  translate: -50% 0;
-  overflow: visible;
-}
-.chevron path {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.stations {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-}
-.station {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-.stationMark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 12px;
-  height: 12px;
-}
-.stationMark > .focus { left: 50%; }
-.stationLabel {
-  max-width: 100%;
-  color: var(--color-ink);
-  font-size: var(--type-detail);
-  line-height: 1.3;
-  padding-inline: 2px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-@container (max-width: 280px) {
-  .chain:lang(en) { margin-inline: -8px; }
-}
-.node {
+.summary svg { flex: none; width: 31%; color: #eee; }
+.summary strong {
   display: block;
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 999px;
-  background: var(--color-ink);
-}
-
-/* ── A path down a rail ── */
-.path {
-  position: relative;
-  display: grid;
-}
-.path::before {
-  content: "";
-  position: absolute;
-  top: 23px;
-  bottom: 23px;
-  left: 11.5px;
-  width: 1px;
-  background: var(--color-soft);
-  transform-origin: top;
-}
-.step {
-  display: grid;
-  grid-template-columns: 24px auto minmax(14px, 1fr) auto;
-  grid-template-areas: "mark label leader tag";
-  align-items: center;
-  column-gap: 12px;
-  min-height: 48px;
-}
-.step[data-focus="false"] .stepLabel { grid-column: 2 / -1; }
-.stepMark {
-  position: relative;
-  display: grid;
-  grid-area: mark;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-}
-.stepMark > .mark { top: -10px; left: -10px; }
-.stepLabel {
-  grid-area: label;
-  color: var(--color-mute);
-  font-size: var(--type-detail);
-  line-height: 1.35;
-}
-.step[data-focus="true"] .stepLabel { color: var(--color-ink); }
-.stepLeader {
-  grid-area: leader;
-  border-top: 1px dashed var(--dash);
-}
-.stepTag {
-  grid-area: tag;
-  justify-self: end;
-}
-/* A narrow sheet has no room for label, leader and tag on one line: the
-   tag drops under its label on a short leader. */
-@container (max-width: 340px) {
-  .step[data-focus="true"] {
-    grid-template-columns: 24px 18px auto minmax(0, 1fr);
-    grid-template-areas:
-      "mark label label label"
-      ". leader tag .";
-    row-gap: 8px;
-    padding-bottom: 8px;
-  }
-  .stepTag { justify-self: start; }
-}
-
-/* ── A count, one cell per item, in tens ── */
-.count {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 16px;
-  row-gap: 12px;
-  align-items: end;
-}
-.figure {
-  grid-row: span 2;
-  align-self: center;
+  font: 450 clamp(1.75rem, 12cqw, 2.625rem)/1.1 var(--font-geist-sans), var(--font-sans);
+  letter-spacing: -.055em;
   color: var(--color-ink);
-  font-size: var(--type-section);
-  line-height: 1.15;
-  letter-spacing: var(--tracking-heading);
-  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+  white-space: nowrap;
 }
-.countLabel {
-  color: var(--color-mute);
-  font-size: var(--type-detail);
-  line-height: 1.4;
-  text-wrap: balance;
+/* Keep both views in the same grid track so expanding a card never moves its neighbors. */
+.detail[aria-hidden="true"] { visibility: hidden; }
+@container (width < 316px) {
+  .summary p { min-height: 2.8em; }
 }
-/* Four tens to a row; each ten is five by two */
-.cells {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.cell[data-open="true"] .summary { opacity: 0; }
+.detail a {
+  position: relative;
+  display: inline-flex;
   gap: 8px;
-  max-width: 320px;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  font-weight: 600;
 }
-.ten {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-content: start;
-  gap: 3px;
+@media (hover: hover) {
+  .cell:hover { background: #ffffff09; }
+  .cell h3 button:hover svg { background: white; color: #171717; }
 }
-.ten > span {
-  aspect-ratio: 1;
-  border-radius: 1px;
-  background: var(--color-soft);
-}
-/* A narrow sheet: the figure and its label share a line, the tens take
-   the full width under them. */
-@container (max-width: 380px) {
-  .count { align-items: center; }
-  .figure { grid-row: auto; }
-  .cells { grid-column: 1 / -1; }
-}
-
-/* ── The awards: rows kept apart by space, not ruled ── */
-.awards { display: grid; row-gap: 6px; }
-.award {
-  display: grid;
-  padding: 8px 0;
-}
-.awardName {
-  color: var(--color-ink);
-  font-size: var(--type-body);
-  font-weight: 700;
-  line-height: 1.35;
-}
-.awardFor {
-  margin-top: 4px;
-  color: var(--color-mute);
-  font-size: var(--type-detail);
-  line-height: 1.4;
-}
-
-
-/* Animate only the visible chart. Reduced motion uses the final values. */
 @media (prefers-reduced-motion: no-preference) {
-  .entry[aria-hidden="false"] { animation: fade var(--motion-switch); }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .mark { animation: turn 1000ms var(--ease-arrive); }
-
-  .panel[data-run="false"] :is(.fill, .lineLit) { transform: scaleX(0); }
-  .panel[data-run="false"] .path::before { transform: scaleY(0); }
-  .panel[data-run="false"] :is(.ghost, .focus, .chevron, .station, .step, .award) { opacity: 0; }
-  .panel[data-run="false"] .ten { opacity: 0.2; }
-
-  .panel[data-run="true"] .entry[aria-hidden="false"] .fill {
-    animation: grow 520ms var(--ease-arrive) both;
-    animation-delay: calc(140ms + var(--i, 0) * 130ms);
-  }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .ghost { animation: fade 420ms ease both 440ms; }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .bars .focus { animation: fade 440ms ease both 520ms; }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .lineLit { animation: grow 680ms cubic-bezier(0.45, 0, 0.25, 1) both 160ms; }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .station {
-    animation: rise 420ms var(--ease-arrive) both;
-    animation-delay: calc(160ms + var(--i, 0) * 140ms);
-  }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .chevron {
-    animation: fade 300ms ease both;
-    animation-delay: calc(300ms + var(--i, 0) * 140ms);
-  }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .path::before { animation: drop 640ms var(--ease-arrive) both 100ms; }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .step {
-    animation: rise 440ms var(--ease-arrive) both;
-    animation-delay: calc(140ms + var(--i, 0) * 150ms);
-  }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .ten {
-    animation: lit 320ms ease both;
-    animation-delay: calc(460ms + var(--i, 0) * 90ms);
-  }
-  .panel[data-run="true"] .entry[aria-hidden="false"] .award {
-    animation: slide 420ms var(--ease-arrive) both;
-    animation-delay: calc(120ms + var(--i, 0) * 100ms);
-  }
+  .cell h3 svg { transition: rotate var(--motion-reveal), background var(--motion-feedback), color var(--motion-feedback); }
+  .detail[aria-hidden="false"], .cell[data-open="false"] .summary { animation: enter var(--motion-reveal); }
+  .reveal { transform-origin: left; }
+  .cell:is(:hover, :focus-within) .reveal { animation: shorten .6s var(--ease-arrive); }
+  .cell:is(:hover, :focus-within) .gauge { animation: turn .6s var(--ease-arrive); }
+  @keyframes enter { from { opacity: 0; translate: 0 4px; } }
+  @keyframes shorten { from { scale: 1.67 1; } }
+  @keyframes turn { from { stroke-dashoffset: 20; } }
 }
-
-@keyframes grow { from { transform: scaleX(0); } }
-@keyframes drop { from { transform: scaleY(0); } }
-@keyframes fade { from { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-@keyframes slide { from { opacity: 0; transform: translateX(8px); } }
-@keyframes lit { from { opacity: 0.2; } }
-@keyframes turn { from { transform: rotate(-60deg); } }
+@media (width >= 990px) {
+  .cell:not(:nth-child(3n)) { border-right: 1px solid var(--hairline); }
+  .cell:nth-child(n + 4) { border-top: 1px solid var(--hairline); }
+}
+@media (580px <= width < 990px) {
+  .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell:nth-child(odd) { border-right: 1px solid var(--hairline); }
+  .cell:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+}
+@media (width < 580px) {
+  .highlights { grid-template-columns: minmax(0, 1fr); }
+  .cell { padding-block: 6px 10px; gap: 0; }
+  .cell + .cell { border-top: 1px solid var(--hairline); }
+  .summary { padding-block: 0 6px; }
+  .summary strong { font-size: 1.875rem; margin-bottom: 4px; }
+  .summary svg { max-width: 90px; }
+}

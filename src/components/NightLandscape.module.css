@@ -1,0 +1,86 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.scene[data-variant="footer"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2vw, 30px);
+  min-height: clamp(350px, 34vw, 540px);
+  padding-block: 52px clamp(100px, 9.5vw, 150px);
+}
+
+/* Leave open sky for contact actions while the ridges frame the wordmark. */
+.scene[data-variant="footer"] .forest {
+  top: auto;
+  height: 83%;
+}
+
+.range, .forest {
+  position: absolute;
+  pointer-events: none;
+  inset: -8px -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 16px);
+}
+.range { z-index: -2; }
+.forest { z-index: -1; }
+
+/* Keep the higher sky behind the portrait clear of the near treeline. */
+.scene[data-variant="hero"] .forest {
+  top: auto;
+  height: clamp(156px, 18vw, 252px);
+}
+
+.meteor { display: none; }
+
+@media (max-width: 759px) {
+  .scene[data-variant="footer"] {
+    min-height: clamp(298px, 61vw, 365px);
+    padding-block: 50px 132px;
+  }
+  .scene[data-variant="footer"] .forest { height: 72%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-ready] > canvas {
+    transition: translate 950ms cubic-bezier(.18, .72, .14, 1);
+    animation: rise 900ms var(--ease-arrive) backwards;
+  }
+  .scene[data-ready] .meteor {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    width: clamp(80px, 10vw, 150px);
+    top: 14%;
+    left: 14%;
+    color: #eee;
+    opacity: 0;
+    animation: trace 1.3s .55s ease-in-out;
+  }
+  .scene[data-variant="hero"] .meteor { left: 34%; top: 10%; }
+  .scene[data-variant="footer"]:has(> a:is(:hover, :focus-visible)) .meteor {
+    animation: trace 1.3s .55s ease-in-out, replay 1.3s ease-in-out;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes trace {
+    from { transform: translate(55%, -54%); }
+    30%, 50% { opacity: .92; }
+    to { transform: translate(-85%, 80%); }
+  }
+  @keyframes replay {
+    from { transform: translate(45%, -42%); }
+    30%, 50% { opacity: .92; }
+    to { transform: translate(-75%, 70%); }
+  }
+}
+
+@media (max-width: 699px) {
+  .scene[data-variant="hero"] .meteor { top: 2%; left: 58%; }
+}

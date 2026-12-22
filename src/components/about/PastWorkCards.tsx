@@ -1,253 +1,221 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
-import { Icon } from "@/components/Icon";
+import { useId, useState } from "react";
+import { Plus } from "lucide-react";
 import styles from "./PastWorkCards.module.css";
 
 type PastWorkItem = { client: string; role: string; period: string };
-
 type StudyProps = { alternate: boolean };
 
-const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
-/** Stagger index for a study's draw-in and loops (read as --d in the CSS). */
-const at = (index: number) => ({ "--d": index }) as CSSProperties;
-
-/* One study per role, drawn from what the work was about (a structure and
-   its sign-off, a cargo bike, light split into chained blocks, a ship under
-   a detection box, a cold-chain case, a canvas and a pen) in planes a tone
-   apart, with lines only where the thing itself is a line. They stay
-   studies: none of them is a project screen.
-   Lines draw in when the card enters the view; each study then keeps one or
-   two quiet loops that say what the thing does. */
-
-/** Vulcan · a truss over two supports, one member under review, and the
-    sign-off it travels through. */
+// Each drawing has a second state when its project notes are open.
 function Truss({ alternate }: StudyProps) {
-  const member = alternate ? "M220 88L180 140" : "M140 88L180 140";
-  const mid = alternate ? [200, 114] : [160, 114];
-  const joints = [[60, 140], [100, 140], [140, 140], [180, 140], [220, 140], [260, 140], [300, 140], [100, 88], [140, 88], [180, 88], [220, 88], [260, 88]];
+  const member = alternate ? "M222 80L180 142" : "M138 80L180 142";
+  const middle = alternate ? 201 : 159;
   return (
     <>
-      <path d="M60 62H300M60 56v12M300 56v12" className={styles.guide} />
-      <path d="M36 158H324" className={styles.guide} />
-      <rect x={mid[0] - 10} y={mid[1] - 10} width="20" height="20" className={cx(styles.planeLight, styles.breathe, styles.motion)} />
-      <path pathLength={1} d="M60 140H300M100 88H260M60 140L100 88M300 140L260 88" className={cx(styles.strongLine, styles.draw, styles.motion)} />
-      <path pathLength={1} d="M100 88V140M140 88V140M180 88V140M220 88V140M260 88V140M100 88L140 140M260 88L220 140M140 88L180 140M220 88L180 140" className={cx(styles.line, styles.draw, styles.motion)} style={at(2)} />
-      {joints.map(([x, y], index) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.2" className={cx(styles.dot, styles.pop, styles.motion)} style={at(4 + index * 0.25)} />
+      <g className={styles.guide}>
+        <path d="M54 124V40M306 124V40M35 160H325M43 50H317" />
+        <path d="M50 54l8-8M302 54l8-8" className={styles.line} />
+        {[54, 306].map(x => (
+          <g key={x}>
+            <path d={`M${x} 142l-11 16h22Z`} fill="#a9a9a9" />
+            <path d={`M${x - 15} 161l-6 6m12-6-6 6m12-6-6 6m12-6-6 6m12-6-6 6m12-6-6 6`} />
+          </g>
+        ))}
+      </g>
+      <path d="M54 142L96 80H264L306 142Z" fill="#212121" stroke="#ddd" strokeWidth="3" />
+      <path d="M96 80V142M138 80V142M180 80V142M222 80V142M264 80V142M96 80L138 142M138 80L180 142L222 80M264 80L222 142"
+        stroke="#888" strokeWidth="2.6" />
+      <path d={member} stroke="#fff" strokeWidth="5" />
+      {[54, 96, 138, 180, 222, 264, 306].map(x => (
+        <g key={x} stroke="white" strokeWidth="2" fill="#161616">
+          <circle cx={x} cy="142" r="3.5" />
+          {x !== 54 && x !== 306 && <circle cx={x} cy="80" r="3.5" />}
+        </g>
       ))}
-      <path pathLength={1} d={member} className={cx(styles.strongLine, styles.draw, styles.motion)} style={{ ...at(7), strokeWidth: 3 }} />
-      <path d="M60 140L50 156H70Z" className={styles.plane} />
-      <path d="M300 140L291 152H309Z" className={styles.plane} />
-      <circle cx="294" cy="155" r="2.5" className={styles.dot} />
-      <circle cx="306" cy="155" r="2.5" className={styles.dot} />
-      <path d={`M${mid[0]} ${mid[1] + 10}L180 187`} className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-      <path d="M110 196H241" className={styles.line} />
-      <circle cx="110" cy="196" r="6" className={styles.plane} />
-      <circle cx="180" cy="196" r="8" className={styles.plane} />
-      <circle cx="180" cy="196" r="2" className={styles.dot} />
-      <circle cx="250" cy="196" r="10" className={cx(styles.ring, styles.pulse, styles.motion)} />
-      <circle cx="250" cy="196" r="10" className={styles.solid} />
-      <path pathLength={1} d="M245 196l3.5 3.5 6.5-7.5" className={cx(styles.reverseLine, styles.tick, styles.motion)} />
+      <path d={`M${middle} 119L180 182`} className={styles.flow} />
+      <g transform={`translate(${middle} 111)`}>
+        <circle r="13" fill="#222" stroke="#bbb" />
+        <path d="M-6 0H6M0-6V6" stroke="white" strokeWidth="2" />
+      </g>
+      <path d="M108 190H252" className={styles.line} />
+      <circle cx="108" cy="190" r="5" fill="#aaa" />
+      <circle cx="180" cy="190" r="8" fill="#202020" stroke="#ddd" />
+      <circle cx="180" cy="190" r="3" fill="white" />
+      <circle cx="252" cy="190" r="11" fill="white" />
+      <path d="M247 190l3 3 7-7" stroke="#161616" strokeWidth="2" />
     </>
   );
 }
 
-function Wheel({ x, y, r }: { x: number; y: number; r: number }) {
-  const inner = r - 7;
-  const spokes = [0, 60, 120].map((angle) => {
-    const dx = Math.cos((angle * Math.PI) / 180) * inner;
-    const dy = Math.sin((angle * Math.PI) / 180) * inner;
-    return `M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)}L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
-  }).join("");
+function Wheel({ x, radius }: { x: number; radius: number }) {
   return (
-    <g>
-      <circle cx={x} cy={y} r={r} className={styles.plane} />
-      <circle cx={x} cy={y} r={inner} className={styles.guide} />
-      <path d={spokes} className={cx(styles.line, styles.spin, styles.motion)} />
-      <circle cx={x} cy={y} r="3" className={styles.dot} />
+    <g transform={`translate(${x} ${190 - radius})`}>
+      <circle r={radius} fill="#1c1c1c" stroke="#aaa" strokeWidth="4" />
+      <circle r={radius - 5} stroke="#555" />
+      <g className={styles.spokes} stroke="#686868">
+        {Array.from({ length: 10 }, (_, i) => (
+          <path key={i} transform={`rotate(${i * 18})`} d={`M0 ${5 - radius}V${radius - 5}`} />
+        ))}
+      </g>
+      <circle r="6" fill="#ddd" stroke="#1b1b1b" strokeWidth="2" />
     </g>
   );
 }
 
-/** Edison Bike · the Mammoth: a front-box cargo bike, rolling, with its load and its battery. */
 function CargoBike({ alternate }: StudyProps) {
   return (
     <>
-      <path d="M30 198H330" className={styles.guide} />
-      <path d="M30 206H330" className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-      <Wheel x={80} y={174} r={24} />
-      <Wheel x={280} y={168} r={30} />
-      <rect x="102" y="110" width="84" height="40" rx="2" className={styles.plane} />
-      <path pathLength={1} d="M80 174L102 150H208L280 168M208 150L232 96M226 110L192 100L186 74M176 72H198M220 92H246" className={cx(styles.strongLine, styles.draw, styles.motion)} />
-      <path d="M190 102L92 162" className={styles.dashedLine} />
-      <path d="M208 150L280 168" className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-      <circle cx="208" cy="150" r="6" className={styles.plane} />
-      <path d="M199 150H217" className={cx(styles.line, styles.spin, styles.motion)} />
-      <g transform="rotate(24 216 131)">
-        <rect x="211" y="118" width="10" height="26" rx="2" className={styles.solid} />
-        <path d="M214 124h4M214 129h4M214 134h4" className={cx(styles.reverseLine, styles.blink, styles.motion)} />
+      <path d="M22 193H338M33 202H125M144 202H227" className={styles.guide} />
+      <Wheel x={66} radius={31} />
+      <Wheel x={278} radius={40} />
+      <path d="M32 149a36 36 0 0 1 68 4m144-32a45 45 0 0 1 78 27" stroke="#646464" strokeWidth="3" />
+      <g stroke="#e5e5e5" strokeWidth="4.6">
+        <path d="M66 159L81 119M77 130L99 151H208L235 80H280M208 151L278 150L230 96M192 151L178 70L171 65H156M178 70L196 62" />
+        <path d="M190 136L222 120" />
       </g>
+      <path d="M226 92L237 68" stroke="#939393" strokeWidth="4" />
+      <path d="M214 64H248Q253 64 250 71H237L229 68H214Z" fill="#eee" />
+      <rect x="154" y="61" width="17" height="7" rx="3" fill="#aaa" />
+      <path d="M174 65Q167 82 176 105" className={styles.line} />
+      <path d="M208 140L278 145A6 6 0 0 1 278 157L208 162Z" fill="#202020" stroke="#787878" />
+      <circle cx="208" cy="151" r="11" fill="#343434" stroke="#ccc" />
+      <path d="M208 151L218 165H225" stroke="#ddd" strokeWidth="2.5" />
+      <rect x="212" y="97" width="11" height="32" rx="3" transform="rotate(20 217 113)" fill="white" />
       {alternate ? (
-        <>
-          <rect x="112" y="122" width="30" height="28" className={styles.plane} />
-          <rect x="146" y="130" width="30" height="20" className={styles.solid} />
-          <path d="M152 140h18" className={styles.reverseLine} />
-          <path d="M102 98H186M102 92v12M186 92v12" className={styles.guide} />
-          <path d="M144 158h10M149 153v10" className={styles.line} />
-        </>
+        <g stroke="#333">
+          <rect x="102" y="76" width="37" height="35" fill="#ccc" />
+          <rect x="139" y="67" width="27" height="44" fill="#888" />
+          <path d="M117 77h7v16h-7zM150 67h5v11h-5Z" fill="white" />
+        </g>
       ) : (
-        <>
-          <g className={cx(styles.bob, styles.motion)}>
-            {[124, 144, 164].map((x) => <path key={x} d={`M${x} 58V100M${x - 4} 95l4 5 4-5`} className={styles.line} />)}
-          </g>
-          <path d="M138 130h12M144 124v12" className={styles.line} />
-        </>
+        <g stroke="#999" strokeWidth="1.5" className={styles.load}>
+          {[108, 132, 156].map(x => <path key={x} d={`M${x} 62v24m-5-5 5 5 5-5`} />)}
+        </g>
       )}
+      <path d="M81 97H177L174 144H105Z" fill="#dedede" />
+      <path d="M81 97H177L176 105H85Z" fill="#999" />
+      <path d="M108 108l9 31M128 108l4 31M149 108v31M165 108l-2 31" stroke="#aaa" strokeWidth="2" />
     </>
   );
 }
 
-/** Refracted Lab · one beam through a prism, split into rays that land on a chain of blocks. */
 function Prism({ alternate }: StudyProps) {
-  const blocks = [46, 105, 164];
   return (
     <g transform={alternate ? "translate(360 0) scale(-1 1)" : undefined}>
-      <path pathLength={1} d="M28 132L122 110" className={cx(styles.strongLine, styles.draw, styles.motion)} />
-      <path d="M150 62L206 158H94Z" className={styles.plane} />
-      <path d="M122 110L178 111M122 110L178 121" className={styles.guide} />
-      <path d="M122 110L178 116" className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-      <path pathLength={1} d="M178 116L266 61M178 116L266 179" className={cx(styles.line, styles.draw, styles.motion)} style={at(3)} />
-      <path pathLength={1} d="M178 116L266 120" className={cx(styles.strongLine, styles.draw, styles.motion)} style={at(3)} />
-      <circle r="3" className={cx(styles.solid, styles.travel, styles.motion)} style={{ offsetPath: 'path("M28 132L122 110L178 116L266 120")' }} />
-      {blocks.map((y, index) => (
+      <circle cx="151" cy="118" r="93" className={styles.guide} strokeDasharray="1 5" />
+      <path d="M147 38L219 171H73Z" fill="#3e3e3e" stroke="#bbb" />
+      <path d="M147 38L132 145L73 171Z" fill="#8b8b8b" />
+      <path d="M147 38L132 145L219 171Z" fill="#252525" stroke="#bbb" />
+      <path d="M147 38L219 171H73Z" stroke="#eee" strokeWidth="1.5" />
+      <path d="M24 132L108 108L188 117" stroke="white" strokeWidth="2.5" />
+      {[54, 120, 186].map((y, index) => (
         <g key={y}>
-          <rect x="266" y={y} width="30" height="30" rx="3" className={index === 1 ? styles.solid : styles.plane} />
-          <path d={`M273 ${y + 11}h16M273 ${y + 19}h10`} className={index === 1 ? styles.reverseLine : styles.line} />
+          <path d={`M188 117L270 ${y}`} stroke="#c5c5c5" strokeWidth="1.5" />
+          <path d={`M188 117L270 ${y}`} className={styles.beam} style={{ animationDelay: `${index * 100}ms` }} />
+          <g transform={`translate(284 ${y})`} stroke="#aaa">
+            <path d="M-19-10L0-20L19-10V10L0 20L-19 10Z" fill="#555" />
+            <path d="M-19-10L0-20L19-10L0 0Z" fill={index === 1 ? "white" : "#c2c2c2"} />
+            <path d="M19-10V10L0 20V0Z" fill="#262626" />
+          </g>
         </g>
       ))}
-      <path d="M281 76V105M281 135V164" className={styles.line} />
-      {[90, 149].map((y, index) => (
-        <circle key={y} cx="281" cy={y} r="2.5" className={cx(styles.dot, styles.blink, styles.motion)} style={at(index * 2)} />
-      ))}
-      <path d="M44 84h16M52 76v16" className={styles.line} />
+      <path d="M284 74V100M284 140V166" className={styles.line} />
     </g>
   );
 }
 
-/** Shanghai Jiao Tong · a ship on the waterline under a detection box and a sweep. */
 function Ship({ alternate }: StudyProps) {
   return (
     <g transform={alternate ? "translate(360 0) scale(-1 1)" : undefined}>
-      <path d="M300 200A160 160 0 0 0 140 40M300 200A110 110 0 0 0 190 90" className={styles.guide} />
-      <path d="M300 200L176 70" className={cx(styles.dashedLine, styles.sweep, styles.motion)} />
-      <path d="M28 168H332" className={styles.guide} />
-      <path d="M40 182H120M150 182H250" className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-      <g className={cx(styles.breathe, styles.motion)}>
-        <rect x="58" y="78" width="248" height="102" rx="2" className={styles.planeDeep} />
+      <g className={styles.guide}>
+        {[44, 70, 96].map(r => <circle key={r} r={r} cx="215" cy="118" />)}
+        <path d="M215 22V214M116 118H314" />
       </g>
-      <g className={cx(styles.float, styles.motion)}>
-        <path d="M70 140H276L258 168H92Z" className={styles.plane} />
-        <rect x="88" y="104" width="34" height="36" className={styles.planeLight} />
-        <path d="M94 114h22" className={styles.line} />
-        <rect x="98" y="88" width="10" height="16" className={styles.planeLight} />
-        {[0, 1, 2].map((index) => (
-          <circle key={index} cx="103" cy="82" r={2 + index * 0.6} className={cx(styles.guide, styles.rise, styles.motion)} style={at(index * 3)} />
+      <path d="M215 118L280 49" stroke="#888" className={styles.scan} />
+      <path d="M30 172H330M70 187H241M115 197H276" className={styles.guide} />
+      <path d="M32 180H145M190 180H318" className={styles.flow} />
+      <path d="M59 92V74H77M288 74H306V92M59 164V182H77M288 182H306V164" stroke="#f3f3f3" strokeWidth="2" />
+      <circle cx="255" cy="60" r="3" fill="white" />
+      <g className={styles.ship}>
+        <path d="M71 139H240L250 131H293L269 170H85Z" fill="#e7e7e7" />
+        <path d="M80 158H276L269 170H85Z" fill="#777" />
+        <path d="M91 139V100H130V107H122V139M99 99V87H107V99M116 99V82" fill="#c1c1c1" stroke="#c1c1c1" strokeWidth="2" />
+        <path d="M95 106h28M95 115h23m-23 7h23m-23 7h23" stroke="#333" strokeDasharray="4 3" strokeWidth="3" />
+        {[134, 162, 190, 218, 246].map((x, i) => (
+          <g key={x} transform={`translate(${x} ${i === 4 ? 111 : 119})`}>
+            <rect width="26" height="18" fill="#676767" />
+            {(i === 1 || i === 2) && <rect width="26" height="18" y="-20" fill="#aaa" />}
+            <path d="M4 4h20M4 9h20M4 14h20" stroke="#555" strokeDasharray="2 2" strokeWidth="5" />
+          </g>
         ))}
-        {[130, 154, 178, 202, 226].map((x, index) => (
-          <rect key={x} x={x} y={index % 2 ? 118 : 124} width="22" height={index % 2 ? 22 : 16} className={styles.planeLight} />
-        ))}
+        <path d="M88 147H137M257 142H271" stroke="#333" strokeDasharray="2 4" strokeWidth="3" />
       </g>
-      <rect x="58" y="60" width="60" height="14" rx="2" className={styles.solid} />
-      <path d="M64 67h26" className={styles.reverseLine} />
-      <path d="M96 67h14" className={cx(styles.reverseLine, styles.blink, styles.motion)} />
-      <path d="M176 128h10M181 123v10" className={styles.line} />
     </g>
   );
 }
 
-/** CDC NWSS · CryoSave: an insulated case with its sample vials, and the cold it holds. */
 function ColdCase({ alternate }: StudyProps) {
-  const vials = [[160, 96], [180, 86], [200, 96], [160, 116], [180, 106], [200, 116], [180, 126]];
   return (
     <>
-      <path d="M112 106L180 140V192L112 158Z" className={styles.plane} />
-      <path d="M180 140L248 106V158L180 192Z" className={styles.planeDeep} />
-      <path d="M180 72L248 106L180 140L112 106Z" className={styles.planeLight} />
-      <path d="M124 128v24M136 134v24M224 134v24M236 128v24" className={styles.guide} />
-      {alternate ? (
-        <>
-          <path d="M138 106L180 127L222 106L180 85Z" className={styles.guide} />
-          <path d="M248 132C292 132 292 64 312 56" className={cx(styles.dashedLine, styles.flow, styles.motion)} />
-          <circle cx="314" cy="54" r="9" className={cx(styles.ring, styles.pulse, styles.motion)} />
-          <circle cx="314" cy="54" r="9" className={styles.solid} />
-          <circle cx="314" cy="54" r="3" className={styles.reverseFill} />
-        </>
-      ) : (
-        <>
-          <g className={cx(styles.float, styles.motion)}>
-            <path d="M180 36L248 70L180 104L112 70Z" className={styles.dashedLine} />
-          </g>
-          {vials.map(([x, y], index) => (
-            <g key={`${x}-${y}`}>
-              <circle cx={x} cy={y} r="6" className={index === 4 ? styles.solid : styles.plane} />
-              {index !== 4 && <circle cx={x} cy={y} r="1.6" className={cx(styles.dot, styles.blink, styles.motion)} style={at(index)} />}
-            </g>
-          ))}
-          <rect x="289" y="62" width="14" height="112" rx="7" className={styles.plane} />
-          <rect x="293" y="140" width="6" height="36" rx="3" className={cx(styles.solid, styles.level, styles.motion)} />
-          <circle cx="296" cy="184" r="9" className={styles.solid} />
-          <path d="M280 76h5M280 96h5M280 116h5M280 136h5M280 156h5" className={styles.line} />
-        </>
-      )}
-      <g className={cx(styles.spinSlow, styles.motion)}>
-        <path d="M60 60h24M72 48v24M64 52l16 16M80 52L64 68" className={styles.line} />
-      </g>
-      {[[92, 150], [100, 172], [84, 186]].map(([x, y], index) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" className={cx(styles.dot, styles.rise, styles.motion)} style={at(index * 2)} />
+      <path d="M98 114L180 157V214L98 171Z" fill="#bebebe" />
+      <path d="M180 157L262 114V171L180 214Z" fill="#5a5a5a" />
+      <path d="M98 114L180 71L262 114L180 157Z" fill="#f1f1f1" />
+      <path d="M113 144v22M123 149v22M133 154v22M143 159v22M211 158v23M221 153v23M231 148v23M241 143v23" stroke="#484848" strokeWidth="3" />
+      <path d="M115 114L180 80L245 114L180 148Z" fill="#292929" />
+      {[[156, 114], [180, 102], [204, 114], [180, 126]].map(([x,y]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <path d="M-10 0V-9H10V0C10 8-10 8-10 0" fill="#888" />
+          <ellipse cy="-9" rx="10" ry="5.2" fill="#ddd" />
+          <ellipse cy="-9" rx="5" ry="2.7" fill="#777" />
+        </g>
       ))}
+      <g className={styles.lid} data-shut={alternate}>
+        <path d="M98 64L180 21L262 64V75L180 118L98 75Z" fill="#494949" />
+        <path d="M98 64L180 21L262 64L180 107Z" fill={alternate ? "#eee" : "#292929"} stroke="#bebebe" />
+        <path d="M98 64L180 107V118L98 75Z" fill="#888" />
+        <g transform="translate(180 64) scale(1 .55)" stroke={alternate ? "#292929" : "#eee"} strokeWidth="2">
+          {[0, 60, 120].map(a => <path key={a} d="M-25 0H25M-22-7L-15 0L-22 7M22-7L15 0L22 7" transform={`rotate(${a})`} />)}
+        </g>
+      </g>
+      <path d="M75 93H52V181H75M285 93H307V181H285" className={styles.guide} strokeDasharray="2 4" />
+      <circle cx="52" cy="137" r="4" fill="#aaa" />
+      <circle cx="307" cy="137" r="4" fill="#aaa" />
     </>
   );
 }
 
-/** XING Art · a canvas and its layers, one brush stroke being painted, the pen and a spark. */
 function Canvas({ alternate }: StudyProps) {
-  const stroke = alternate ? "M106 112C150 196 190 60 236 150" : "M112 160C140 90 196 182 228 96";
-  const pen = alternate ? "M236 150L246 158L302 210L296 216L240 164Z" : "M228 96L238 86L296 32L302 38L244 94Z";
+  const curve = alternate ? "M112 96C154 90 104 168 158 130S204 162 228 107" : "M110 150C127 146 152 56 161 95S125 174 197 121L228 107";
   return (
-    <>
-      <g transform="rotate(-6 168 121)">
-        <rect x="104" y="38" width="160" height="150" rx="3" className={styles.planeDeep} />
-        <rect x="96" y="44" width="160" height="150" rx="3" className={styles.plane} />
-        <rect x="88" y="50" width="160" height="150" rx="3" className={styles.planeLight} />
-        <path d="M100 186h40M100 192h24" className={styles.line} />
+    <g transform="rotate(-8 173 122)">
+      <rect x="76" y="42" width="206" height="157" rx="6" stroke="#565656" fill="#292929" />
+      <rect x="70" y="36" width="206" height="157" rx="6" stroke="#838383" fill="#424242" />
+      <rect x="64" y="30" width="206" height="157" rx="6" fill="#e9e9e9" />
+      <path d="M85 52H144M85 61H105" stroke="#999" strokeWidth="3" />
+      <path d={curve} className={styles.brush} stroke="#161616" pathLength={1} strokeWidth="8" />
+      <g transform="translate(228 107) rotate(-30)">
+        <path d="M0 0L18-7H106Q114 0 106 7H18Z" fill="#1a1a1a" stroke="#bbb" />
+        <path d="M0 0L18-7V7ZM83-7H87V7H83Z" fill="#aaa" />
+        <path d="M20-4H102" stroke="#777" strokeWidth="2" />
       </g>
-      <path pathLength={1} d={stroke} className={cx(styles.strongLine, styles.brush, styles.motion)} style={{ strokeWidth: 8, strokeLinecap: "round" }} />
-      <g className={cx(styles.float, styles.motion)}>
-        <path d={pen} className={styles.solid} />
+      <g transform="rotate(8 81 126)">
+        <rect x="50" y="79" width="30" height="100" rx="14" fill="#111" stroke="#555" />
+        {[ "#555", "#aaa", "#fff" ].map((tone, i) => (
+          <circle key={tone} r="7" cx="65" cy={94 + i * 23} fill={tone} />
+        ))}
+        <path d="M60 163H70M65 158V168" stroke="white" strokeWidth="1.5" />
       </g>
-      <g className={cx(styles.twinkle, styles.motion)}>
-        <path d={alternate ? "M118 58Q120 68 130 70Q120 72 118 82Q116 72 106 70Q116 68 118 58Z" : "M296 132Q298 142 308 144Q298 146 296 156Q294 146 284 144Q294 142 296 132Z"} className={styles.solid} />
-      </g>
-      <g className={cx(styles.twinkle, styles.motion)} style={at(4)}>
-        <path d={alternate ? "M300 92Q301 98 307 99Q301 100 300 106Q299 100 293 99Q299 98 300 92Z" : "M70 74Q71 80 77 81Q71 82 70 88Q69 82 63 81Q69 80 70 74Z"} className={styles.plane} />
-      </g>
-      <circle cx="56" cy="182" r="9" className={cx(styles.plane, styles.breathe, styles.motion)} />
-      {[60, 76, 92].map((y, index) => (
-        <circle key={y} cx="56" cy={y + 90} r="5" className={index === 2 ? styles.solid : styles.planeLight} />
-      ))}
-    </>
+    </g>
   );
 }
 
+// The experience panel reuses this illustration independently of the gallery.
 export function ColdCaseStudy() {
   return (
-    <div className={styles.root}>
-      <svg className={styles.drawing} viewBox="0 0 360 203" fill="none" aria-hidden="true">
-        <ColdCase alternate={false} />
-      </svg>
-    </div>
+    <svg className={styles.drawing} viewBox="0 0 360 240" fill="none" aria-hidden="true">
+      <ColdCase alternate={false} />
+    </svg>
   );
 }
 
@@ -260,60 +228,48 @@ const STUDIES: ReadonlyArray<readonly [RegExp, (props: StudyProps) => React.JSX.
   [/xing/i, Canvas],
 ];
 
-const studyFor = (client: string, index: number) =>
-  STUDIES.find(([pattern]) => pattern.test(client))?.[1] ?? STUDIES[index % STUDIES.length][1];
-
-export function PastWorkCards({ cn, items }: { cn: boolean; items: ReadonlyArray<PastWorkItem> }) {
-  const [alternate, setAlternate] = useState(false);
-  const grid = useRef<HTMLDivElement>(null);
-
-  // Loops run only while their card is on screen; the draw-in waits for it too.
-  useEffect(() => {
-    const cards = grid.current?.querySelectorAll<HTMLElement>("article");
-    if (!cards?.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) (entry.target as HTMLElement).dataset.inview = String(entry.isIntersecting);
-    }, { threshold: 0.3 });
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
+function Project({ item, index }: { item: PastWorkItem; index: number }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const Study = STUDIES.find(([pattern]) => pattern.test(item.client))?.[1] ?? STUDIES[index % STUDIES.length][1];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.toolbar}>
-        <p className={styles.context}>{cn ? "我为每段经历画了一幅插图。" : "My illustrations of six past projects."}</p>
-        <button
-          type="button"
-          className={`text-action ${styles.remix}`}
-          onClick={() => setAlternate((value) => !value)}
-          aria-label={cn ? "换个构图：切换六张独立视觉练习" : "Remix the six independent visual studies"}
-        >
-          <Icon name="shuffle" />
-          <span>{cn ? "换个构图" : "Remix"}</span>
-        </button>
-        <span className={styles.srOnly} aria-live="polite" aria-atomic="true">
-          {cn ? `正在展示第 ${alternate ? 2 : 1} 组构图` : `Showing composition ${alternate ? 2 : 1} of 2`}
-        </span>
+    <article className={styles.card}>
+      <div className={styles.face}>
+        <div className={styles.stage}>
+          <svg className={styles.drawing} viewBox="0 0 360 240" fill="none" aria-hidden="true" focusable="false">
+            <Study alternate={open} />
+          </svg>
+        </div>
+        <h3>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls={id}
+            className={styles.caption}
+          >
+            {item.client}
+            <span className={styles.control} aria-hidden><Plus size={16} strokeWidth={1.5} /></span>
+          </button>
+        </h3>
       </div>
-      <div ref={grid} className={styles.grid}>
-        {items.map((item, index) => {
-          const Study = studyFor(item.client, index);
-          return (
-            <article key={`${item.client}-${item.period}`} className={styles.card}>
-              <div className={styles.stage}>
-                <svg key={String(alternate)} className={styles.drawing} viewBox="0 0 360 240" fill="none" aria-hidden="true" focusable="false">
-                  <Study alternate={alternate} />
-                </svg>
-              </div>
-              <div className={styles.caption}>
-                <h3 className={styles.client}>{item.client}</h3>
-                <p className={styles.role}>{item.role}</p>
-                <p className={styles.period}>{item.period}</p>
-              </div>
-            </article>
-          );
-        })}
+      <div className={styles.details} id={id} aria-hidden={!open}>
+        <div>
+          <p>{item.role}</p>
+          <p className={styles.period}>{item.period}</p>
+        </div>
       </div>
+    </article>
+  );
+}
+
+export function PastWorkCards({ cn, items }: { cn: boolean; items: ReadonlyArray<PastWorkItem> }) {
+  return (
+    <div className={styles.grid} role="group" aria-label={cn ? "项目插图与经历" : "Project illustrations and roles"}>
+      {items.map((item, index) => (
+        <Project key={item.client} item={item} index={index} />
+      ))}
     </div>
   );
 }

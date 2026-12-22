@@ -1,185 +1,131 @@
-import type { CSSProperties } from "react";
+import { useId } from "react";
+import { Bookmark, Check, MapPin, Plane } from "lucide-react";
 import { siReact } from "simple-icons";
+import { BackendScene } from "./BackendScene";
+import { Fuji } from "./Fuji";
 import styles from "./BuildScenes.module.css";
 
-type SceneProps = { cn: boolean; compact?: boolean };
+type SceneProps = { cn: boolean; compact: boolean };
+
+function FrontendScene({ cn, compact }: SceneProps) {
+  const id = useId();
+  const place = cn ? "富士山" : "Mount Fuji";
+  const region = cn ? "日本，山梨县" : "Yamanashi, Japan";
+
+  return (
+    <>
+      <defs>
+        <g id={id}><Fuji /></g>
+        <clipPath id={id + "-card"}><rect width="320" height="216" rx="14" /></clipPath>
+        <clipPath id={id + "-phone"}><rect width="114" height="190" rx="16" /></clipPath>
+      </defs>
+      {!compact && (
+        <g transform="translate(12 48)">
+          <g fill="currentColor">
+            <rect width="248" height="164" rx="12" fill="#1b1b1b" stroke="#505050" />
+            <path d="M0 36H241M34 48V148" stroke="#3e3e3e" />
+            <path d={siReact.path} transform="translate(13 10) scale(.7)" />
+            <text x="39" y="23" className={styles.mono}>TripCard.tsx</text>
+            <g textAnchor="end" className={styles.mono} fill="var(--color-disabled)">
+              {[1, 2, 3, 4].map(n => <text key={n} x="22" y={67 + 23 * (n - 1)}>{n}</text>)}
+            </g>
+            <g className={styles.code}>
+              <text x="49" y="67">&lt;TripCard</text>
+              <text x="67" y="90"><tspan fill="#aaa">name=</tspan>&quot;{place}&quot;</text>
+              <text x="67" y="113"><tspan fill="#aaa">image=</tspan>{"{fuji}"}</text>
+              <text x="49" y="136">/&gt;</text>
+              <path className={styles.caret} d="M71 123v16" stroke="currentColor" strokeWidth="1.5" />
+            </g>
+          </g>
+        </g>
+      )}
+      <g transform={compact ? "translate(7 48) scale(.85)" : "translate(234 14)"}>
+        <g className={styles.preview}>
+          <g clipPath={`url(#${id}-card)`}>
+            <rect width="320" height="216" fill="#222" />
+            <use href={"#" + id} />
+          </g>
+          <rect width="320" height="216" rx="14" fill="none" stroke="#666" />
+          <text className={styles.title} x="16" y="179">{place}</text>
+          <MapPin x="16" y="189" size={14} strokeWidth="1.65" />
+          <text x="35" y="201" fontSize={compact ? 16 : 14} fill="#ccc">{region}</text>
+          {!compact && <Bookmark x="206" y="173" size={19} strokeWidth="1.5" />}
+        </g>
+      </g>
+      <g transform={compact ? "translate(203 80) scale(.88)" : "translate(494 54)"}>
+        <g className={styles.phone}>
+          <rect x="-5" y="-5" width="124" height="200" rx="21" fill="#111" stroke="#888" />
+          <g clipPath={`url(#${id}-phone)`}>
+            <rect width="114" height="190" fill="#242424" />
+            <use href={"#" + id} transform="translate(-101 -2) scale(.93)" />
+            <rect x="41" y="6" width="32" height="7" rx="4" fill="#111" />
+          </g>
+          <text x="10" y="161" fontSize={compact ? 17 : 15} fontWeight="500">{place}</text>
+          <path d="M40 183h34" stroke="#ccc" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      </g>
+      {compact && (
+        <g transform="translate(12 16)">
+          <path d={siReact.path} transform="scale(.8)" />
+          <text x="28" y="15" fontFamily="var(--font-mono)" fontSize="15">{"<TripCard />"}</text>
+        </g>
+      )}
+    </>
+  );
+}
+
+// The recipient is a template variable until the pass slides out of the envelope.
+function EmailScene({ cn, compact }: SceneProps) {
+  return (
+    <g transform={compact ? "translate(160 26) scale(.81)" : "translate(320 0)"}>
+      <path d="M-187 136 -12 9Q0 2 12 9L187 136V233H-187Z" fill="#292929" stroke="#626262" />
+      <path d="M-168 134-6 17Q0 13 6 17L168 134" fill="none" stroke="#525252" strokeDasharray="3 4" />
+      <g className={styles.ticket}>
+        <path fill="#f4f4f4" d="M-161 38H105a8 8 0 0 0 16 0H161q10 0 10 10V206H-171V48q0-10 10-10Z" />
+        <path d="M113 51V197" stroke="#a5a5a5" strokeDasharray="3 4" />
+        <image href="/logos/axel.svg" width="329" height="83" transform="translate(-151 55) scale(.205)" />
+        <g fill="#161616" fontSize={compact ? 17 : 15} fontWeight="500" textAnchor="end">
+          <text className={styles.variable} x="91" y="69">{cn ? "你好，{{ name }}" : "Hi, {{ name }}"}</text>
+          <text className={styles.recipient} x="91" y="69">{cn ? "你好，Aspen" : "Hi, Aspen"}</text>
+        </g>
+        <path d="M-151 85H92" stroke="#c2c2c2" />
+        <g fill="#191919" fontSize="34" letterSpacing="-1.5" fontWeight="550">
+          <text x="-152" y="126">SEA</text>
+          <text x="92" y="126" textAnchor="end">LAX</text>
+        </g>
+        <path d="M-74 116Q-30 91 14 116" stroke="#555" strokeDasharray="2 3" fill="none" />
+        <g className={styles.flight} color="#191919">
+          <Plane x="-41" y="94" size={22} transform="rotate(45 -30 105)" fill="currentColor" strokeWidth="1.1" />
+        </g>
+        <g fill="#494949" fontFamily="var(--font-mono)" fontSize={compact ? 17 : 14}>
+          <text x="-151" y="145">07:05</text><text x="92" y="145" textAnchor="end">09:52</text>
+        </g>
+        <path d="M141 53V177" stroke="#202020" strokeWidth="26" strokeDasharray="2 2 1 1 4 3 2 1 2 3 1 3 3 2 1 1 1 2" />
+      </g>
+      <path d="M-187 137-26 214H26L187 137V233q0 10-10 10H-177q-10 0-10-10Z" fill="#333" stroke="#666" />
+      <path d="M-184 240-42 171Q0 151 42 171L184 240q-2 4-10 4H-174q-8 0-10-4Z" fill="#3c3c3c" stroke="#666" />
+      <g transform="translate(0 204)">
+        <g className={styles.seal}>
+          <circle r="21" fill="#eee" stroke="#242424" strokeWidth="2" />
+          <circle r="16" stroke="#b5b5b5" fill="none" />
+          <Check x="-10" y="-10" size={20} color="#191919" strokeWidth="2.25" />
+        </g>
+      </g>
+    </g>
+  );
+}
 
 type BuildSceneProps = SceneProps & {
   kind: "frontend" | "email" | "backend";
   playing: boolean;
 };
 
-function Flow({ d, delay = 0 }: { d: string; delay?: number }) {
-  return (
-    <g fill="none">
-      <path d={d} className={styles.connection} />
-      <path d={d} pathLength="100" className={styles.packet} style={{ "--delay": delay + "ms" } as CSSProperties} />
-    </g>
-  );
-}
-
-// One illustration crops to the two aspect ratios of the component.
-function Landscape({ narrow = false }: { narrow?: boolean }) {
-  return (
-    <svg
-      x={narrow ? 8 : 14}
-      y="38"
-      width={narrow ? 108 : 256}
-      height={narrow ? 94 : 112}
-      viewBox="0 0 256 112"
-      preserveAspectRatio="xMidYMid slice"
-      overflow="hidden"
-    >
-      <rect width="256" height="112" fill="var(--color-mute)" />
-      <circle cx="170" cy="31" r="19" fill="var(--color-ink)" />
-      <path d="M0 73 37 55 55 57Q92 43 110 21H126Q152 51 197 64L231 53 256 64V112H0Z" fill="var(--color-raised)" />
-      <path d="M82 45Q101 32 110 21H126Q136 33 153 44L130 34 134 42 119 31 111 39 112 33 96 45 101 36Z" fill="var(--color-ink)" />
-      <path d="M0 51 47 69 74 65 124 79 162 71 199 72 256 44V112H0Z" fill="var(--color-well)" />
-      <path d="M0 81H256V112H0Z" fill="var(--color-soft)" />
-      <path d="M123 86h56m-42 6h58m-50 7h32" stroke="var(--color-ink)" strokeWidth="2" />
-      <path d="M0 62 26 68 71 85 129 99 72 100 44 104 104 112H0ZM256 73 215 90 196 96 229 96 174 112H256Z" fill="var(--color-paper)" />
-    </svg>
-  );
-}
-
-function FrontendScene({ cn, compact }: SceneProps) {
-  const place = cn ? "富士山" : "Mount Fuji";
-  return (
-    <>
-      {!compact && (
-        <>
-          <g className={styles.input} textAnchor="middle">
-            <rect x="14" y="70" width="172" height="120" rx="13" className={styles.surface} />
-            <path d={siReact.path} transform="translate(78 91) scale(1.83)" fill="currentColor" />
-            <text x="100" y="164" className={styles.code}>{"<TripCard />"}</text>
-          </g>
-          <Flow d="M186 130H251" delay={220} />
-          <path d="m245 125 6 5-6 5" className={styles.glyph} />
-        </>
-      )}
-      <g transform={compact ? "translate(18 20)" : "translate(260 14)"}>
-        <rect width="284" height="220" rx="12" className={styles.surface} />
-        <path d="M0 30H284" className={styles.rule} />
-        {[15, 23, 31].map((x) => <circle key={x} cx={x} cy="15" r="2" fill="var(--color-soft)" />)}
-        {compact
-          ? <text x="142" y="20" textAnchor="middle" className={styles.code}>{"<TripCard />"}</text>
-          : <path d="M252 18l9-9m-7 0h7v7" className={styles.glyph} />}
-        <g className={styles.frontendResult}>
-          <Landscape />
-          <text x="16" y="187" className={styles.heading}>{place}</text>
-          <circle cx={compact ? 250 : 220} cy="183" r="17" fill="currentColor" />
-          <path transform={compact ? "translate(30 0)" : undefined} d="M213 183h14m-6-6 6 6-6 6" className={styles.darkGlyph} />
-        </g>
-      </g>
-      {!compact && (
-        <g transform="translate(502 66)">
-          <g className={styles.phone}>
-            <rect width="124" height="182" rx="18" className={styles.surface} />
-            <rect x="45" y="13" width="34" height="6" rx="3" fill="var(--color-paper)" />
-            <Landscape narrow />
-            <text x="10" y="161" className={styles.name}>{place}</text>
-            <path d="M98 156h13m-5-5 5 5-5 5" className={styles.glyph} />
-          </g>
-        </g>
-      )}
-    </>
-  );
-}
-
-function EmailScene({ cn, compact }: SceneProps) {
-  const greeting = cn ? "你好，Aspen" : "Hi, Aspen";
-  return (
-    <>
-      <g transform={compact ? "translate(57 67)" : "translate(83 130)"}>
-        <g className={styles.input} textAnchor="middle">
-          <circle r="24" cy="-12" className={styles.surface} />
-          <circle cy="-18" r="6.5" fill="currentColor" />
-          <path d="M-12 0a12 10 0 0 1 24 0Z" fill="currentColor" />
-          <text y="34" className={styles.name}>Aspen</text>
-        </g>
-      </g>
-      <Flow d={compact ? "M57 111V150" : "M118 130H180"} delay={180} />
-      <path d={compact ? "m52 144 5 6 5-6" : "m174 125 6 5-6 5"} className={styles.glyph} />
-      <g transform={compact ? "translate(57 192)" : "translate(279 130)"} textAnchor="middle">
-        <rect x={compact ? -53 : -92} y="-36" width={compact ? 106 : 184} height="72" rx="10" className={styles.surface} />
-        <text y="-10" className={styles.label}>Liquid</text>
-        <text y="18" className={styles.code}>{"{{ name }}"}</text>
-      </g>
-      <Flow d={compact ? "M110 192H133" : "M371 130H417"} delay={580} />
-      <path d={compact ? "m127 187 6 5-6 5" : "m411 125 6 5-6 5"} className={styles.glyph} />
-      <g transform={compact ? "translate(140 22)" : "translate(426 22)"}>
-        <g className={styles.emailResult}>
-          <rect width="176" height="216" rx="12" fill="currentColor" />
-          <rect x="16" y="16" width="20" height="14" rx="3" className={styles.darkGlyph} />
-          <path d="m17 18 9 7 9-7M15 45H161" className={styles.darkGlyph} />
-          <path d="M132 23h28M16 94h137m-137 10h92" stroke="var(--color-soft)" strokeWidth="3" strokeLinecap="round" />
-          <text x="15" y="78" className={styles.greeting}>{greeting}</text>
-          <rect x="15" y="125" width="146" height="74" rx="7" fill="var(--color-paper)" />
-          <g className={styles.name} textAnchor="middle">
-            <text x="40" y="154">SEA</text>
-            <path d="M63 149h50" stroke="var(--color-soft)" strokeDasharray="2 4" />
-            <path d="M77 144h2l3 3h5l-4-8h3l7 8h4q5 2 0 4h-4l-7 8h-3l4-8h-5l-3 3h-2l1-5Z" />
-            <text x="136" y="154">LAX</text>
-          </g>
-          <path d="M31 178H145" stroke="currentColor" strokeWidth="13" strokeDasharray="1 3 2 2 4 2 1 2 2 3" />
-        </g>
-      </g>
-    </>
-  );
-}
-
-function BackendScene({ cn, compact }: SceneProps) {
-  const sources = ["arXiv", "OpenAlex", "Semantic Scholar"];
-  const width = compact ? 48 : 176;
-  const hub = compact ? 129 : 320;
-  const table = compact ? 202 : 451;
-  const tableWidth = compact ? 114 : 174;
-  return (
-    <>
-      {sources.map((source, i) => (
-        <g key={source} transform={`translate(${compact ? 5 : 15} ${64 * i + 44})`}>
-          <g className={styles.source} style={{ "--i": i } as CSSProperties}>
-            <rect width={width} height="44" rx="8" className={styles.surface} />
-            <path d="M16 11H27L32 16V33H16ZM27 11V16H32M20 21H28M20 25H26" className={styles.glyph} />
-            {!compact && <text x="46" y="27" className={styles.name}>{source}</text>}
-          </g>
-        </g>
-      ))}
-      <g transform={`translate(${hub} 130)`}>
-        {[-64, 0, 64].map((y, i) => (
-          <Flow key={y} d={`M${compact ? -76 : -129} ${y}H-54Q-48 ${y} -48 ${y / 2}T-42 0H-32`} delay={140 + i * 120} />
-        ))}
-        <g className={styles.filter}>
-          <rect x="-32" y="-32" width="64" height="64" rx="16" fill="currentColor" />
-          <path d="M-16-13H16L4 1V11L-4 15V1Z" className={styles.darkGlyph} />
-        </g>
-        <Flow d={`M32 0H${table - hub - 6}`} delay={750} />
-        <path transform={`translate(${table - hub - 6} 0)`} d="m-6-5 6 5-6 5" className={styles.glyph} />
-      </g>
-      <g transform={`translate(${table} 42)`}>
-        <g className={styles.databaseResult}>
-          <rect width={tableWidth} height="176" rx="10" className={styles.surface} />
-          <path d="M13 14h15v14H13Zm0 5h15m-9 0v9" className={styles.glyph} />
-          <text x="39" y="26" className={styles.name}>{cn ? "论文" : "Papers"}</text>
-          {[0, 1, 2, 3].map((i) => (
-            <g key={i} transform={`translate(0 ${42 + 33 * i})`}>
-              <path d={`M0 0H${tableWidth}`} className={styles.rule} />
-              <path className={styles.record} d={`M14 16h${tableWidth - (i % 2 ? 66 : 50)}`} />
-              <path transform={`translate(${tableWidth - 25} 16)`} d="M0 0l4 4 8-9" className={styles.stageCheck} style={{ "--i": i } as CSSProperties} />
-            </g>
-          ))}
-        </g>
-      </g>
-    </>
-  );
-}
-
 export function BuildScene({ kind, cn, playing, compact }: BuildSceneProps) {
   return (
     <svg className={styles.scene} viewBox={compact ? "0 0 320 260" : "0 0 640 260"} data-playing={playing} aria-hidden="true" focusable="false">
       {kind === "frontend" && <FrontendScene cn={cn} compact={compact} />}
       {kind === "email" && <EmailScene cn={cn} compact={compact} />}
-      {kind === "backend" && <BackendScene cn={cn} compact={compact} />}
+      {kind === "backend" && <BackendScene cn={cn} compact={compact} playing={playing} />}
     </svg>
   );
 }

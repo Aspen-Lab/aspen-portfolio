@@ -88,13 +88,7 @@ export function Workshop() {
 
   return (
     <section id="workshop" className={`container-fluid ${styles.workshop}`} aria-labelledby="workshop-title">
-      <h2 id="workshop-title" className={`type-section type-editorial ${styles.title}`}>{cn ? "工坊" : "Workshop"}</h2>
       <Reveal amount="some">
-        <p className={styles.intro}>
-          {cn
-            ? "作为 Axel 的创始设计工程师，我负责产品设计、前端开发、品牌和邮件体验。"
-            : "As Axel’s founding design engineer, I work across product design, frontend, brand and email."}
-        </p>
         <CapabilityRadar />
       </Reveal>
       <Reveal amount="some" className={`${styles.columns} ${styles.activity}`}>

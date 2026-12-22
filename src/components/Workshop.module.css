@@ -3,9 +3,6 @@
   --heading-font: var(--font-geist-sans), var(--font-sans);
 }
 
-.title { margin-bottom: var(--space-heading); }
-.intro { color: var(--color-mute); text-wrap: pretty; }
-
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -19,11 +16,12 @@
   container-type: inline-size;
   display: grid;
   align-items: center;
-  gap: var(--aspen-space-4);
-  padding: var(--aspen-space-4) var(--space-card) var(--space-card);
+  gap: var(--aspen-space-3);
+  padding: var(--aspen-space-4) var(--space-card);
+  grid-template-rows: auto 1fr auto;
   border-radius: var(--aspen-radius-card);
-  background: var(--activity-bg);
-  border: 1px solid var(--color-well);
+  background: var(--activity-bg) url(/system/graphite.svg);
+  border: 1px solid #ffffff14;
 }
 .headingLink, .switchView {
   display: inline-flex;
@@ -39,7 +37,7 @@
   letter-spacing: var(--tracking-heading);
 }
 .headingLink { --arrow-rest: var(--color-soft); color: var(--color-ink); }
-.card .headingLink { display: flex; gap: var(--aspen-space-3); }
+.card .headingLink { display: flex; gap: var(--aspen-space-3); font-size: 1.125rem; }
 .card .headingLink svg:last-child { margin-left: auto; }
 .axel {
   width: 24px;
@@ -50,7 +48,8 @@
 
 .readout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44%;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  padding-block: 1.7cqw;
   align-items: center;
   gap: var(--aspen-space-4);
 }
@@ -68,12 +67,15 @@
 }
 .figures dd {
   font-family: var(--heading-font);
-  font-size: clamp(var(--type-section), 8cqw, 2.625rem);
+  font-size: clamp(1.875rem, 7.25cqw, 2.375rem);
   line-height: 1.05;
   letter-spacing: var(--tracking-heading);
   font-variant-numeric: tabular-nums;
 }
 .detail {
+  min-height: 35px;
+  padding-top: var(--aspen-space-3);
+  border-top: 1px solid #ffffff18;
   display: flex;
   gap: var(--aspen-space-2);
   align-items: center;
@@ -82,7 +84,8 @@
 .detail > svg { color: var(--color-soft); }
 .visual { position: relative; width: 100%; aspect-ratio: 2; }
 .globe {
-  width: 100%;
+  width: 94%;
+  right: 3%;
   position: absolute;
   top: 50%;
   translate: 0 -50%;
@@ -90,7 +93,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .flight { transition: transform var(--motion-reveal); }
-  .card:has(.headingLink:is(:hover, :focus-visible)) .flight { transform: translate(8px, -5px); }
+  .card:is(:hover, :focus-within) .flight { transform: translate(8px, -5px); }
 }
 
 @container (width < 415px) {

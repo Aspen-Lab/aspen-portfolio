@@ -1,0 +1,36 @@
+.image { filter: grayscale(1); }
+.voice { width: 100%; height: 100%; }
+
+.archive { position: absolute; inset: 0; background: #090909; }
+.wordmark {
+  filter: grayscale(1) contrast(1.05);
+  transform: translate(3.5%, -12%) scale(1.26);
+}
+.hud, .chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart { background-color: #eee; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .orb {
+    transform-origin: 360px 200px;
+    transform: rotate(calc(var(--engaged, 0) * 23deg));
+    transition: transform 1.2s var(--ease-arrive);
+  }
+  .terrain {
+    transform: translateY(calc(var(--engaged, 0) * -4%));
+    transition: transform 750ms var(--ease-arrive);
+  }
+  .cyclone {
+    transform: rotate(calc(var(--engaged, 0) * -20deg));
+    transition: transform 900ms var(--ease-arrive);
+  }
+  .plane {
+    transform: translate(calc(var(--engaged, 0) * 43px), calc(var(--engaged, 0) * -73px));
+    transition: transform 800ms var(--ease-arrive);
+  }
+}
+
+@container (width < 150px) {
+  .voice ellipse:nth-child(odd), .detail { display: none; }
+  .voice ellipse { stroke-width: 2.25; }
+  .terrain, .cyclone { opacity: .5; }
+}

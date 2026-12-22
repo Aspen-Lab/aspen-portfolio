@@ -9,39 +9,18 @@ import { TechStack } from "./TechStack";
 import { SideProjects } from "./SideProjects";
 import { Workshop } from "./Workshop";
 
-function Block({
-  id,
-  title,
-  children,
-}: {
-  id: "work" | "side";
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      id={id}
-      className="grid grid-cols-1 gap-(--space-heading) scroll-mt-(--anchor-offset)"
-    >
-      <SectionHead title={title} />
-      {children}
-    </div>
-  );
-}
-
 export function TabsHome() {
   const t = useTranslations("Tabs");
 
   return (
     <div className="grid grid-cols-1 gap-(--space-section)">
       <Hero />
-      <Block id="work" title={t("work")}>
-        <SelectedWork />
-      </Block>
+      <SelectedWork title={t("work")} />
       <TechStack title={t("stack")} />
-      <Block id="side" title={t("side")}>
+      <div id="side" className="grid grid-cols-1 gap-(--space-heading) scroll-mt-(--anchor-offset)">
+        <SectionHead title={t("side")} />
         <SideProjects />
-      </Block>
+      </div>
       <Workshop />
       <DesignSystem title={t("system")} />
     </div>

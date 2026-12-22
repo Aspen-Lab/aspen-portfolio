@@ -1,37 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { AudioLines, LayoutGrid, List } from "lucide-react";
 import { Icon, outlineProps } from "./Icon";
 import { sideProjects } from "@/lib/work";
 import { Reveal } from "./Reveal";
+import { SideCover } from "./side/SideCover";
 import styles from "./SideProjects.module.css";
 
 const projects = sideProjects.filter((project) => !project.hidden);
-const sizes = "(min-width: 1280px) 380px, (min-width: 1024px) 31vw, (min-width: 700px) 47vw, 92vw";
-const leadSizes = "(min-width: 1280px) 650px, (min-width: 800px) 54vw, 96vw";
-
-// A single family of curves behind the original call panel. The outer
-// strands drift apart at the crests and meet again between them.
-const strands = Array.from({ length: 36 }, (_, i) => {
-  const t = i / 35;
-  const low = 331 - 92 * t;
-  const high = 34 + 94 * t;
-  return `M24 180
-    C90 ${120 + 90 * t} ${125 + t * 40} ${low} ${278 + t * 90} ${low}
-    S${500 + t * 72} ${high} ${646 + t * 65} ${high}
-    S850 ${265 - 205 * t} 970 ${235 - 195 * t}`;
-});
-
-function VoiceWave() {
-  return (
-    <svg aria-hidden="true" className={styles.wave} viewBox="0 0 900 360" preserveAspectRatio="none">
-      {strands.map((d, i) => <path key={i} d={d} />)}
-    </svg>
-  );
-}
 
 export function SideProjects() {
   const t = useTranslations("SideProjects");
@@ -71,17 +49,8 @@ export function SideProjects() {
             const body = (
               <>
                 {project.thumb && (
-                  <div className={styles.cover}>
-                    {lead && <VoiceWave />}
-                    <div className={styles.shot}>
-                      <Image
-                        src={project.thumb}
-                        alt=""
-                        fill
-                        sizes={list ? "112px" : lead ? leadSizes : sizes}
-                        className={styles.image}
-                      />
-                    </div>
+                  <div className={styles.cover} aria-hidden="true">
+                    <SideCover slug={project.slug} src={project.thumb} list={list} />
                   </div>
                 )}
                 <div className={styles.caption}>

@@ -1,0 +1,23 @@
+.router { font: 14px var(--font-geist-sans), var(--font-sans); }
+.ring { transition: transform 680ms var(--ease-arrive); }
+.option { color: var(--color-mute); fill: currentColor; }
+.route { cursor: pointer; outline: none; touch-action: manipulation; }
+.tile { fill: transparent; }
+.route:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
+@media (hover: hover) {
+  .route:hover .tile { fill: var(--color-cream); }
+}
+.wire { stroke: #595959; }
+.name { font-weight: 500; }
+@media (width < 560px) { .name { font-size: 16px; } }
+.model { font-size: 13px; }
+.option[data-active="true"] { color: var(--color-paper); }
+.option[data-active="true"] .tile { fill: #f4f4f4; }
+.signal { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-playing="true"] .spin { animation: turn 2400ms var(--ease-arrive) both; }
+  [data-playing="true"] .signal { animation: select 520ms var(--ease-arrive) both; }
+}
+@keyframes turn { from { transform: rotate(-86deg) scale(.68); opacity: .25; } }
+@keyframes select { from { stroke-dashoffset: 1; } }

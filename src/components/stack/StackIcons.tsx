@@ -1,5 +1,6 @@
 import {
-  BrainCircuit,
+  Orbit,
+  Keyboard,
   Braces,
   Database,
   Gamepad2,
@@ -39,10 +40,10 @@ const categoryIcons: Record<StackIcon, StackGlyph> = {
   frontend: PanelsTopLeft,
   email: "mail",
   backend: Database,
-  ai: BrainCircuit,
+  ai: Orbit,
   game: Gamepad2,
   design: PenTool,
-  tooling: "workflow",
+  tooling: Keyboard,
 };
 
 type ToolMark = { path: string } | { icon: StackGlyph };

@@ -20,7 +20,7 @@ function TikTokMark() {
   );
 }
 
-function Wordmark({ project, name }: { project: string; name: string }) {
+export function Wordmark({ project, name }: { project: string; name: string }) {
   switch (project) {
     case "axel":
     case "nutra":
@@ -29,7 +29,7 @@ function Wordmark({ project, name }: { project: string; name: string }) {
     case "tiktok":
       return <span className={styles.tiktok}><TikTokMark /><strong>TikTok</strong> Pay</span>;
     default:
-      return <span className={styles.title}>{name}</span>;
+      return <span className={styles.title}><Navigation2 fill="currentColor" strokeWidth={1.4} />{name}</span>;
   }
 }
 
@@ -49,10 +49,6 @@ export const StageMedia = memo(function StageMedia({ row }: { row: CatalogueRow 
   return (
     <div className={styles.media} data-project={row.key}>
       {Preview && <Preview cn={cn} />}
-      <div className={styles.header}>
-        <Wordmark project={row.key} name={row.name} />
-        <span className={styles.line}>{row.coverLine}</span>
-      </div>
     </div>
   );
 });

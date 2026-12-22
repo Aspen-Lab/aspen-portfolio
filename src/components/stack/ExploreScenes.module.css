@@ -1,5 +1,3 @@
-/* The illustrated panels sit above the demo well, with white reserved
-   for the selected state. */
 .scene {
   display: block;
   width: 100%;
@@ -10,45 +8,6 @@
   shape-rendering: geometricPrecision;
 }
 
-.surface { fill: var(--color-cream); stroke: var(--color-line); stroke-width: 1; }
-.chosen { fill: var(--color-ink); }
-.line { fill: none; stroke: var(--color-line); stroke-width: 1; }
-.stroke { fill: none; stroke: var(--color-soft); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-.route { fill: none; stroke: var(--grey-3); stroke-width: 1.5; }
-.guides { fill: none; stroke: var(--color-line); stroke-width: .65; }
-.divider { fill: none; stroke: var(--color-line); stroke-width: 1; }
-.inkFill { fill: var(--color-ink); }
-.dimFill { fill: var(--color-soft); }
-.label { fill: var(--color-mute); font-family: var(--font-sans); font-size: var(--type-detail); }
-.small { fill: var(--color-mute); font-family: var(--font-sans); font-size: var(--type-detail); }
-.fileName { fill: var(--color-mute); font-family: var(--font-mono); font-size: var(--type-detail); }
-.nodeTitle { fill: var(--color-ink); font-size: var(--type-detail); font-weight: 700; }
-.tier { fill: var(--color-mute); font-size: var(--type-title); font-variant-numeric: tabular-nums; }
-.trace { fill: none; stroke: var(--color-ink); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.routerDot { fill: var(--color-ink); }
-.arrive { opacity: 1; }
-/* On the chosen (white) plane the words and the rule turn black/grey */
-.chosenGroup .tier,
-.chosenGroup .nodeTitle { fill: var(--color-on-action); }
-.chosenGroup .small { fill: var(--color-on-action-muted); }
-.chosenGroup .line { stroke: var(--color-soft); }
-
-.gameTerrain > path:first-child { fill: var(--color-well); }
-.gameTerrain > path + path { fill: none; stroke: var(--color-line); stroke-width: 1; }
-.jumpGuide { fill: none; stroke: var(--color-soft); stroke-width: 1; stroke-dasharray: 3 6; }
-.jumpTrace { stroke: var(--color-soft); }
-.player { transform: translate(0, 0); }
-.collider { fill: none; stroke: var(--color-soft); stroke-width: .7; stroke-dasharray: 3 5; }
-.stateText { fill: var(--color-ink); text-anchor: middle; font-family: var(--font-mono); font-size: var(--type-detail); }
-.fsmTrace { fill: none; stroke: var(--color-ink); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.stateDot { fill: var(--color-on-action); }
-/* The current state is the white pill: IDLE at rest, JUMP while the jump plays */
-.gameIdle { fill: var(--color-ink); }
-.gameJump { fill: var(--color-well); }
-.idleText { fill: var(--color-on-action); }
-.jumpText { fill: var(--color-ink); }
-
-.handle { fill: var(--color-on-action); stroke: var(--color-soft); stroke-width: 1.1; }
 .study { fill: currentColor; }
 .construction { transition: opacity var(--motion-switch); }
 .study[data-guides="false"] .construction { opacity: 0; }
@@ -78,24 +37,6 @@
   stroke-linejoin: round;
 }
 
-.code { fill: var(--color-ink); font-family: var(--font-mono); font-size: var(--type-detail); }
-.codeCaret { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
-.toolingTrace { fill: none; stroke: var(--color-ink); stroke-width: 1.1; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.hub { fill: var(--color-well); }
-.hubRing { fill: none; stroke: var(--color-line); stroke-width: 1; stroke-dasharray: 2 5; }
-.figmaMark { fill: none; stroke: var(--color-soft); stroke-width: 1.1; }
-.toolName { fill: var(--color-ink); font-size: var(--type-detail); }
-
-.scene[data-playing="true"] .trace,
-.scene[data-playing="true"] .toolingTrace { animation: path-arrive 1200ms cubic-bezier(.3,.3,.2,1) both; }
-.scene[data-playing="true"] .arrive { animation: result-arrive 1550ms ease-out both; }
-.scene[data-playing="true"] .localNode { animation: local-emphasis 1450ms ease-out both; }
-.scene[data-playing="true"] .routerDot { animation: route-ready 950ms ease-out both; }
-.scene[data-playing="true"] .player { animation: platform-jump 1450ms cubic-bezier(.3,.7,.4,1) both; }
-.scene[data-playing="true"] .landing { animation: landing-contact 1450ms ease-out both; }
-.scene[data-playing="true"] .collider { animation: collider-arrive 1550ms ease-out both; }
-.scene[data-playing="true"] .fsmTrace { animation: path-arrive 1450ms linear both; }
-.scene[data-playing="true"] .stateDot { animation: route-ready 1550ms ease-out both; }
 .scene[data-playing="true"] .leaf {
   stroke-dasharray: 1;
   animation: path-arrive 1300ms var(--ease-arrive) both;
@@ -103,69 +44,9 @@
 .scene[data-playing="true"] .nodes { animation: specimen-arrive 680ms ease-out both; }
 .scene[data-playing="true"] .designCursor { animation: cursor-arrive 1450ms var(--ease-arrive) both; }
 .scene[data-playing="true"] .wordmark { animation: specimen-arrive 900ms ease-out both; }
-.scene[data-playing="true"] .codeCaret { animation: caret-ready 1300ms steps(1, end) both; }
-.scene[data-playing="true"] .toolNodes { animation: specimen-arrive 1100ms ease-out both; }
-
-.scene[data-playing="true"] .gameIdle { animation: state-idle 1450ms linear both; }
-.scene[data-playing="true"] .gameJump { animation: state-jump 1450ms linear both; }
-.scene[data-playing="true"] .idleText { animation: state-idle-text 1450ms linear both; }
-.scene[data-playing="true"] .jumpText { animation: state-jump-text 1450ms linear both; }
-
-/* The white pill hands over from IDLE to JUMP and back; the words swap
-   black and white with it. Steps, not fades: no grey in between. */
-@keyframes state-idle {
-  0%, 14%, 86%, 100% { fill: var(--color-ink); }
-  15%, 85% { fill: var(--color-well); }
-}
-@keyframes state-jump {
-  0%, 14%, 86%, 100% { fill: var(--color-well); }
-  15%, 85% { fill: var(--color-ink); }
-}
-@keyframes state-idle-text {
-  0%, 14%, 86%, 100% { fill: var(--color-on-action); }
-  15%, 85% { fill: var(--color-ink); }
-}
-@keyframes state-jump-text {
-  0%, 14%, 86%, 100% { fill: var(--color-ink); }
-  15%, 85% { fill: var(--color-on-action); }
-}
-
 @keyframes path-arrive {
   0%, 8% { stroke-dashoffset: 1; }
   100% { stroke-dashoffset: 0; }
-}
-
-@keyframes result-arrive {
-  0%, 62% { opacity: .35; transform: translateX(-4px); }
-  100% { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes local-emphasis {
-  0%, 24% { opacity: .45; }
-  57%, 100% { opacity: 1; }
-}
-
-@keyframes route-ready {
-  0%, 36% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-@keyframes platform-jump {
-  0%, 14% { transform: translate(-130px, 54px); }
-  39% { transform: translate(-77px, -53px); }
-  64% { transform: translate(-28px, -35px); }
-  84% { transform: translate(0, 2px); }
-  93%, 100% { transform: translate(0, 0); }
-}
-
-@keyframes landing-contact {
-  0%, 73% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-@keyframes collider-arrive {
-  0%, 82% { opacity: 0; }
-  100% { opacity: 1; }
 }
 
 @keyframes cursor-arrive {
@@ -176,11 +57,6 @@
 @keyframes specimen-arrive {
   0%, 15% { opacity: .25; transform: translateY(5px); }
   100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes caret-ready {
-  0%, 38%, 77% { opacity: 0; }
-  19%, 57%, 100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

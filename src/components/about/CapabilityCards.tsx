@@ -1,56 +1,87 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Check, LoaderCircle, Play, RotateCcw } from "lucide-react";
+import { siReact } from "simple-icons";
 import { Icon } from "@/components/Icon";
+import { Fuji } from "@/components/stack/Fuji";
+import { revealTransition } from "@/lib/motion";
 import styles from "./CapabilityCards.module.css";
 
 type StudyKind = "design" | "code" | "brand" | "research";
 type CapabilityItem = { icon: StudyKind; name: string; desc: string };
 type CapabilityCardsProps = { cn: boolean; items: ReadonlyArray<CapabilityItem> };
 
-const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
-/** Stagger index for a study's loops (read as --i in the CSS). */
-const at = (index: number) => ({ "--i": index }) as CSSProperties;
+const cx = (...names: string[]) => names.join(" ");
 
-/* Pin HTML labels to the SVG coordinates so they stay readable at any scale. */
+// Type labels stay in HTML so they keep a readable minimum size as the drawing scales.
 const VW = 400;
-const VH = 170;
-const pin = (x: number, y: number) => ({ left: `${(x / VW) * 100}%`, top: `${(y / VH) * 100}%` }) as CSSProperties;
-
-function Plate({ children, labels }: { children: ReactNode; labels?: ReactNode }) {
-  return (
-    <div className={styles.canvas} aria-hidden="true">
-      <svg viewBox={`0 0 ${VW} ${VH}`} className={styles.visual}>{children}</svg>
-      {labels}
-    </div>
-  );
-}
+const VH = 192;
+const pin = (x: number, y: number) => ({ left: `${(x / VW) * 100}%`, top: `${(y / VH) * 100}%` });
 
 function Choice({ active, onClick, children, label }: { active: boolean; onClick: () => void; children: ReactNode; label?: string }) {
   return <button type="button" aria-pressed={active} aria-label={label} onClick={onClick} className={styles.choice}>{children}</button>;
 }
 
-/** Product design · a list a reader scans row by row; the tiles move one after another when the layout changes. */
+const documents = [
+  { en: "ID card", cn: "身份证" },
+  { en: "Passport", cn: "护照" },
+  { en: "License", cn: "驾照" },
+] as const;
+
+function DocumentIcon({ index }: { index: number }) {
+  return (
+    <svg viewBox="0 0 60 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      {index === 1 ? (
+        <>
+          <rect x="12" y="2" width="36" height="44" rx="4" />
+          <path d="M17 3V45M28 38H37" />
+          <circle cx="32" cy="21" r="10" />
+          <ellipse cx="32" cy="21" rx="4.5" ry="10" />
+          <path d="M22 21H42" />
+        </>
+      ) : (
+        <>
+          <rect x="3" y="6" width="54" height="36" rx="5" />
+          {index === 0 ? (
+            <>
+              <circle cx="19" cy="20" r="5" fill="currentColor" />
+              <path d="M10 33Q11 26 19 26Q27 26 28 33Z" fill="currentColor" />
+              <path d="M34 18H48M34 24H43M34 30H46" />
+            </>
+          ) : (
+            <>
+              <path d="M3 15H57M34 24H48M34 30H42M10 32V27L13 21H24L27 27V32ZM10 27H27M13 33V35M24 33V35" />
+            </>
+          )}
+        </>
+      )}
+    </svg>
+  );
+}
+
+// Change the arrangement while retaining the selection and keyboard focus.
 function LayoutStudy({ cn }: { cn: boolean }) {
   const [columns, setColumns] = useState(false);
+  const [selected, select] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const transition = reduceMotion ? { duration: 0 } : revealTransition;
   return (
     <>
-      <Plate>
-        {[0, 1, 2].map((i) => (
-          <g key={i} className={styles.layoutTile} style={{ transform: columns ? `translate(${48 + i * 104}px, 10px)` : `translate(48px, ${10 + i * 52}px)`, transitionDelay: `${i * 50}ms` }}>
-            <rect width={columns ? 96 : 304} height={columns ? 150 : 46} rx="3" className={styles.tile} style={{ transitionDelay: `${i * 50}ms` }} />
-            <rect width={columns ? 96 : 304} height={columns ? 150 : 46} rx="3" className={cx(styles.tileLift, styles.scan, styles.motion)} style={{ ...at(i), transitionDelay: `${i * 50}ms` }} />
-            <g className={styles.layoutSymbol} style={{ transform: columns ? "translate(48px, 56px)" : "translate(25px, 23px)" }}>
-              {i === 0 && <circle r="8" className={styles.symbolFill} />}
-              {i === 1 && <path d="m0-10 9.5 16h-19Z" className={styles.symbolFill} />}
-              {i === 2 && <rect x="-6.5" y="-6.5" width="13" height="13" className={styles.symbolFill} transform="rotate(45)" />}
-            </g>
-            <path d={columns ? "M18 104h60m-60 14h38" : "M50 18h176m-176 11h112"} className={styles.contentLine} />
-            {!columns && <path d="M272 23h16m-5-5 5 5-5 5" className={cx(styles.contentLine, styles.nudge, styles.motion)} style={at(i)} />}
-          </g>
+      <div className={styles.layouts} role="group" aria-label={cn ? "选择证件类型" : "Choose a document"} data-columns={columns}>
+        {documents.map((doc, i) => (
+          <motion.button key={doc.en} type="button" layout transition={transition}
+            aria-pressed={selected === i} onClick={() => select(i)}>
+            <motion.span layout="position" transition={transition} className={styles.document}><DocumentIcon index={i} /></motion.span>
+            <motion.span layout="position" transition={transition}>{cn ? doc.cn : doc.en}</motion.span>
+            <motion.span layout="position" transition={transition} className={styles.indicator}>
+              {selected === i && <Check strokeWidth={3} aria-hidden />}
+            </motion.span>
+          </motion.button>
         ))}
-      </Plate>
-      <div className={styles.controls} role="group" aria-label={cn ? "切换抽象布局" : "Change the abstract layout"}>
+      </div>
+      <div className={styles.controls} role="group" aria-label={cn ? "证件布局" : "Document layout"}>
         <Choice active={!columns} onClick={() => setColumns(false)}><Icon name="rows-3" />{cn ? "行布局" : "Rows"}</Choice>
         <Choice active={columns} onClick={() => setColumns(true)}><Icon name="columns-3" />{cn ? "列布局" : "Columns"}</Choice>
       </div>
@@ -58,70 +89,64 @@ function LayoutStudy({ cn }: { cn: boolean }) {
   );
 }
 
-/* The bar of the sample component runs from x 90 to 310, under the glyph
-   and the text; FILLED is the share of it drawn in each state, and the
-   loading dot rides its end. */
-const BAR = { x: 90, w: 220, y: 88 };
-const FILLED = { idle: 0, loading: 0.54, done: 1 } as const;
+const states = ["idle", "loading", "done"] as const;
+type State = typeof states[number];
 
-/** Design engineering · one component through its states: the spinner turns, the bar fills, the check draws. */
 function StateStudy({ cn }: { cn: boolean }) {
-  const [state, setState] = useState<keyof typeof FILLED>("idle");
-  const text = state === "idle" ? (cn ? "准备开始" : "Ready when you are") : state === "loading" ? (cn ? "正在构建…" : "Putting it together…") : (cn ? "可以探索了" : "Ready to explore");
+  const [state, setState] = useState<State>("idle");
+  const [running, setRunning] = useState(false);
+  const labels = cn ? ["待机", "加载", "完成"] : ["Idle", "Loading", "Done"];
+  const buttonText = cn ? { idle: "运行预览", loading: "构建中", done: "重新运行" }
+    : { idle: "Run preview", loading: "Building…", done: "Run again" };
+  const Glyph = state === "idle" ? Play : state === "loading" ? LoaderCircle : RotateCcw;
+
+  // The button plays a complete cycle. The inspector below can hold any single frame.
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => {
+      setState("done");
+      setRunning(false);
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [running]);
+
   return (
     <>
-      <Plate labels={<span className={styles.codeTag} style={pin(200, 132)}>{`<Button state="${state}" />`}</span>}>
-        <rect x="72" y="22" width="256" height="88" rx="8" className={styles.tile} />
-        <g key={state} transform="translate(102 54)">
-          {state === "idle" && (
-            <>
-              <circle r="12" className={cx(styles.ring, styles.pulse, styles.motion)} />
-              <path d="m-4-8 12 8-12 8Z" className={styles.symbolFill} />
-            </>
-          )}
-          {state === "loading" && (
-            <>
-              <circle r="10" className={styles.guide} />
-              <circle r="10" pathLength={1} className={cx(styles.brightLine, styles.arc, styles.spin, styles.motion)} />
-            </>
-          )}
-          {state === "done" && (
-            <>
-              <circle r="11" className={cx(styles.guide, styles.pop)} />
-              <path pathLength={1} d="m-6 0 4 4 8-8" className={cx(styles.brightLine, styles.check)} />
-            </>
-          )}
-        </g>
-        <text key={`text-${state}`} x="126" y="59" className={cx(styles.stateText, styles.fadeIn)}>{text}</text>
-        <path d={`M${BAR.x} ${BAR.y}h${BAR.w}`} className={styles.guide} />
-        <path pathLength={1} d={`M${BAR.x} ${BAR.y}h${BAR.w}`} className={styles.stateProgress} style={{ strokeDashoffset: 1 - FILLED[state] }} />
-        {state === "loading" && <circle cx={BAR.x + BAR.w * FILLED.loading} cy={BAR.y} r="2.5" className={cx(styles.symbolFill, styles.blink, styles.motion)} />}
-        {/* a dashed leader from the component down to its props, set on a raised tag */}
-        <path d="M200 110v22" className={styles.leader} />
-      </Plate>
-      <div className={styles.controls} role="group" aria-label={cn ? "切换示例组件状态" : "Change the sample component state"}>
-        <Choice active={state === "idle"} onClick={() => setState("idle")}>{cn ? "待机" : "Idle"}</Choice>
-        <Choice active={state === "loading"} onClick={() => setState("loading")}>{cn ? "加载" : "Loading"}</Choice>
-        <Choice active={state === "done"} onClick={() => setState("done")}>{cn ? "完成" : "Done"}</Choice>
+      <div className={styles.window} data-state={state} data-running={running}>
+        <div className={styles.editor}>
+          <svg viewBox="0 0 24 24" aria-hidden fill="currentColor"><path d={siReact.path} /></svg>
+          <code>&lt;<b>Button</b> state=<b>&quot;{state}&quot;</b> /&gt;</code>
+        </div>
+        <div className={styles.output}>
+          <button type="button" className={styles.run} aria-disabled={state === "loading"}
+            onClick={() => { if (state !== "loading") { setRunning(true); setState("loading"); } }}>
+            <Glyph size={16} strokeWidth={2} aria-hidden />{buttonText[state]}
+          </button>
+          <span className={styles.state} role="status">
+            {state === "done" && <Check size={15} aria-hidden />}
+            {labels[states.indexOf(state)]}
+          </span>
+        </div>
+        <div className={styles.progress} aria-hidden />
+      </div>
+      <div className={styles.controls} role="group" aria-label={cn ? "组件状态" : "Component state"}>
+        {states.map((value, i) => (
+          <Choice key={value} active={state === value} onClick={() => { setRunning(false); setState(value); }}>{labels[i]}</Choice>
+        ))}
       </div>
     </>
   );
 }
 
-/* The specimen: "Aa" at 124 on a baseline at y 124, centred on x 220.
-   The guides run from x 8 to 392; each label sits on the left end of its
-   own line, centred on it and masking it, so the line reads as starting
-   after the name and the labels never stack, even where cap height and
-   x-height are 16px apart on a small phone. */
-const SPECIMEN = { size: 124, x: 220, baseline: 124, bracket: 146 };
-const GUIDE = 8;
+const SPECIMEN = { size: 140, x: 200, baseline: 134, bracket: 164 };
+const GUIDE = 4;
 /* Initial proportions until the browser can measure the chosen face. */
 const ASCENT = { serif: { cap: 0.725, x: 0.5215 }, sans: { cap: 0.71, x: 0.543 } };
 type Face = keyof typeof ASCENT;
 
 /** Brand & visual · a specimen on its metrics, with brackets that measure its live width. */
 function TypeStudy({ cn }: { cn: boolean }) {
-  const [serif, setSerif] = useState(false);
+  const [serif, setSerif] = useState(true);
   const [spaced, setSpaced] = useState(false);
   const specimen = useRef<SVGTextElement>(null);
   const [span, setSpan] = useState<{ x: number; w: number } | null>(null);
@@ -175,31 +200,35 @@ function TypeStudy({ cn }: { cn: boolean }) {
           never stacks on the cap-height label just above it */}
       <span className={cx(styles.metricLabel, styles.metricLabelEnd)} style={pin(VW - GUIDE, xY)}>{cn ? "x 字高" : "x-height"}</span>
       <span className={styles.metricLabel} style={pin(GUIDE, SPECIMEN.baseline)}>{cn ? "基线" : "Baseline"}</span>
-      {span && <span key={face + String(spaced)} className={cx(styles.readout, styles.appear)} style={pin(span.x + span.w / 2, SPECIMEN.bracket)}>W {Math.round(span.w)}</span>}
+      {span && <span key={face + String(spaced)} className={cx(styles.readout, styles.appear)} style={pin(span.x + span.w / 2, SPECIMEN.bracket)}>{Math.round(span.w)}</span>}
     </>
   );
   return (
     <>
-      <Plate labels={labels}>
-        <path d={`M${GUIDE} ${capY}H${VW - GUIDE}`} className={cx(styles.guide, styles.guideOnCard, styles.metric)} />
-        <path d={`M${GUIDE} ${xY}H${VW - GUIDE}`} className={cx(styles.guide, styles.guideOnCard, styles.dashed, styles.metric)} />
-        <path d={`M${GUIDE} ${SPECIMEN.baseline}H${VW - GUIDE}`} className={styles.axis} />
-        <text
-          ref={specimen}
-          x={SPECIMEN.x}
-          y={SPECIMEN.baseline}
-          textAnchor="middle"
-          className={styles.specimen}
-          style={{ fontSize: SPECIMEN.size, fontFamily: serif ? "Georgia, serif" : "inherit", letterSpacing: spaced ? "0.16em" : "-0.045em" }}
-        >Aa</text>
-        {span && (
-          <g className={styles.measure}>
-            <path d={`M${span.x} ${SPECIMEN.bracket - 6}v12M${span.x + span.w} ${SPECIMEN.bracket - 6}v12`} className={styles.brightLine} />
-            <path d={`M${span.x} ${SPECIMEN.bracket}H${span.x + span.w}`} className={styles.contentLine} />
-          </g>
-        )}
-      </Plate>
-      <div className={styles.controls} role="group" aria-label={cn ? "调整抽象字形与字距" : "Adjust the abstract type study"}>
+      <div className={styles.spec} aria-hidden>
+        {labels}
+        <svg viewBox="0 0 400 192" className={styles.visual}>
+          <path d={`M${GUIDE} ${capY}H${VW - GUIDE}`} className={cx(styles.guide, styles.metric)} />
+          <path d={`M${GUIDE} ${xY}H${VW - GUIDE}`} className={cx(styles.guide, styles.dashed, styles.metric)} />
+          <path d={`M${GUIDE} ${SPECIMEN.baseline}H${VW - GUIDE}`} className={styles.axis} />
+          <text
+            ref={specimen}
+            x={SPECIMEN.x}
+            y={SPECIMEN.baseline}
+            textAnchor="middle"
+            className={styles.specimen}
+            style={{ fontSize: SPECIMEN.size, fontFamily: serif ? '"Study Serif", Georgia, serif' : "var(--font-geist-sans), var(--font-sans)", letterSpacing: spaced ? "0.16em" : "-0.045em" }}
+          >Aa</text>
+          {span && (
+            <g className={styles.measure}>
+              <path d={`M${span.x} 14V148M${span.x + span.w} 14V148`} className={styles.guide} />
+              <path d={`M${span.x} ${SPECIMEN.bracket - 6}v12M${span.x + span.w} ${SPECIMEN.bracket - 6}v12`} className={styles.brightLine} />
+              <path d={`M${span.x} ${SPECIMEN.bracket}H${span.x + span.w}`} className={styles.contentLine} />
+            </g>
+          )}
+        </svg>
+      </div>
+      <div className={styles.controls} role="group" aria-label={cn ? "调整字形与字距" : "Typeface and spacing"}>
         <Choice active={serif} onClick={() => setSerif(true)}>{cn ? "衬线" : "Serif"}</Choice>
         <Choice active={!serif} onClick={() => setSerif(false)}>{cn ? "无衬线" : "Sans"}</Choice>
         <Choice active={spaced} onClick={() => setSpaced((value) => !value)} label={cn ? "加宽字距" : "Space — widen letter spacing"}><Icon name="move-horizontal" />{cn ? "字距" : "Space"}</Choice>
@@ -208,83 +237,66 @@ function TypeStudy({ cn }: { cn: boolean }) {
   );
 }
 
-/** Research × psychology · where attention goes: a scanpath of fixations over the content or the action. */
+// Illustrative fixation points on a sample interface, never observed user data.
 function FocusStudy({ cn }: { cn: boolean }) {
   const [action, setAction] = useState(false);
+  const clip = useId();
   const fixations = action
-    ? [[120, 42], [212, 86], [268, 134], [294, 138], [282, 135]]
-    : [[84, 40], [140, 38], [196, 42], [254, 46], [150, 84], [286, 88]];
+    ? [[184, 57], [240, 92], [283, 136], [298, 147]]
+    : [[123, 82], [189, 42], [244, 58], [177, 103], [134, 119]];
   const scanpath = `M${fixations.map(([x, y]) => `${x} ${y}`).join("L")}`;
   return (
     <>
-      <Plate>
-        <rect x="56" y="10" width="288" height="152" rx="3" className={styles.tile} />
-        <rect x={action ? 238 : 66} y={action ? 116 : 24} width={action ? 96 : 228} height={action ? 40 : 32} rx="3" className={styles.focusPlane} />
-        <g className={styles.focusGroup} data-dim={action || undefined}>
-          <circle cx="84" cy="40" r="7" className={styles.symbolFill} />
-          <path d="M102 34h104m-104 12h160" className={styles.contentLine} />
-          <path d="M76 80h248m-248 14h176" className={styles.guide} />
-        </g>
-        <path d="M76 138h84" className={styles.guide} />
-        <g className={styles.focusGroup} data-dim={!action || undefined}>
-          <rect x="244" y="122" width="84" height="28" rx="2" className={styles.button} />
-          <path d="M270 136h32m-5-5 5 5-5 5" className={styles.brightLine} />
-        </g>
-        <g key={String(action)}>
-          <path d={scanpath} className={cx(styles.guide, styles.dashed)} />
-          {fixations.map(([x, y], index) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={3.5 + (index % 3) * 1.5} className={cx(styles.fixation, styles.motion)} style={at(index)} />
-          ))}
-          <circle r="3.5" className={cx(styles.gaze, styles.motion)} style={{ offsetPath: `path("${scanpath}")` }} />
-        </g>
-        <path d={action ? "M334 136H376" : "M294 40H376"} className={styles.focusLeader} />
-        <circle cx="378" cy={action ? 136 : 40} r="2.5" className={styles.symbolFill} />
-      </Plate>
-      <div className={styles.controls} role="group" aria-label={cn ? "切换观察焦点" : "Change the observation focus"}>
-        <Choice active={!action} onClick={() => setAction(false)}>{cn ? "观察内容" : "Content"}</Choice>
-        <Choice active={action} onClick={() => setAction(true)}>{cn ? "观察操作" : "Action"}</Choice>
+      <div className={styles.sample}>
+        <svg viewBox="0 0 400 192" className={styles.visual} aria-hidden>
+          <defs><clipPath id={clip}><rect x="62" y="5" width="276" height="182" rx="14" /></clipPath></defs>
+          <g clipPath={`url(#${clip})`}>
+            <rect x="62" y="5" width="276" height="182" fill="#262626" />
+            <g transform="translate(62 5) scale(.8625)"><Fuji /></g>
+            <text x="81" y="168" fontSize="20" fill="white">{cn ? "富士山" : "Mount Fuji"}</text>
+            <circle cx="307" cy="160" r="17" fill="white" />
+            <path d="M299 160h16m-7-7 7 7-7 7" stroke="#202020" strokeWidth="2" fill="none" />
+          </g>
+          <rect x="62" y="5" width="276" height="182" rx="14" fill="none" stroke="#555" />
+          <g key={String(action)}>
+            <path d={scanpath} fill="none" stroke="#111" strokeWidth="3" />
+            <path d={scanpath} fill="none" stroke="white" strokeWidth="1.4" strokeDasharray="3 3" />
+            {fixations.map(([x, y], index) => (
+              <g key={index} transform={`translate(${x} ${y})`}>
+                <circle r={index === fixations.length - 1 ? 21 : 10 + index} className={styles.fixation} style={{ animationDelay: `${index * 160}ms` }} />
+                <circle r="4" fill="white" stroke="#111" strokeWidth="1.5" />
+              </g>
+            ))}
+            <circle r="5" className={styles.gaze} style={{ offsetPath: `path("${scanpath}")` }} />
+          </g>
+        </svg>
+      </div>
+      <div className={styles.controls} role="group" aria-label={cn ? "观察焦点" : "Illustrative gaze path"}>
+        <Choice active={!action} onClick={() => setAction(false)}><Icon name="eye" />{cn ? "内容" : "Content"}</Choice>
+        <Choice active={action} onClick={() => setAction(true)}><Icon name="arrow-right" />{cn ? "操作" : "Action"}</Choice>
       </div>
     </>
   );
 }
 
-function Study({ kind, cn }: { kind: StudyKind; cn: boolean }) {
-  if (kind === "design") return <LayoutStudy cn={cn} />;
-  if (kind === "code") return <StateStudy cn={cn} />;
-  if (kind === "brand") return <TypeStudy cn={cn} />;
-  return <FocusStudy cn={cn} />;
-}
+const studies = { design: LayoutStudy, code: StateStudy, brand: TypeStudy, research: FocusStudy };
 
 export function CapabilityCards({ cn, items }: CapabilityCardsProps) {
   const id = useId();
-  const grid = useRef<HTMLDivElement>(null);
-
-  // Loops run only while their card is on screen.
-  useEffect(() => {
-    const cards = grid.current?.querySelectorAll<HTMLElement>("article");
-    if (!cards?.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) (entry.target as HTMLElement).dataset.inview = String(entry.isIntersecting);
-    }, { threshold: 0.3 });
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className={styles.root}>
-      <div ref={grid} className={styles.grid}>
-        {items.map((item) => (
-          <article key={item.icon} className={styles.card} aria-labelledby={id + "-" + item.icon}>
+    <div className={styles.grid}>
+      {items.map(({ icon, name, desc }) => {
+        const Study = studies[icon];
+        return (
+          <article key={icon} className={styles.card} aria-labelledby={id + "-" + icon}>
             <div className={styles.study}>
-              <Study kind={item.icon} cn={cn} />
+              <Study cn={cn} />
             </div>
-            <div className={styles.copy}>
-              <h3 id={id + "-" + item.icon} className={styles.name}>{item.name}</h3>
-              <p className={styles.description}>{item.desc}</p>
-            </div>
+            <h3 id={id + "-" + icon} className={styles.name}>{name}</h3>
+            {desc && <p className={styles.description}>{desc}</p>}
           </article>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }

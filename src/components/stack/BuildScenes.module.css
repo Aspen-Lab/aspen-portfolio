@@ -3,50 +3,35 @@
   width: 100%;
   height: auto;
   color: var(--color-ink);
-  font-family: var(--font-sans);
-}
-.surface { fill: var(--color-cream); stroke: var(--color-line); }
-.rule, .connection { fill: none; stroke: var(--color-line); }
-.connection { stroke-width: 1.5; }
-.glyph, .darkGlyph, .stageCheck {
-  fill: none;
-  stroke: var(--color-mute);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.darkGlyph { stroke: var(--color-on-action); }
-.record { stroke: var(--color-soft); stroke-width: 3; stroke-linecap: round; }
-.label { font-size: var(--type-detail); fill: var(--color-mute); }
-.code { font: var(--type-detail) var(--font-mono); fill: currentColor; }
-.name { font-size: var(--type-detail); fill: currentColor; }
-.heading, .greeting {
-  font-size: var(--type-title);
-  font-weight: 700;
-  letter-spacing: var(--tracking-heading);
   fill: currentColor;
+  font-family: var(--font-geist-sans), var(--font-sans);
+  letter-spacing: var(--tracking-copy);
 }
-.greeting { fill: var(--color-on-action); }
-.stageCheck { stroke-dasharray: 20; }
-.packet { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 16 120; opacity: 0; }
-
+.code, .mono { font: 13px var(--font-mono); }
+.code { font-size: 14px; }
+.title { font-size: 22px; font-weight: 500; letter-spacing: var(--tracking-heading); }
+.variable { opacity: 0; font-family: var(--font-mono); }
+.seal { transform-origin: center; transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
-  .scene[data-playing="true"] .input { animation: settle 360ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .packet { animation: transmit 550ms var(--delay) ease-in-out both; }
-  .scene[data-playing="true"] .frontendResult { animation: arrive 480ms 380ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .phone { animation: arrive 360ms 650ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .emailResult { animation: arrive 500ms 700ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .source { animation: settle 360ms calc(var(--i) * 70ms) var(--ease-arrive) both; }
-  .scene[data-playing="true"] .filter { animation: arrive 320ms 550ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .databaseResult { animation: arrive 420ms 900ms var(--ease-arrive) both; }
-  .scene[data-playing="true"] .stageCheck { animation: check 280ms calc(1040ms + var(--i) * 90ms) ease both; }
+  .scene[data-playing="true"] {
+    .code > text { animation: write 280ms var(--ease-arrive) backwards; }
+    .code > text:nth-child(2) { animation-delay: 100ms; }
+    .code > text:nth-child(3) { animation-delay: 200ms; }
+    .code > text:nth-child(4) { animation-delay: 300ms; }
+    .caret { animation: blink 520ms 820ms steps(1) 3; }
+    .preview { animation: reveal 740ms 550ms var(--ease-arrive) both; }
+    .phone { animation: reveal 780ms 820ms var(--ease-arrive) both; }
+    .ticket { animation: unfold 1200ms var(--ease-arrive) both; }
+    .variable { animation: resolve 1200ms both; }
+    .recipient { animation: reveal 540ms 1180ms var(--ease-arrive) both; }
+    .flight { animation: fly 1100ms 780ms var(--ease-arrive) both; }
+    .seal { animation: press 480ms 1650ms var(--ease-arrive) both; }
+  }
 }
-
-@keyframes settle { from { opacity: .4; transform: translateY(3px); } }
-@keyframes arrive { from { opacity: 0; transform: translateX(-5px); } }
-@keyframes transmit {
-  0% { stroke-dashoffset: 20; opacity: 0; }
-  15%, 85% { opacity: 1; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
-}
-@keyframes check { from { stroke-dashoffset: 20; } }
+@keyframes write { from { opacity: .2; transform: translateX(-5px); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
+@keyframes unfold { from { transform: translateY(35px); opacity: 0; } 45% { opacity: 1; } }
+@keyframes resolve { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fly { from { transform: translate(-33px, 8px); opacity: 0; } }
+@keyframes press { from { transform: scale(1.4); opacity: 0; } 65% { transform: scale(.93); } }

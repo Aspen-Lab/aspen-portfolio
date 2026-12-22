@@ -1,19 +1,7 @@
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4-latin.woff2") format("woff2");
-  font-weight: 200 900;
-  font-display: swap;
+.hero {
+  container-type: inline-size;
+  padding-bottom: clamp(76px, 8vw, 112px);
 }
-
-@font-face {
-  font-family: "Newsreader";
-  src: url("/fonts/newsreader-latin-italic.woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
-
-.hero { container-type: inline-size; }
 .intro {
   --portrait-size: 39cqi;
   display: grid;
@@ -32,7 +20,8 @@
   font-family: "Source Serif 4", Georgia, serif;
   font-weight: 360;
 }
-.motto em {
+.motto em { font-style: normal; white-space: nowrap; }
+.motto:lang(en) em {
   font-family: "Newsreader", Georgia, serif;
   font-style: italic;
   font-weight: 355;
@@ -68,15 +57,30 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .intro { animation: arrive var(--motion-reveal) backwards; }
+  .line { --cue: 480ms; --crest: var(--color-mute); }
+  .echo { --cue: 2180ms; --crest: var(--color-ink); }
+  .motto em span {
+    display: inline-block;
+    animation-name: ripple;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
   .flourish path {
     stroke-dasharray: 1;
     animation: draw 840ms var(--ease-arrive) backwards;
   }
+  .motto:not([data-playing]) :is(em span, .flourish path) { animation-play-state: paused; }
+}
+@keyframes ripple {
+  0%, 27%, 100% { transform: none; color: inherit; }
+  10% { transform: translateY(-.095em); color: var(--crest); }
+  19% { transform: translateY(.022em); }
 }
 @keyframes arrive { from { opacity: 0; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 
 @media (max-width: 699px) {
+  .hero { padding-block: 38px 108px; }
   .intro {
     --portrait-size: min(80cqi, 306px);
     display: flex;

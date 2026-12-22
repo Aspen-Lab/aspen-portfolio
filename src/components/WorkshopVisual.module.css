@@ -1,163 +1,394 @@
 .art {
   grid-area: 1 / 2;
   position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
+  width: 100%;
+  max-width: 670px;
+  justify-self: center;
+  aspect-ratio: 1.7;
   container-type: inline-size;
-  min-width: 0;
-  pointer-events: none;
+  font-family: var(--heading-font);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  user-select: none;
+}
+.art > div { position: absolute; }
+.lockup, .symbol {
+  flex: none;
+  background: currentColor;
+  mask: url(/logos/axel.svg) left center / auto 100% no-repeat;
+}
+.lockup { aspect-ratio: 329 / 83; }
+.symbol { aspect-ratio: 99 / 83; }
+.route, .times { display: flex; align-items: center; justify-content: space-between; }
+.route {
+  font-size: 6.75cqw;
+  font-weight: 570;
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+.route svg { width: 37%; }
+.times { margin-top: 1.15cqw; font-size: 2.35cqw; font-weight: 450; }
+
+/* Search component and its four editable corners. */
+.product { width: 75%; }
+.query {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.6cqw 1.6cqw 1.6cqw 3cqw;
+  background: #f5f5f3;
+  border-radius: 9cqw;
+  color: #1a1a1a;
+  font-size: 3.18cqw;
+  letter-spacing: -.04em;
+  box-shadow: 0 1.3cqw 4cqw #0004;
+}
+.query .symbol { width: 5cqw; }
+.query svg {
+  margin-left: auto;
+  padding: 1.3cqw;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  border-radius: 50%;
+  background: #181818;
+  color: white;
+}
+.selection {
+  position: relative;
+  width: 80%;
+  margin: 4cqw auto 0;
+  padding: 1cqw;
+  border: 1px solid #aaa;
+}
+.selection i {
+  position: absolute;
+  width: 1.5cqw;
+  aspect-ratio: 1;
+  border: .22cqw solid #c8c8c8;
+  background: #161616;
+  translate: -50% -50%;
+  left: 0;
+  top: 0;
+}
+.selection i:nth-child(even) { left: 100%; }
+.selection i:nth-child(n+3) { top: 100%; }
+.result {
+  background: #242424;
+  border: 1px solid #3e3e3e;
+  border-radius: 3cqw;
+  padding: 3.2cqw 4cqw;
+}
+.result > span {
+  display: flex;
+  gap: 1.1cqw;
+  align-items: center;
+  margin-bottom: 2.2cqw;
+  font-size: 2.7cqw;
+  font-weight: 530;
+}
+.result > span svg { width: 3cqw; height: 3cqw; }
+.result .times { color: #c8c8c8; }
+.pointer { position: absolute; left: 93%; top: 77%; }
+.pointer svg { width: 5.7cqw; }
+.pointer span {
+  display: block;
+  padding: .95cqw 1.8cqw;
+  margin: -.55cqw 0 0 4.5cqw;
+  font-size: 2.4cqw;
+  color: #141414;
+  background: #fff;
+  border-radius: .6cqw 2cqw 2cqw 2cqw;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .art { animation: enter var(--motion-reveal); }
-  @keyframes enter { from { opacity: 0; transform: translateY(5px); } }
+/* A live preview attached to the pull request. */
+.preview { width: 78%; padding-bottom: 2.5cqw; }
+.browser, .pull, .checklist {
+  box-shadow: inset 0 1px #ffffff15, 0 2cqw 5cqw #0006;
+  border: 1px solid #454545;
+  border-radius: 2.2cqw;
+  background: #242424;
 }
-
-@media (width >= 700px) {
-  .art[data-study="research"], .art[data-study="brand"] { margin-left: var(--space-grid); }
+.browser { width: 86%; overflow: hidden; }
+.browser img { width: 100%; filter: grayscale(1); }
+.chrome { display: grid; place-items: center; position: relative; height: 6cqw; }
+.chrome i {
+  position: absolute;
+  left: 2.5cqw;
+  width: 1cqw;
+  aspect-ratio: 1;
+  background: #919191;
+  border-radius: 50%;
+  box-shadow: 1.8cqw 0 #737373, 3.6cqw 0 #585858;
 }
-
-.photo { object-fit: cover; filter: grayscale(1); }
-.art[data-study="product"] .photo {
-  object-fit: contain;
-  transform: scale(.92);
+.chrome span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65cqw;
+  width: 48%;
+  height: 62%;
+  background: #151515;
+  border-radius: 1cqw;
+  font-size: 1.96cqw;
+  color: #ccc;
 }
-.art[data-study="research"] .photo { filter: grayscale(1) brightness(1.42); }
+.chrome svg { height: 1.8cqw; width: 1.8cqw; }
+.pull {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.9cqw;
+  padding: 2.3cqw 2.6cqw;
+  color: #1b1b1b;
+  background: #fafaf8;
+  border: none;
+}
+.pull > svg { width: 5.3cqw; height: 5.3cqw; }
+.pull > svg:last-child { margin-left: 1cqw; width: 3.5cqw; height: 3.5cqw; }
+.pull strong { font-size: 2.85cqw; letter-spacing: -.035em; font-weight: 600; }
+.pull span {
+  display: flex;
+  gap: .8cqw;
+  margin-top: .5cqw;
+  font: 2.15cqw/1.3 var(--font-mono);
+  color: #555;
+}
+.pull span svg { width: 2.5cqw; height: 2.5cqw; }
 
-.window {
-  width: 76%;
-  border: 1px solid var(--color-line);
-  border-radius: var(--aspen-radius-small);
-  background: var(--color-cream);
+/* Axel identity, from mark construction to the pixel skyline. */
+.brand, .prints { width: 86%; height: 100%; }
+.proof, .poster, .print {
+  position: absolute;
+  border-radius: 1.6cqw;
+  box-shadow: 0 1.6cqw 4.5cqw #0006;
   overflow: hidden;
 }
-.window img { width: 100%; filter: grayscale(1); }
-.bar {
-  position: relative;
-  text-align: center;
-  color: var(--color-mute);
-  font-size: clamp(10px, 2.8cqw, var(--type-micro));
-  line-height: 2.25;
-}
-.bar::before {
-  content: "";
-  position: absolute;
+.proof {
+  top: 15%;
   left: 4%;
-  top: calc(50% - 2px);
-  width: 5px;
-  height: 5px;
-  background: var(--color-soft);
-  border-radius: 50%;
-  box-shadow: 9px 0 var(--color-disabled), 18px 0 var(--color-raised);
+  width: 43%;
+  padding: 3.5cqw;
+  background: #ebebe9;
+  color: #191919;
+  transform: rotate(-10deg);
 }
-
-.sky {
-  --night: #101010;
-  --frame-ink: #eee;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.lockup {
-  width: 50%;
-  aspect-ratio: 329 / 83;
-  background: currentColor;
-  mask: url(/logos/axel.svg) center / contain no-repeat;
-}
-.art[data-study="brand"] .lockup { margin-bottom: 5%; }
-
-/* One printed confirmation tucked behind two folded flaps. */
-.envelope {
-  position: relative;
-  width: 58%;
-  aspect-ratio: 1.6;
-  margin-top: 17%;
-  background: var(--color-well);
-  border-radius: 2cqw;
-  transform: rotate(-6deg);
-}
-.envelope::before, .envelope::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: 1;
-  clip-path: polygon(0 0, 50% 59%, 100% 0, 100% 100%, 0 100%);
-  background: #777;
-}
-.envelope::after {
-  clip-path: polygon(0 99%, 45% 50%, 50% 49%, 55% 50%, 100% 99%, 100% 100%, 0 100%);
-  background: var(--color-disabled);
-}
-.letter {
-  position: absolute;
-  inset: -47% 5% 12%;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  border-radius: 1.5cqw;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  padding: 3.2cqw;
-  gap: 2cqw;
-  font-size: 2.85cqw;
-  font-weight: 700;
-}
-.letter .lockup { width: 25%; }
-.route {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 1cqw;
-  font-size: 5cqw;
-  font-family: var(--font-geist-sans), var(--font-sans);
-  font-weight: 500;
-}
-.route i { flex: 1; border-top: 1px dashed #888; }
-.route svg { width: 4cqw; height: 4cqw; transform: rotate(45deg); }
-
-.review {
-  display: grid;
-  width: 77%;
-  grid-template-columns: 14cqw 20cqw 1fr;
-  grid-template-rows: 1fr 1fr;
-  align-items: center;
-  row-gap: 5cqw;
-}
-.track {
-  grid-area: 1 / 2 / 3 / 3;
-  height: 60%;
-}
-.track svg { width: 100%; height: 100%; fill: none; stroke: var(--color-soft); }
-.app, .checklist {
-  border-radius: 3cqw;
-  border: 1px solid var(--color-line);
-  background: var(--color-cream);
-}
-.app {
+.markGrid {
+  width: 86%;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
+  outline: 1px solid #999;
+  border-radius: 50%;
 }
-.app svg { width: 54%; fill: var(--color-ink); }
-.checklist {
-  grid-area: 1 / 3 / 3 / 4;
+.markGrid .symbol {
+  width: 80%;
+}
+.markGrid::before, .markGrid::after {
+  content: "";
+  position: absolute;
+  width: 84%;
+  height: 25.7cqw;
+  border-block: 1px solid #aaa;
+}
+.markGrid::after { rotate: 90deg; }
+.swatches { display: flex; gap: 1cqw; margin-top: 4cqw; }
+.swatches i { width: 4cqw; aspect-ratio: 1; border-radius: 50%; background: #171717; }
+.swatches i:nth-child(2) { background: #676767; }
+.swatches i:nth-child(3) { background: #aaa; }
+.swatches i:nth-child(4) { background: #fff; }
+.poster {
+  --night: #0c0c0c;
+  --frame-ink: #eee;
+  top: 25%;
+  right: 2%;
+  width: 63%;
+  background: var(--night);
+  transform: rotate(7deg);
+  border: 1px solid #424242;
+}
+.poster > svg { width: 100%; }
+.poster .lockup { position: absolute; top: 34%; left: 27%; width: 46%; }
+
+/* The confirmation sits on the rest of the template set. */
+.mail {
+  width: 78%;
   display: grid;
-  gap: 1.75cqw;
-  padding: 4cqw;
-  font-size: clamp(11px, 3.5cqw, var(--type-body));
+  justify-items: center;
+  gap: 3.2cqw;
+  margin-top: 3cqw;
 }
-.checklist > * { display: flex; gap: 1.8cqw; align-items: center; }
-.checklist span { font-weight: 700; padding-bottom: 2cqw; border-bottom: 1px solid var(--color-line); }
-.checklist div { color: var(--color-mute); }
-.checklist svg { width: 1.1em; height: 1.1em; }
+.letters { position: relative; width: 79%; isolation: isolate; }
+.message, .letters::before, .letters::after {
+  border-radius: 2.6cqw;
+  box-shadow: 0 1.8cqw 4cqw #0005;
+}
+.letters::before, .letters::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.5cqw;
+  background: #343434;
+  border: 1px solid #555;
+}
+.letters::before { transform: translateX(-6.5cqw) rotate(-8deg); }
+.letters::after { transform: translateX(6.5cqw) rotate(8deg); }
+.message { padding: 3.5cqw 4cqw; background: #f6f6f4; color: #151515; }
+.letterhead { display: flex; align-items: center; justify-content: space-between; }
+.letterhead .lockup { width: 15cqw; }
+.letterhead span {
+  display: flex;
+  align-items: center;
+  gap: .7cqw;
+  font-size: 2cqw;
+  font-weight: 550;
+}
+.letterhead svg { width: 2.6cqw; height: 2.6cqw; }
+.subject {
+  margin-block: 3.2cqw;
+  font-size: 3.32cqw;
+  font-weight: 540;
+  letter-spacing: -.048em;
+  white-space: nowrap;
+}
+.subject b {
+  display: inline-block;
+  font-weight: inherit;
+  border-bottom: .18cqw dashed;
+}
+.itinerary { border-top: 1px solid #ccc; padding-top: 3cqw; }
+.itinerary .times { color: #545454; }
+.toggle {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--type-detail);
+  color: var(--color-mute);
+}
+.toggle i {
+  display: flex;
+  align-items: center;
+  width: 30px;
+  height: 18px;
+  padding-inline: 3px;
+  background: #555;
+  border-radius: 20px;
+  transition: background var(--motion-switch);
+}
+.toggle i::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+  transition: translate var(--motion-switch);
+}
+.toggle[aria-checked="true"] i { background: #fafafa; }
+.toggle[aria-checked="true"] i::before { translate: 100%; background: #141414; }
+.toggle:is(:hover, :focus-visible) { color: white; }
+
+/* Two inputs converge at one human review. */
+.review { width: 80%; aspect-ratio: 500 / 262; }
+.connectors { position: absolute; width: 100%; }
+.key {
+  position: absolute;
+  left: 2%;
+  top: 3%;
+  width: 20%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 23%;
+  background: #2c2c2c;
+  border: .8cqw solid #202020;
+  box-shadow: inset 0 0 0 1px #545454, 0 0 0 1px #444, 0 .8cqw #0b0b0b, 0 2cqw 3cqw #0006;
+}
+.key + .key { top: auto; bottom: 3%; }
+.key svg { width: 52%; }
+.checklist {
+  position: absolute;
+  right: 2%;
+  width: 53%;
+  top: 50%;
+  translate: 0 -50%;
+  color: #eee;
+  overflow: hidden;
+}
+.checklist > * {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2.5cqw 3cqw;
+  font-size: 2.7cqw;
+}
+.checklist strong { font-size: 3cqw; font-weight: 550; color: #151515; background: #f5f5f4; }
+.checklist strong svg { width: 4.2cqw; height: 4.2cqw; }
+.checklist div + div { border-top: 1px solid #404040; }
+.checklist i { width: 1cqw; height: 1cqw; border-radius: 50%; background: #999; }
+.checklist div svg { margin-left: auto; width: 3.4cqw; height: 3.4cqw; }
+
+/* Crops stay inside the left and lower-right frames of the study board. */
+.print {
+  top: 11%;
+  left: 2%;
+  width: 55%;
+  padding: 1.3cqw;
+  background: #eee;
+  color: #262626;
+  transform: rotate(-8deg);
+  border-radius: .25cqw;
+}
+.print > div {
+  position: relative;
+  aspect-ratio: 690 / 474;
+  overflow: hidden;
+}
+.print img {
+  position: absolute;
+  max-width: none;
+  width: 184.91%;
+  top: -20%;
+  left: -1.85%;
+  filter: grayscale(1);
+}
+.print span {
+  display: block;
+  padding: 1.6cqw .6cqw .4cqw;
+  font: 2.1cqw/1.2 var(--font-mono);
+}
+.print + .print { top: auto; left: auto; bottom: 11%; right: 2%; transform: rotate(7deg); }
+.print + .print img { width: 289.42%; top: -103.59%; left: -166.96%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art > div, .subject b { animation: lift .48s var(--ease-arrive); }
+  .pointer { animation: approach .8s var(--ease-arrive); }
+  .pull, .print + .print, .poster, .message { animation: lift .6s .09s var(--ease-arrive) backwards; }
+  .connectors path:last-of-type { animation: signal 1s ease-out both; }
+  .checklist div svg { animation: lift .45s var(--ease-arrive) backwards; }
+  .checklist div:nth-child(2) svg { animation-delay: .3s; }
+  .checklist div:nth-child(3) svg { animation-delay: .4s; }
+  .checklist div:nth-child(4) svg { animation-delay: .5s; }
+  @keyframes lift { from { opacity: 0; translate: 0 .6em; } }
+  @keyframes approach { from { opacity: 0; translate: 6cqw 4cqw; } }
+  @keyframes signal { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -208; } }
+}
 @media (width < 700px) {
-  .art {
-    grid-area: 1 / 1;
-    aspect-ratio: 1.55;
-    overflow: hidden;
-  }
-  .art[data-study="product"] .photo { transform: none; }
+  .art { grid-area: 1 / 1; aspect-ratio: 1.44; margin-bottom: 6px; }
+  .prints, .brand { height: 86%; }
+  .mail { width: 88%; gap: 1.8cqw; }
+  .subject { font-size: 3.85cqw; }
+  .pull span, .print span { font-size: 2.8cqw; }
+  .product { width: 83%; }
+  .query { font-size: 3.85cqw; }
+  .pointer { left: 90%; }
+  .pointer span { font-size: 3cqw; }
+  .times, .letterhead span { font-size: 3.25cqw; }
+  .selection { width: 85%; }
+  .result > span, .pull strong, .checklist > * { font-size: 3.2cqw; }
+  .review { width: 88%; }
 }

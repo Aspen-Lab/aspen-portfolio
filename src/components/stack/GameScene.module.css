@@ -1,0 +1,60 @@
+.scene { --take: 3s; }
+.dust { opacity: 0; }
+
+.states {
+  font-family: var(--font-geist-sans), var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+}
+.states g { color: var(--color-mute); fill: none; }
+.states text { fill: currentColor; }
+.states .idle { color: var(--color-ink); fill: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-playing="true"] .advance { animation: advance var(--take) linear both; }
+  .scene[data-playing="true"] .hop { animation: hop var(--take) linear both; }
+  .scene[data-playing="true"] .boots { animation: stride 120ms 360ms steps(2) 5; }
+  .scene[data-playing="true"] .scarf { animation: flutter var(--take) ease-in-out both; }
+  .scene[data-playing="true"] .dust { animation: land 420ms 2220ms ease-out both; }
+  .scene[data-playing="true"] .states g { animation: state var(--take) steps(1) both; }
+  .idle { --rest: var(--color-ink); }
+  .run { --run: var(--color-ink); }
+  .jump { --jump: var(--color-ink); }
+}
+@keyframes state {
+  0%, 74%, 100% { color: var(--rest, var(--color-mute)); fill: var(--rest, none); }
+  12% { color: var(--run, var(--color-mute)); fill: var(--run, none); }
+  32% { color: var(--jump, var(--color-mute)); fill: var(--jump, none); }
+}
+
+@keyframes advance {
+  0%, 12% { transform: translateX(var(--start)); }
+  32% { transform: translateX(var(--launch)); }
+  74%, 100% { transform: translateX(0); }
+}
+
+/* Constant horizontal speed and a quadratic vertical arc follow the flight guide. */
+@keyframes hop {
+  0%, 29% { transform: translateY(30px); }
+  31% { transform: translateY(30px) scaleY(.87); }
+  32% { transform: translateY(30px); animation-timing-function: cubic-bezier(.333,.667,.667,1); }
+  54.66% { transform: translateY(-80px); animation-timing-function: cubic-bezier(.333,0,.667,.333); }
+  74% { transform: translateY(0); }
+  76% { transform: scale(1.08,.84); }
+  80% { transform: scale(.98,1.03); }
+  84%, 100% { transform: none; }
+}
+@keyframes flutter {
+  0%, 100% { transform: rotate(-8deg); }
+  17%, 25%, 75% { transform: rotate(8deg); }
+  21%, 29% { transform: rotate(0); }
+  44% { transform: rotate(-25deg); }
+  68% { transform: rotate(20deg); }
+}
+@keyframes stride {
+  50% { transform: scaleX(1.6); }
+}
+@keyframes land {
+  from { opacity: 1; transform: scaleX(.5); }
+  to { opacity: 0; transform: translateY(-10px) scaleX(1.6); }
+}
