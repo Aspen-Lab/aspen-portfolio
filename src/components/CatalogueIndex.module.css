@@ -23,7 +23,9 @@
   gap: 9px;
   margin-right: 16px;
   color: var(--color-soft);
-  font: 400 13px/1 var(--font-mono);
+  font-size: var(--type-detail);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .count span { color: var(--color-ink); }
 .playback svg:first-child {
@@ -121,23 +123,21 @@
 }
 .details { width: 100%; }
 .headline {
-  font: 360 4.45cqw/1.01 "Source Serif 4", Georgia, serif;
-  letter-spacing: -.048em;
+  font-size: 3.65cqw;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
-.headline em {
-  font: italic 375 1.045em/1 "Newsreader", Georgia, serif;
-  letter-spacing: -.035em;
-}
 .headline:lang(zh) {
-  font: 480 3.8cqw/1.23 "Aspen Motto SC", "Songti SC", "Noto Serif CJK SC", serif;
-  letter-spacing: -.02em;
+  font-size: 3.45cqw;
+  line-height: 1.22;
   word-break: keep-all;
 }
 .role, .facts {
   font-size: clamp(13px, 1.32cqw, 16px);
   line-height: 1.45;
-  letter-spacing: -.015em;
+  letter-spacing: var(--tracking-copy);
 }
 .role { margin-top: 1.6cqw; }
 .facts {
@@ -156,8 +156,8 @@
   border-radius: 30px;
   padding: 0 18px 0 21px;
   font-size: var(--type-detail);
-  font-weight: 550;
-  letter-spacing: -.02em;
+  font-weight: 500;
+  letter-spacing: var(--tracking-copy);
   background: var(--ink);
   color: var(--paper);
 }
@@ -182,8 +182,8 @@
   line-height: 1.2;
   min-height: 44px;
   font-size: clamp(.9rem, 1.32vw, 1rem);
-  letter-spacing: -.022em;
-  font-weight: 465;
+  letter-spacing: var(--tracking-copy);
+  font-weight: 500;
   color: var(--color-soft);
   border-bottom: 1px solid #ffffff24;
   transition: color var(--motion-switch);
@@ -250,8 +250,7 @@
   .open svg { width: 21px; height: 21px; }
 }
 @container (width < 315px) {
-  .headline { min-height: 2.1em; align-content: center; }
-  .headline:lang(zh) { min-height: 2.46em; }
+  .headline { min-height: 2lh; align-content: center; }
   .role { font-size: 13px; }
   .facts { font-size: 12px; }
 }

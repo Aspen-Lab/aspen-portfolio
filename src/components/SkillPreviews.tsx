@@ -2,10 +2,10 @@ import { useId } from "react";
 import { GitPullRequest, Plane } from "lucide-react";
 import { Defs, Night } from "./AxelNight";
 import { panels } from "./heroMorph";
-import styles from "./HeroPortrait.module.css";
+import styles from "./HeroSkills.module.css";
 
 // The canvas supplies the surfaces and edges. Keep type and precise UI
-// details in vector form so they stay readable at small portrait sizes.
+// details in vector form so they stay readable at small screen sizes.
 export function FlightPreview() {
   return (
     <>

@@ -34,13 +34,6 @@ function navigateDock(event: KeyboardEvent<HTMLDivElement>) {
   tabs[next].focus();
 }
 
-function ProjectTitle({ text, cn }: { text: string; cn: boolean }) {
-  // Use the same italic accent as the homepage motto.
-  const split = text.lastIndexOf(" ");
-  if (cn || split < 0) return text;
-  return <>{text.slice(0, split)} <em>{text.slice(split + 1)}</em></>;
-}
-
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 export function CatalogueIndex({ rows, title }: { rows: CatalogueRow[]; title: string }) {
@@ -121,7 +114,7 @@ export function CatalogueIndex({ rows, title }: { rows: CatalogueRow[]; title: s
               <Wordmark project={current.key} name={current.name} />
             </div>
             <div className={styles.details} id={`${id}-details`}>
-              <h3 className={styles.headline}><ProjectTitle text={current.coverLine} cn={cn} /></h3>
+              <h3 className={styles.headline}>{current.coverLine}</h3>
               <p className={styles.role}>{current.role}</p>
               <p className={styles.facts}>{current.category}<span>{current.when}</span></p>
             </div>

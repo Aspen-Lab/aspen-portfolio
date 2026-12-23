@@ -3,7 +3,7 @@
   padding-bottom: clamp(76px, 8vw, 112px);
 }
 .intro {
-  --portrait-size: 39cqi;
+  --skills-size: 39cqi;
   display: grid;
   grid-template-columns: 52cqi auto;
   align-items: center;
@@ -32,27 +32,10 @@
 }
 .line, .echo { display: block; }
 .echo { color: var(--color-mute); }
-.flourish {
-  display: inline-block;
-  width: 2.06em;
-  margin-right: .32em;
-  vertical-align: -.035em;
-  overflow: visible;
-}
 .motto:lang(zh) {
   font-size: min(3rem, 4cqi);
   line-height: 1.4;
   letter-spacing: 0;
-}
-.motto:lang(zh) .flourish {
-  width: 1.95em;
-  vertical-align: .08em;
-}
-
-/* Keep space between the strands when the flourish is under 70px wide. */
-@container (max-width: 900px) {
-  .flourish { stroke-width: 1.35; }
-  .flourish path:nth-child(even) { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,11 +48,7 @@
     animation-iteration-count: infinite;
     animation-timing-function: ease-in-out;
   }
-  .flourish path {
-    stroke-dasharray: 1;
-    animation: draw 840ms var(--ease-arrive) backwards;
-  }
-  .motto:not([data-playing]) :is(em span, .flourish path) { animation-play-state: paused; }
+  .motto:not([data-playing]) em span { animation-play-state: paused; }
 }
 @keyframes ripple {
   0%, 27%, 100% { transform: none; color: inherit; }
@@ -77,12 +56,11 @@
   19% { transform: translateY(.022em); }
 }
 @keyframes arrive { from { opacity: 0; } }
-@keyframes draw { from { stroke-dashoffset: 1; } }
 
 @media (max-width: 699px) {
   .hero { padding-block: 38px 108px; }
   .intro {
-    --portrait-size: min(80cqi, 306px);
+    --skills-size: min(80cqi, 306px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -98,6 +76,5 @@
     text-wrap: balance;
   }
   .motto:lang(en) :is(.line, .echo) { display: inline; }
-  .motto:lang(en) .flourish { margin-left: .1em; }
   .motto:lang(zh) { font-size: min(7.7cqi, 2.125rem); }
 }

@@ -1,18 +1,15 @@
-import { CELL_H, CELL_W, GLYPHS, type Glyph } from "./heroArtwork";
+import { CELL_H, CELL_W, HASH, glyphIndex, type Glyph } from "./heroArtwork";
 
 export type Skill = "product" | "frontend" | "brand";
-export type Scene = Skill | null;
 
-// The pauses between gestures are intentionally unequal. Give the portrait
-// a longer rest and let the three brand cards travel further than the code.
+// The three shapes take slightly different paths and pause between turns.
 const beats = {
-  portrait: { turn: 1920, hold: 4500, tilt: -0.54, radius: 0.84, twist: -0.16, lobes: 2 },
   product: { turn: 1760, hold: 1950, tilt: -0.46, radius: 0.82, twist: 0, lobes: 1 },
   frontend: { turn: 1450, hold: 2100, tilt: -0.18, radius: 0.79, twist: 0.44, lobes: 2 },
   brand: { turn: 1680, hold: 1850, tilt: -0.76, radius: 0.74, twist: 0.28, lobes: 3 },
 };
 
-export const beat = (scene: Scene) => beats[scene ?? "portrait"];
+export const beat = (skill: Skill) => beats[skill];
 
 // The characters and the vector lettering share a 208-unit square centered
 // on (104, 56). Each panel has a front plane and a shallow extruded edge.
@@ -104,27 +101,30 @@ function spread(points: Glyph[], length: number) {
   });
 }
 
-export function createMorph(strip: HTMLCanvasElement, portrait: Glyph[], cols: number) {
-  byAngle(portrait);
+export function createMorph(strip: HTMLCanvasElement, cols: number, initial: Skill) {
   const poses = new Map<Skill, Glyph[]>();
+  function poseFor(skill: Skill) {
+    const cached = poses.get(skill);
+    if (cached) return cached;
+    const pose = byAngle(sculpt(skill, cols));
+    poses.set(skill, pose);
+    return pose;
+  }
+
   type Particle = Glyph & { orbit?: number };
-  let current: Particle[] = portrait;
-  let from: Particle[] = portrait;
-  let to = portrait;
+  let to = poseFor(initial);
+  let current: Particle[] = to;
+  let from = current;
   const half = cols * CELL_W / 2;
 
-  let path = beat(null);
-  let tiltX = 1, tiltY = 0;
+  let path = beat(initial);
+  let tiltX = Math.cos(path.tilt), tiltY = Math.sin(path.tilt);
 
-  function begin(scene: Scene) {
-    path = beat(scene);
+  function begin(skill: Skill) {
+    path = beat(skill);
     tiltX = Math.cos(path.tilt);
     tiltY = Math.sin(path.tilt);
-    let pose = portrait;
-    if (scene) {
-      pose = poses.get(scene) ?? byAngle(sculpt(scene, cols));
-      poses.set(scene, pose);
-    }
+    const pose = poseFor(skill);
     // Start from the last projected frame, including on rapid pointer changes.
     const count = Math.max(current.length, pose.length);
     from = spread(current, count);
@@ -172,7 +172,6 @@ export function createMorph(strip: HTMLCanvasElement, portrait: Glyph[], cols: n
   }
 
   function render(ctx: CanvasRenderingContext2D, progress: number) {
-    const hash = GLYPHS.indexOf("#");
     if (progress === 1) current = to;
     ctx.clearRect(0, 0, half * 2, half * 2);
     for (let i = 0; i < current.length; i++) {
@@ -180,14 +179,14 @@ export function createMorph(strip: HTMLCanvasElement, portrait: Glyph[], cols: n
       const point = current[i];
       const orbit = point.orbit ?? 0;
       if (point.tone < 0.035) continue;
-      const glyph = orbit > 0.55 ? hash : Math.min(GLYPHS.length - 1, Math.floor(point.tone * GLYPHS.length));
+      const glyph = orbit > 0.55 ? HASH : glyphIndex(point.tone);
       const left = Math.round((1 + point.x) * half - CELL_W / 2);
       const top = Math.round((1 + point.y) * half - CELL_H / 2);
-      ctx.globalAlpha = (0.29 * (1 - orbit) + 0.71 * point.tone) * (1 - 0.36 * orbit);
+      ctx.globalAlpha = (glyph === HASH ? point.tone : 1) * (1 - 0.36 * orbit);
       ctx.drawImage(strip, glyph * CELL_W, 0, CELL_W, CELL_H, left, top, CELL_W, CELL_H);
     }
     ctx.globalAlpha = 1;
   }
 
-  return { begin, render, reset: () => { current = portrait; } };
+  return { begin, render };
 }

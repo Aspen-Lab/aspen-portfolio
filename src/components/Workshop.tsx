@@ -38,7 +38,7 @@ function PersonalityCard({ cn }: { cn: boolean }) {
       </div>
       <div id={cardId} className={styles.story} aria-live="polite">
         <div className={styles.frame}>
-          <Image src="/about/aspen-avatar.png" alt="Aspen" fill sizes="192px" aria-hidden={flipped} />
+          <Image src="/about/workspace-2.png" alt={cn ? "我的工作台和两台显示器" : "My workspace with two monitors"} fill sizes="192px" aria-hidden={flipped} />
           <Image src="/about/designing-pals-1.png" alt={cn ? "桌上的设计草图和模型" : "Sketches and models on a workbench"} fill sizes="192px" aria-hidden={!flipped} />
         </div>
         <div className={styles.face} aria-hidden={flipped}>
